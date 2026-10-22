@@ -1,0 +1,6 @@
+# A file-backed login survives container recreation through the codex_data
+# volume. Treat auth.json in that volume as a secret.
+cli_auth_credentials_store = "file"
+
+[history]
+persistence = "save-all"

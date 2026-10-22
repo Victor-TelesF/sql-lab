@@ -1,0 +1,62 @@
+# Pessoas e remunerações fictícias; instituições reais usadas como contexto sem vínculo com estas pessoas. Armadilhas: homônimos com IDs distintos; salários empatados; pesquisadores sem simulações. salario representa remuneração mensal bruta ou bolsa em BRL para este exercício; valores ilustrativos de 5200 a 27000 misturam pós-doc e pesquisadores seniores sem coluna de cargo; não são tabelas oficiais nem permitem inferir cargo apenas pelo valor. Materia Condensada mantém a grafia solicitada. Datas ISO; ponto decimal; UTF-8. Ignore esta primeira linha ao importar.
+id_pesquisador,nome,instituicao,area_pesquisa,data_contratacao,salario
+1,Ana Almeida,USP,Teoria de Cordas,2022-08-08,9000.00
+2,Bruno Barbosa,UFRJ,Cosmologia,2019-10-17,5200.00
+3,Camila Cardoso,Unicamp,Física de Partículas,2013-07-15,27000.00
+4,Diego Dias,UFRGS,Materia Condensada,2021-12-01,6000.00
+5,Elisa Esteves,UFMG,Teoria de Cordas,2025-03-21,6000.00
+6,Felipe Ferreira,UFPE,Cosmologia,2009-07-23,16800.00
+7,Gabriela Almeida,UFC,Física de Partículas,2022-07-26,9000.00
+8,Henrique Barbosa,UFBA,Materia Condensada,2024-04-02,10400.00
+9,Isabela Cardoso,UnB,Teoria de Cordas,2012-03-20,24800.00
+10,João Dias,UFSC,Cosmologia,2025-03-24,7200.00
+11,Karina Esteves,UFSCar,Física de Partículas,2023-12-13,6500.00
+12,Lucas Ferreira,CBPF,Materia Condensada,2011-11-11,27000.00
+13,Mariana Almeida,USP,Teoria de Cordas,2023-10-06,5200.00
+14,Nicolas Barbosa,UFRJ,Cosmologia,2021-12-07,9000.00
+15,Olívia Cardoso,Unicamp,Física de Partículas,2013-09-09,27000.00
+16,Pedro Dias,UFRGS,Materia Condensada,2020-02-03,7200.00
+17,Rafaela Esteves,UFMG,Teoria de Cordas,2020-11-03,5200.00
+18,Samuel Ferreira,UFPE,Cosmologia,2016-11-15,18500.00
+19,Tatiana Almeida,UFC,Física de Partículas,2025-06-28,10400.00
+20,Vinícius Barbosa,UFBA,Materia Condensada,2023-01-09,6500.00
+21,Ana Lima,UnB,Teoria de Cordas,2013-03-25,27000.00
+22,Bruno Machado,UFSC,Cosmologia,2024-04-27,6500.00
+23,Camila Nascimento,UFSCar,Física de Partículas,2018-11-01,6000.00
+24,Diego Oliveira,CBPF,Materia Condensada,2016-06-19,16800.00
+25,Elisa Gonçalves,USP,Teoria de Cordas,2020-04-19,9000.00
+26,Felipe Henriques,UFRJ,Cosmologia,2023-11-10,7200.00
+27,Gabriela Lima,Unicamp,Física de Partículas,2009-02-23,21000.00
+28,Henrique Machado,UFRGS,Materia Condensada,2020-08-10,5200.00
+29,Isabela Nascimento,UFMG,Teoria de Cordas,2020-08-18,6000.00
+30,João Oliveira,UFPE,Cosmologia,2015-07-27,27000.00
+31,Karina Gonçalves,UFC,Física de Partículas,2024-08-16,9000.00
+32,Lucas Henriques,UFBA,Materia Condensada,2019-01-23,7200.00
+33,Mariana Lima,UnB,Teoria de Cordas,2008-08-09,18500.00
+34,Nicolas Machado,UFSC,Cosmologia,2023-05-03,6000.00
+35,Olívia Nascimento,UFSCar,Física de Partículas,2018-09-24,8000.00
+36,Pedro Oliveira,CBPF,Materia Condensada,2014-11-15,18500.00
+37,Rafaela Gonçalves,USP,Teoria de Cordas,2022-10-27,7200.00
+38,Samuel Henriques,UFRJ,Cosmologia,2024-03-05,6500.00
+39,Tatiana Lima,Unicamp,Física de Partículas,2013-10-19,24800.00
+40,Ana Almeida,UFRGS,Materia Condensada,2019-04-27,7200.00
+41,Ana Teixeira,UFMG,Teoria de Cordas,2023-09-19,7200.00
+42,Bruno Vieira,UFPE,Cosmologia,2009-02-10,16800.00
+43,Camila Pereira,UFC,Física de Partículas,2020-03-05,6500.00
+44,Diego Queiroz,UFBA,Materia Condensada,2024-05-08,6500.00
+45,Elisa Ribeiro,UnB,Teoria de Cordas,2016-12-01,24800.00
+46,Felipe Santos,UFSC,Cosmologia,2022-11-13,12000.00
+47,Gabriela Teixeira,UFSCar,Física de Partículas,2025-11-10,6500.00
+48,Henrique Vieira,CBPF,Materia Condensada,2014-06-03,27000.00
+49,Isabela Pereira,USP,Teoria de Cordas,2025-08-01,8000.00
+50,João Queiroz,UFRJ,Cosmologia,2023-10-20,7200.00
+51,Karina Ribeiro,Unicamp,Física de Partículas,2012-07-02,24800.00
+52,Henrique Barbosa,UFRGS,Materia Condensada,2024-11-14,10400.00
+53,Mariana Teixeira,UFMG,Teoria de Cordas,2023-11-22,8000.00
+54,Nicolas Vieira,UFPE,Cosmologia,2014-09-18,27000.00
+55,Olívia Pereira,UFC,Física de Partículas,2020-08-20,8000.00
+56,Pedro Queiroz,UFBA,Materia Condensada,2018-04-17,6500.00
+57,Rafaela Ribeiro,UnB,Teoria de Cordas,2010-04-11,18500.00
+58,Samuel Santos,UFSC,Cosmologia,2023-07-22,12000.00
+59,Tatiana Teixeira,UFSCar,Física de Partículas,2018-08-01,9000.00
+60,Vinícius Vieira,CBPF,Materia Condensada,2006-07-15,22500.00

@@ -1,0 +1,1202 @@
+# Dados fictícios para treino SQL; armadilhas: tempos-base multiplicados por 100 em alguns registros; campo vazio em tempo_execucao_seg representa ausência e deve virar NULL na importação; zero significa cancelamento imediato e não ausência; durações de timeout empatadas; distribuição desigual por pesquisador; simulações sem resultados inclusive concluídas; falhas e timeouts podem ter resultados parciais. Datas de 2026-01-25 a 2026-09-25 (janela de oito meses); data_execucao é a data de início. IDs válidos. UTF-8; vírgula como separador; ponto decimal. Ignore esta primeira linha ao importar; CSV não possui comentários padronizados e SQLite não converte campo vazio em NULL automaticamente.
+id_simulacao,modelo_fisico,data_execucao,tempo_execucao_seg,status,id_pesquisador,id_servidor
+1,Termodinâmica,2026-01-25,221.76,concluido,12,21
+2,Mecânica Quântica,2026-06-17,656.79,concluido,7,16
+3,Eletromagnetismo,2026-08-23,,cancelado,23,5
+4,Mecânica Quântica,2026-09-17,663.77,concluido,43,22
+5,Física Estatística,2026-04-20,1617.49,concluido,15,42
+6,Mecânica Quântica,2026-05-21,1078.53,falha,39,39
+7,Física Estatística,2026-05-07,1530.50,concluido,36,4
+8,Mecânica Quântica,2026-05-27,3600.00,timeout,21,24
+9,Física Estatística,2026-09-05,1028.18,concluido,51,37
+10,Mecânica Quântica,2026-07-12,1084.39,concluido,3,14
+11,Eletromagnetismo,2026-06-20,692.09,concluido,3,11
+12,Eletromagnetismo,2026-02-19,780.61,concluido,12,8
+13,Mecânica Quântica,2026-02-18,1183.58,concluido,52,4
+14,Termodinâmica,2026-06-05,373.04,concluido,51,17
+15,Física Estatística,2026-05-02,978.63,falha,18,24
+16,Eletromagnetismo,2026-03-19,656.76,concluido,12,36
+17,Mecânica Quântica,2026-08-14,561.98,concluido,30,36
+18,Relatividade Geral,2026-02-11,2723.96,concluido,4,7
+19,Termodinâmica,2026-02-07,338.05,concluido,33,39
+20,Mecânica Quântica,2026-09-05,814.34,concluido,33,43
+21,Termodinâmica,2026-08-17,335.94,concluido,1,21
+22,Eletromagnetismo,2026-07-21,23.72,cancelado,35,31
+23,Eletromagnetismo,2026-07-18,883.16,concluido,34,5
+24,Mecânica Quântica,2026-06-09,795.27,concluido,5,2
+25,Eletromagnetismo,2026-03-03,869.20,falha,50,14
+26,Termodinâmica,2026-09-02,190.80,concluido,7,39
+27,Relatividade Geral,2026-03-28,2495.03,concluido,4,4
+28,Eletromagnetismo,2026-02-26,617.93,falha,6,38
+29,Física Estatística,2026-09-13,,concluido,35,23
+30,Termodinâmica,2026-03-21,210.64,concluido,32,21
+31,Mecânica Quântica,2026-09-15,1189.57,concluido,3,34
+32,Mecânica Quântica,2026-04-23,722.96,falha,7,18
+33,Mecânica Quântica,2026-08-30,522.83,concluido,8,43
+34,Termodinâmica,2026-01-25,209.19,concluido,5,22
+35,Relatividade Geral,2026-04-14,1800.00,timeout,51,26
+36,Relatividade Geral,2026-03-22,2307.87,concluido,26,31
+37,Eletromagnetismo,2026-09-15,1800.00,timeout,40,4
+38,Mecânica Quântica,2026-05-07,14.19,cancelado,12,24
+39,Física Estatística,2026-02-19,758.89,falha,1,14
+40,Relatividade Geral,2026-06-12,1333.28,concluido,3,39
+41,Relatividade Geral,2026-06-04,17.68,cancelado,53,14
+42,Mecânica Quântica,2026-07-29,625.86,concluido,18,9
+43,Mecânica Quântica,2026-07-31,1022.95,concluido,43,40
+44,Eletromagnetismo,2026-06-22,609.96,falha,18,13
+45,Eletromagnetismo,2026-05-18,755.01,concluido,7,23
+46,Termodinâmica,2026-03-07,267.91,concluido,19,40
+47,Mecânica Quântica,2026-04-23,964.44,falha,17,27
+48,Eletromagnetismo,2026-02-07,392.20,concluido,1,40
+49,Eletromagnetismo,2026-08-11,407.52,falha,52,1
+50,Física Estatística,2026-05-18,870.05,concluido,48,39
+51,Eletromagnetismo,2026-05-20,476.49,concluido,37,22
+52,Eletromagnetismo,2026-06-26,565.26,concluido,34,2
+53,Física Estatística,2026-05-07,90092.00,concluido,3,37
+54,Mecânica Quântica,2026-05-28,3600.00,timeout,20,17
+55,Termodinâmica,2026-08-22,0.00,cancelado,51,5
+56,Mecânica Quântica,2026-04-09,529.00,concluido,51,32
+57,Física Estatística,2026-06-19,695.27,concluido,34,41
+58,Física Estatística,2026-02-05,,concluido,7,13
+59,Termodinâmica,2026-04-16,204.36,concluido,45,41
+60,Eletromagnetismo,2026-09-13,837.22,concluido,29,6
+61,Eletromagnetismo,2026-06-18,1800.00,timeout,24,9
+62,Física Estatística,2026-04-19,1366.26,concluido,13,32
+63,Física Estatística,2026-08-17,965.27,concluido,7,10
+64,Relatividade Geral,2026-06-25,1920.35,falha,43,33
+65,Física Estatística,2026-06-18,1182.89,concluido,12,24
+66,Mecânica Quântica,2026-05-27,528.84,concluido,7,15
+67,Relatividade Geral,2026-04-29,1301.93,falha,2,33
+68,Física Estatística,2026-05-31,72.83,cancelado,45,38
+69,Relatividade Geral,2026-05-09,3327.20,concluido,46,12
+70,Mecânica Quântica,2026-03-30,1247.49,falha,26,42
+71,Mecânica Quântica,2026-06-26,959.81,concluido,18,16
+72,Relatividade Geral,2026-06-18,,cancelado,1,24
+73,Física Estatística,2026-08-08,891.77,concluido,1,44
+74,Relatividade Geral,2026-08-26,2799.08,concluido,46,17
+75,Física Estatística,2026-07-16,1039.45,concluido,25,26
+76,Mecânica Quântica,2026-06-21,1014.80,concluido,48,12
+77,Eletromagnetismo,2026-01-26,479.14,concluido,30,8
+78,Mecânica Quântica,2026-07-10,1201.23,concluido,35,3
+79,Mecânica Quântica,2026-03-16,3600.00,timeout,7,35
+80,Relatividade Geral,2026-04-19,1891.99,concluido,1,41
+81,Relatividade Geral,2026-09-19,2870.73,concluido,5,33
+82,Mecânica Quântica,2026-08-12,980.95,concluido,13,24
+83,Eletromagnetismo,2026-02-25,340.08,concluido,7,24
+84,Relatividade Geral,2026-05-03,7200.00,timeout,7,31
+85,Mecânica Quântica,2026-06-24,450.47,concluido,3,25
+86,Termodinâmica,2026-02-04,393.01,concluido,5,1
+87,Mecânica Quântica,2026-09-23,,concluido,43,4
+88,Termodinâmica,2026-06-02,3600.00,timeout,12,8
+89,Eletromagnetismo,2026-05-20,323.14,falha,28,5
+90,Mecânica Quântica,2026-07-31,1034.10,concluido,32,9
+91,Física Estatística,2026-07-19,1040.16,falha,46,29
+92,Relatividade Geral,2026-06-05,1980.08,concluido,52,13
+93,Física Estatística,2026-08-10,920.38,concluido,20,17
+94,Eletromagnetismo,2026-03-09,313.70,falha,43,30
+95,Eletromagnetismo,2026-06-23,687.39,falha,3,2
+96,Termodinâmica,2026-09-13,272.71,concluido,19,14
+97,Relatividade Geral,2026-09-11,1212.88,concluido,44,1
+98,Mecânica Quântica,2026-08-09,451.54,falha,13,7
+99,Eletromagnetismo,2026-07-11,,cancelado,50,42
+100,Mecânica Quântica,2026-05-29,1064.80,concluido,24,40
+101,Relatividade Geral,2026-05-27,2356.64,concluido,8,31
+102,Física Estatística,2026-04-26,1800.00,timeout,33,38
+103,Relatividade Geral,2026-08-04,2706.95,concluido,16,15
+104,Termodinâmica,2026-07-04,219.51,concluido,7,20
+105,Física Estatística,2026-09-25,924.55,concluido,26,12
+106,Mecânica Quântica,2026-04-19,61582.00,concluido,16,9
+107,Eletromagnetismo,2026-06-14,366.76,falha,11,32
+108,Física Estatística,2026-06-06,1502.29,falha,45,1
+109,Relatividade Geral,2026-07-11,1804.49,concluido,9,27
+110,Mecânica Quântica,2026-02-04,1234.04,concluido,52,19
+111,Mecânica Quântica,2026-05-29,1107.62,concluido,14,41
+112,Eletromagnetismo,2026-08-14,899.67,concluido,40,41
+113,Física Estatística,2026-09-21,1800.00,timeout,6,17
+114,Termodinâmica,2026-08-12,210.83,concluido,25,13
+115,Mecânica Quântica,2026-04-02,1107.53,concluido,9,10
+116,Eletromagnetismo,2026-06-02,,concluido,11,14
+117,Mecânica Quântica,2026-08-16,661.85,concluido,36,18
+118,Eletromagnetismo,2026-04-08,785.05,concluido,4,7
+119,Mecânica Quântica,2026-05-10,461.88,concluido,22,33
+120,Mecânica Quântica,2026-09-05,684.81,concluido,47,9
+121,Termodinâmica,2026-08-25,181.24,concluido,19,16
+122,Mecânica Quântica,2026-04-06,721.45,concluido,32,28
+123,Física Estatística,2026-03-26,1707.18,concluido,6,20
+124,Física Estatística,2026-05-09,1207.25,concluido,3,27
+125,Física Estatística,2026-05-08,1196.20,concluido,20,1
+126,Eletromagnetismo,2026-02-25,491.40,concluido,19,44
+127,Relatividade Geral,2026-04-17,3470.46,concluido,19,22
+128,Mecânica Quântica,2026-07-09,779.98,concluido,1,37
+129,Mecânica Quântica,2026-07-07,1085.61,concluido,29,12
+130,Termodinâmica,2026-02-22,0.00,cancelado,40,28
+131,Eletromagnetismo,2026-03-15,581.42,concluido,40,10
+132,Relatividade Geral,2026-03-04,3263.92,concluido,14,35
+133,Eletromagnetismo,2026-04-25,360.93,concluido,40,36
+134,Relatividade Geral,2026-06-22,2752.40,falha,1,31
+135,Mecânica Quântica,2026-02-14,1146.06,concluido,13,32
+136,Relatividade Geral,2026-04-19,1800.00,timeout,55,21
+137,Física Estatística,2026-02-12,1665.37,concluido,42,10
+138,Física Estatística,2026-09-16,929.40,concluido,18,8
+139,Mecânica Quântica,2026-03-06,1167.51,falha,40,44
+140,Eletromagnetismo,2026-02-14,311.24,concluido,12,11
+141,Relatividade Geral,2026-06-05,7200.00,timeout,10,31
+142,Física Estatística,2026-04-07,1694.19,falha,12,26
+143,Relatividade Geral,2026-03-24,7200.00,timeout,39,7
+144,Física Estatística,2026-06-23,1778.30,concluido,50,10
+145,Termodinâmica,2026-04-09,,concluido,14,23
+146,Física Estatística,2026-01-30,3600.00,timeout,18,30
+147,Eletromagnetismo,2026-04-19,687.20,concluido,40,42
+148,Mecânica Quântica,2026-09-25,3600.00,timeout,32,8
+149,Relatividade Geral,2026-03-31,2810.17,concluido,15,30
+150,Física Estatística,2026-05-19,1188.55,concluido,54,29
+151,Eletromagnetismo,2026-05-30,717.68,falha,10,24
+152,Relatividade Geral,2026-02-25,19.27,cancelado,41,2
+153,Física Estatística,2026-04-10,1668.36,concluido,37,17
+154,Mecânica Quântica,2026-08-23,1108.85,falha,18,12
+155,Termodinâmica,2026-09-01,350.46,concluido,51,28
+156,Eletromagnetismo,2026-03-22,603.66,concluido,55,3
+157,Relatividade Geral,2026-05-07,1523.00,falha,3,18
+158,Termodinâmica,2026-03-14,214.25,concluido,16,30
+159,Relatividade Geral,2026-08-15,281399.00,concluido,52,31
+160,Termodinâmica,2026-08-02,0.00,cancelado,1,25
+161,Física Estatística,2026-07-17,1153.55,falha,51,27
+162,Termodinâmica,2026-07-08,233.65,falha,38,29
+163,Termodinâmica,2026-09-11,259.38,concluido,12,33
+164,Física Estatística,2026-08-10,14.57,cancelado,14,1
+165,Eletromagnetismo,2026-09-02,628.17,concluido,17,40
+166,Termodinâmica,2026-08-08,235.50,concluido,23,18
+167,Física Estatística,2026-09-06,753.11,concluido,32,9
+168,Termodinâmica,2026-08-13,345.03,concluido,25,16
+169,Termodinâmica,2026-05-18,406.23,falha,6,25
+170,Física Estatística,2026-09-08,1057.10,concluido,5,16
+171,Eletromagnetismo,2026-05-21,847.47,concluido,45,26
+172,Mecânica Quântica,2026-04-22,1208.64,concluido,7,15
+173,Mecânica Quântica,2026-06-16,963.60,concluido,9,38
+174,Eletromagnetismo,2026-02-13,,concluido,33,21
+175,Mecânica Quântica,2026-02-10,0.00,cancelado,11,11
+176,Física Estatística,2026-02-07,1103.57,concluido,7,20
+177,Relatividade Geral,2026-02-20,2582.45,falha,7,34
+178,Relatividade Geral,2026-08-22,2478.94,concluido,43,35
+179,Mecânica Quântica,2026-05-26,718.39,concluido,10,8
+180,Física Estatística,2026-05-16,1663.00,concluido,38,28
+181,Termodinâmica,2026-03-24,445.33,concluido,40,14
+182,Eletromagnetismo,2026-05-24,12.72,cancelado,2,31
+183,Física Estatística,2026-06-12,1101.84,concluido,30,2
+184,Termodinâmica,2026-03-09,362.17,concluido,52,16
+185,Física Estatística,2026-07-08,1420.05,falha,7,14
+186,Eletromagnetismo,2026-07-17,601.40,concluido,53,12
+187,Mecânica Quântica,2026-05-31,806.49,concluido,17,42
+188,Eletromagnetismo,2026-05-04,773.02,concluido,23,10
+189,Termodinâmica,2026-06-18,313.12,falha,8,25
+190,Eletromagnetismo,2026-09-16,813.88,concluido,9,10
+191,Termodinâmica,2026-02-07,423.53,concluido,33,26
+192,Relatividade Geral,2026-04-10,,cancelado,12,25
+193,Mecânica Quântica,2026-07-30,963.74,concluido,1,14
+194,Mecânica Quântica,2026-05-17,1151.23,concluido,18,13
+195,Física Estatística,2026-01-29,1289.44,concluido,18,32
+196,Física Estatística,2026-03-25,1068.01,concluido,1,1
+197,Termodinâmica,2026-08-27,352.98,concluido,13,40
+198,Mecânica Quântica,2026-02-20,882.80,concluido,17,16
+199,Relatividade Geral,2026-03-01,3063.46,concluido,39,36
+200,Física Estatística,2026-08-09,650.62,concluido,1,25
+201,Eletromagnetismo,2026-02-21,815.87,falha,38,15
+202,Mecânica Quântica,2026-05-24,462.84,concluido,51,24
+203,Mecânica Quântica,2026-08-12,,concluido,54,38
+204,Mecânica Quântica,2026-03-11,689.50,concluido,53,27
+205,Mecânica Quântica,2026-07-17,1233.71,falha,18,7
+206,Mecânica Quântica,2026-05-01,1800.00,timeout,20,39
+207,Eletromagnetismo,2026-05-26,625.20,concluido,7,11
+208,Termodinâmica,2026-07-07,243.52,concluido,21,5
+209,Relatividade Geral,2026-02-19,1528.24,concluido,33,15
+210,Eletromagnetismo,2026-08-30,627.22,concluido,55,10
+211,Relatividade Geral,2026-07-25,3014.08,falha,18,2
+212,Termodinâmica,2026-03-04,36245.00,concluido,2,8
+213,Física Estatística,2026-06-14,,cancelado,53,3
+214,Eletromagnetismo,2026-04-17,783.08,concluido,3,43
+215,Mecânica Quântica,2026-07-08,628.18,concluido,12,2
+216,Física Estatística,2026-05-22,1586.15,falha,7,31
+217,Termodinâmica,2026-07-05,233.92,concluido,26,17
+218,Mecânica Quântica,2026-02-10,7200.00,timeout,24,14
+219,Termodinâmica,2026-05-25,246.53,concluido,3,41
+220,Eletromagnetismo,2026-03-27,816.82,falha,51,10
+221,Termodinâmica,2026-05-04,273.65,falha,17,32
+222,Mecânica Quântica,2026-08-22,1234.42,concluido,18,41
+223,Física Estatística,2026-06-12,1042.69,concluido,12,1
+224,Mecânica Quântica,2026-07-15,1108.40,falha,32,25
+225,Física Estatística,2026-02-05,1398.02,concluido,53,20
+226,Mecânica Quântica,2026-05-26,1123.01,concluido,30,7
+227,Termodinâmica,2026-09-05,46.87,cancelado,39,28
+228,Mecânica Quântica,2026-04-09,670.01,concluido,41,6
+229,Termodinâmica,2026-08-29,335.76,concluido,35,32
+230,Eletromagnetismo,2026-07-15,563.77,concluido,52,9
+231,Termodinâmica,2026-09-04,444.73,falha,23,27
+232,Mecânica Quântica,2026-06-12,,concluido,46,15
+233,Física Estatística,2026-07-15,1156.75,concluido,18,36
+234,Relatividade Geral,2026-05-08,2799.32,concluido,1,23
+235,Termodinâmica,2026-08-08,159.99,concluido,3,9
+236,Física Estatística,2026-04-15,1214.42,concluido,38,9
+237,Mecânica Quântica,2026-07-25,611.16,falha,22,1
+238,Relatividade Geral,2026-02-05,2365.94,concluido,3,40
+239,Física Estatística,2026-04-20,1647.04,concluido,24,1
+240,Mecânica Quântica,2026-07-18,912.13,concluido,49,6
+241,Relatividade Geral,2026-09-11,2906.28,falha,24,29
+242,Mecânica Quântica,2026-05-19,1319.49,concluido,7,30
+243,Termodinâmica,2026-07-07,310.78,concluido,7,13
+244,Mecânica Quântica,2026-07-15,583.41,concluido,18,44
+245,Termodinâmica,2026-01-29,428.83,concluido,12,30
+246,Relatividade Geral,2026-04-13,1793.73,concluido,18,44
+247,Física Estatística,2026-05-07,44.51,cancelado,12,30
+248,Eletromagnetismo,2026-05-28,733.86,concluido,27,33
+249,Relatividade Geral,2026-07-19,3305.71,concluido,1,28
+250,Mecânica Quântica,2026-06-18,532.23,concluido,27,2
+251,Física Estatística,2026-08-05,6.85,cancelado,33,20
+252,Termodinâmica,2026-08-06,381.74,concluido,1,33
+253,Física Estatística,2026-06-13,1291.55,concluido,39,19
+254,Relatividade Geral,2026-07-06,69.72,cancelado,23,16
+255,Física Estatística,2026-08-12,690.59,concluido,7,2
+256,Mecânica Quântica,2026-04-27,694.96,concluido,10,33
+257,Termodinâmica,2026-02-03,54.72,cancelado,8,18
+258,Relatividade Geral,2026-08-28,1800.00,timeout,34,36
+259,Física Estatística,2026-03-01,21.30,cancelado,33,38
+260,Termodinâmica,2026-08-24,239.93,concluido,23,14
+261,Termodinâmica,2026-02-18,,concluido,6,32
+262,Termodinâmica,2026-05-03,158.77,concluido,18,26
+263,Eletromagnetismo,2026-04-05,3600.00,timeout,48,15
+264,Eletromagnetismo,2026-06-21,359.29,concluido,15,17
+265,Física Estatística,2026-05-14,167930.00,concluido,1,11
+266,Relatividade Geral,2026-02-22,1433.58,concluido,7,17
+267,Termodinâmica,2026-05-01,166.76,concluido,15,5
+268,Mecânica Quântica,2026-02-14,1141.27,concluido,14,28
+269,Eletromagnetismo,2026-03-04,436.49,concluido,3,40
+270,Termodinâmica,2026-03-18,1800.00,timeout,25,43
+271,Relatividade Geral,2026-04-07,1758.12,falha,18,3
+272,Física Estatística,2026-06-13,1406.63,concluido,3,1
+273,Termodinâmica,2026-01-26,211.03,falha,51,34
+274,Física Estatística,2026-07-22,1260.37,concluido,1,35
+275,Eletromagnetismo,2026-09-20,527.80,concluido,3,25
+276,Física Estatística,2026-07-20,1293.24,concluido,8,5
+277,Eletromagnetismo,2026-06-21,7200.00,timeout,7,35
+278,Mecânica Quântica,2026-05-27,1316.40,concluido,20,4
+279,Relatividade Geral,2026-09-14,1896.98,concluido,3,34
+280,Mecânica Quântica,2026-08-18,0.00,cancelado,47,29
+281,Mecânica Quântica,2026-09-13,1242.90,concluido,25,35
+282,Eletromagnetismo,2026-02-25,810.42,concluido,40,4
+283,Mecânica Quântica,2026-02-16,1076.45,concluido,29,36
+284,Física Estatística,2026-06-22,1467.66,concluido,5,41
+285,Relatividade Geral,2026-02-14,1750.76,concluido,25,8
+286,Eletromagnetismo,2026-09-13,819.48,concluido,41,18
+287,Mecânica Quântica,2026-03-17,618.25,falha,45,9
+288,Termodinâmica,2026-05-07,7200.00,timeout,1,1
+289,Física Estatística,2026-03-20,807.39,falha,54,16
+290,Relatividade Geral,2026-07-24,,concluido,3,38
+291,Física Estatística,2026-09-16,1800.00,timeout,7,39
+292,Eletromagnetismo,2026-08-16,656.43,concluido,1,44
+293,Mecânica Quântica,2026-08-29,944.30,concluido,20,10
+294,Eletromagnetismo,2026-02-15,373.84,concluido,1,29
+295,Mecânica Quântica,2026-09-19,1800.00,timeout,7,30
+296,Física Estatística,2026-06-10,979.07,falha,41,42
+297,Termodinâmica,2026-02-13,231.57,falha,7,9
+298,Relatividade Geral,2026-02-20,1738.48,concluido,21,11
+299,Eletromagnetismo,2026-03-01,420.79,concluido,1,5
+300,Termodinâmica,2026-07-25,300.65,concluido,30,43
+301,Mecânica Quântica,2026-06-09,907.86,concluido,3,2
+302,Eletromagnetismo,2026-07-10,843.27,concluido,12,18
+303,Relatividade Geral,2026-07-24,1878.23,concluido,1,36
+304,Física Estatística,2026-01-26,1800.00,timeout,28,2
+305,Eletromagnetismo,2026-03-24,803.53,falha,18,25
+306,Termodinâmica,2026-04-16,199.73,concluido,3,23
+307,Relatividade Geral,2026-09-21,1341.88,concluido,20,2
+308,Termodinâmica,2026-09-05,263.21,concluido,54,36
+309,Eletromagnetismo,2026-04-30,602.19,falha,12,12
+310,Termodinâmica,2026-04-28,291.26,concluido,3,32
+311,Relatividade Geral,2026-09-24,26.29,cancelado,41,24
+312,Mecânica Quântica,2026-07-31,1336.02,concluido,18,7
+313,Física Estatística,2026-08-13,7200.00,timeout,37,7
+314,Relatividade Geral,2026-02-24,1800.00,timeout,18,22
+315,Física Estatística,2026-07-02,1403.63,concluido,34,22
+316,Mecânica Quântica,2026-09-16,21.86,cancelado,36,25
+317,Física Estatística,2026-01-27,1265.41,concluido,26,19
+318,Eletromagnetismo,2026-08-11,45659.00,concluido,12,17
+319,Relatividade Geral,2026-09-14,,concluido,15,8
+320,Física Estatística,2026-04-19,1686.43,concluido,12,15
+321,Eletromagnetismo,2026-02-05,,cancelado,23,44
+322,Mecânica Quântica,2026-05-24,864.02,concluido,12,11
+323,Física Estatística,2026-03-15,774.41,concluido,12,19
+324,Termodinâmica,2026-08-10,277.45,concluido,53,16
+325,Física Estatística,2026-06-16,802.41,falha,54,14
+326,Termodinâmica,2026-08-28,419.70,concluido,18,36
+327,Física Estatística,2026-08-27,657.16,concluido,51,15
+328,Termodinâmica,2026-08-28,350.56,concluido,10,15
+329,Física Estatística,2026-06-05,1577.68,concluido,5,25
+330,Mecânica Quântica,2026-03-31,474.10,concluido,44,10
+331,Relatividade Geral,2026-07-19,1800.00,timeout,18,31
+332,Termodinâmica,2026-07-23,341.88,concluido,42,4
+333,Mecânica Quântica,2026-06-21,1128.02,concluido,12,21
+334,Física Estatística,2026-06-29,7200.00,timeout,24,38
+335,Termodinâmica,2026-09-06,409.36,concluido,29,3
+336,Relatividade Geral,2026-02-06,1225.71,concluido,12,29
+337,Termodinâmica,2026-01-29,422.02,concluido,7,41
+338,Relatividade Geral,2026-07-18,3392.81,concluido,28,33
+339,Relatividade Geral,2026-07-25,1943.56,falha,3,28
+340,Relatividade Geral,2026-08-10,2780.08,falha,53,20
+341,Eletromagnetismo,2026-08-09,370.98,falha,1,17
+342,Física Estatística,2026-02-27,926.62,concluido,8,36
+343,Mecânica Quântica,2026-04-17,475.67,concluido,5,42
+344,Física Estatística,2026-07-02,1386.41,concluido,17,28
+345,Física Estatística,2026-02-03,,cancelado,13,13
+346,Eletromagnetismo,2026-09-12,704.54,falha,18,42
+347,Relatividade Geral,2026-06-07,1952.46,concluido,55,2
+348,Termodinâmica,2026-08-05,,concluido,18,29
+349,Termodinâmica,2026-08-23,3600.00,timeout,51,30
+350,Termodinâmica,2026-07-28,383.48,concluido,6,24
+351,Relatividade Geral,2026-02-25,7200.00,timeout,11,43
+352,Termodinâmica,2026-09-14,224.01,falha,1,16
+353,Termodinâmica,2026-05-01,171.25,concluido,20,18
+354,Relatividade Geral,2026-07-08,1800.00,timeout,46,29
+355,Mecânica Quântica,2026-09-15,1336.31,concluido,18,9
+356,Física Estatística,2026-02-05,1800.00,timeout,30,18
+357,Física Estatística,2026-07-16,3600.00,timeout,42,29
+358,Física Estatística,2026-04-17,1502.61,concluido,18,12
+359,Termodinâmica,2026-06-20,222.10,concluido,38,37
+360,Eletromagnetismo,2026-09-13,402.50,concluido,11,29
+361,Termodinâmica,2026-03-13,342.16,concluido,3,28
+362,Relatividade Geral,2026-04-19,2786.11,concluido,12,40
+363,Mecânica Quântica,2026-05-24,659.29,concluido,9,13
+364,Termodinâmica,2026-09-11,75.53,cancelado,44,25
+365,Física Estatística,2026-04-14,3600.00,timeout,14,19
+366,Relatividade Geral,2026-04-03,2265.26,concluido,30,38
+367,Mecânica Quântica,2026-04-07,7200.00,timeout,3,31
+368,Mecânica Quântica,2026-02-17,704.03,concluido,9,2
+369,Física Estatística,2026-05-14,1448.46,concluido,2,43
+370,Mecânica Quântica,2026-03-04,1040.20,falha,1,1
+371,Física Estatística,2026-05-21,64266.00,concluido,4,36
+372,Relatividade Geral,2026-01-29,1471.96,falha,23,25
+373,Eletromagnetismo,2026-06-04,592.89,falha,48,16
+374,Relatividade Geral,2026-07-16,3006.47,concluido,7,27
+375,Termodinâmica,2026-08-09,325.29,concluido,34,42
+376,Relatividade Geral,2026-07-20,2383.16,concluido,28,2
+377,Eletromagnetismo,2026-03-19,,concluido,11,13
+378,Eletromagnetismo,2026-06-08,842.79,concluido,46,42
+379,Eletromagnetismo,2026-03-18,423.79,falha,18,36
+380,Mecânica Quântica,2026-01-30,1049.00,concluido,48,44
+381,Eletromagnetismo,2026-03-08,338.37,concluido,18,34
+382,Termodinâmica,2026-09-22,409.76,concluido,40,8
+383,Relatividade Geral,2026-08-16,1517.43,concluido,33,5
+384,Eletromagnetismo,2026-03-15,390.84,concluido,2,25
+385,Física Estatística,2026-05-08,1619.34,falha,33,33
+386,Mecânica Quântica,2026-07-27,718.03,concluido,30,1
+387,Mecânica Quântica,2026-09-19,872.31,concluido,32,24
+388,Termodinâmica,2026-07-18,392.52,concluido,1,9
+389,Relatividade Geral,2026-05-02,2825.86,concluido,40,28
+390,Física Estatística,2026-04-25,1309.18,concluido,18,40
+391,Física Estatística,2026-02-13,1800.00,timeout,34,9
+392,Mecânica Quântica,2026-02-22,524.53,concluido,8,15
+393,Física Estatística,2026-06-25,1584.17,concluido,19,15
+394,Eletromagnetismo,2026-09-19,769.50,concluido,12,19
+395,Mecânica Quântica,2026-01-31,842.78,concluido,33,25
+396,Eletromagnetismo,2026-05-07,609.40,concluido,28,13
+397,Termodinâmica,2026-09-18,381.63,concluido,18,11
+398,Termodinâmica,2026-06-05,437.59,concluido,38,10
+399,Mecânica Quântica,2026-09-08,1247.50,concluido,20,34
+400,Mecânica Quântica,2026-07-07,0.00,cancelado,45,38
+401,Relatividade Geral,2026-04-06,1362.08,concluido,7,15
+402,Relatividade Geral,2026-05-07,2061.19,concluido,7,8
+403,Relatividade Geral,2026-05-21,1542.65,concluido,15,21
+404,Termodinâmica,2026-07-01,415.13,concluido,17,17
+405,Eletromagnetismo,2026-04-10,462.16,concluido,8,38
+406,Relatividade Geral,2026-08-19,,falha,36,40
+407,Eletromagnetismo,2026-05-05,434.60,falha,53,7
+408,Mecânica Quântica,2026-03-21,1080.34,concluido,7,41
+409,Mecânica Quântica,2026-08-15,788.19,concluido,15,41
+410,Relatividade Geral,2026-04-10,3600.00,timeout,7,28
+411,Eletromagnetismo,2026-05-07,498.56,concluido,8,22
+412,Mecânica Quântica,2026-06-04,532.23,concluido,52,43
+413,Termodinâmica,2026-09-09,199.29,concluido,3,12
+414,Mecânica Quântica,2026-09-12,1303.99,falha,1,15
+415,Termodinâmica,2026-05-18,441.95,concluido,44,39
+416,Mecânica Quântica,2026-06-19,951.82,concluido,23,10
+417,Termodinâmica,2026-08-23,,cancelado,1,2
+418,Mecânica Quântica,2026-03-03,996.46,concluido,43,1
+419,Física Estatística,2026-04-23,678.31,concluido,7,41
+420,Relatividade Geral,2026-07-14,2519.82,concluido,18,44
+421,Mecânica Quântica,2026-09-22,485.49,concluido,24,12
+422,Mecânica Quântica,2026-05-14,497.16,concluido,27,10
+423,Termodinâmica,2026-08-26,155.19,concluido,23,43
+424,Mecânica Quântica,2026-03-13,95062.00,concluido,12,5
+425,Termodinâmica,2026-09-07,237.40,concluido,8,20
+426,Relatividade Geral,2026-03-25,2811.54,concluido,31,43
+427,Física Estatística,2026-08-19,1218.91,concluido,18,22
+428,Eletromagnetismo,2026-07-06,324.56,concluido,55,38
+429,Relatividade Geral,2026-02-13,3221.01,concluido,6,23
+430,Eletromagnetismo,2026-09-09,3600.00,timeout,12,1
+431,Mecânica Quântica,2026-01-28,965.24,concluido,54,26
+432,Relatividade Geral,2026-09-05,1659.28,concluido,7,14
+433,Eletromagnetismo,2026-04-04,59.64,cancelado,43,43
+434,Relatividade Geral,2026-06-23,2340.37,concluido,9,32
+435,Relatividade Geral,2026-02-16,,timeout,11,12
+436,Eletromagnetismo,2026-04-24,76.70,cancelado,12,38
+437,Termodinâmica,2026-03-08,156.00,concluido,8,5
+438,Relatividade Geral,2026-05-14,1890.92,concluido,37,23
+439,Física Estatística,2026-02-23,1772.77,falha,18,20
+440,Física Estatística,2026-03-07,1116.91,falha,15,27
+441,Termodinâmica,2026-07-07,231.82,concluido,3,20
+442,Termodinâmica,2026-03-08,166.84,falha,33,5
+443,Termodinâmica,2026-03-14,225.71,concluido,15,29
+444,Termodinâmica,2026-05-18,313.29,concluido,12,2
+445,Relatividade Geral,2026-09-14,3217.18,concluido,7,42
+446,Relatividade Geral,2026-05-07,1800.00,timeout,1,11
+447,Termodinâmica,2026-02-16,425.22,falha,49,12
+448,Eletromagnetismo,2026-05-21,1800.00,timeout,1,38
+449,Física Estatística,2026-08-28,1454.80,falha,28,43
+450,Eletromagnetismo,2026-06-23,724.34,concluido,17,25
+451,Termodinâmica,2026-05-03,414.26,concluido,20,43
+452,Física Estatística,2026-04-16,614.57,concluido,13,22
+453,Termodinâmica,2026-06-05,330.73,falha,1,41
+454,Eletromagnetismo,2026-04-08,820.07,concluido,29,7
+455,Eletromagnetismo,2026-07-30,402.11,concluido,12,22
+456,Física Estatística,2026-08-19,1800.00,timeout,7,36
+457,Termodinâmica,2026-07-13,278.21,concluido,29,41
+458,Física Estatística,2026-07-01,1182.35,concluido,36,12
+459,Termodinâmica,2026-08-29,194.25,concluido,13,21
+460,Termodinâmica,2026-05-14,1800.00,timeout,36,44
+461,Física Estatística,2026-07-29,1359.87,concluido,7,19
+462,Física Estatística,2026-08-09,1586.21,concluido,50,21
+463,Relatividade Geral,2026-07-09,1866.52,concluido,26,27
+464,Termodinâmica,2026-04-29,,concluido,3,15
+465,Relatividade Geral,2026-07-03,2569.03,concluido,15,30
+466,Relatividade Geral,2026-04-08,1467.63,concluido,44,10
+467,Física Estatística,2026-05-16,1351.53,falha,2,1
+468,Física Estatística,2026-06-11,775.84,concluido,1,32
+469,Mecânica Quântica,2026-04-16,26.21,cancelado,7,10
+470,Eletromagnetismo,2026-09-07,322.05,falha,38,27
+471,Termodinâmica,2026-03-21,207.35,concluido,3,11
+472,Mecânica Quântica,2026-03-13,78.06,cancelado,53,44
+473,Mecânica Quântica,2026-04-22,907.20,concluido,6,41
+474,Termodinâmica,2026-09-10,189.60,concluido,3,38
+475,Termodinâmica,2026-05-02,196.91,concluido,1,32
+476,Eletromagnetismo,2026-09-12,814.98,concluido,12,18
+477,Eletromagnetismo,2026-04-05,55422.00,concluido,1,14
+478,Relatividade Geral,2026-07-16,2902.01,concluido,14,36
+479,Relatividade Geral,2026-06-11,1394.06,falha,26,19
+480,Termodinâmica,2026-02-03,163.64,falha,20,32
+481,Eletromagnetismo,2026-04-10,876.49,concluido,45,5
+482,Física Estatística,2026-08-27,1645.78,concluido,14,37
+483,Relatividade Geral,2026-07-23,2643.40,concluido,8,31
+484,Eletromagnetismo,2026-04-27,802.51,concluido,8,37
+485,Eletromagnetismo,2026-06-29,787.87,concluido,47,2
+486,Física Estatística,2026-05-31,1439.84,concluido,18,27
+487,Relatividade Geral,2026-09-12,2144.36,concluido,1,6
+488,Relatividade Geral,2026-05-05,49.65,cancelado,26,28
+489,Física Estatística,2026-03-10,641.09,concluido,6,36
+490,Termodinâmica,2026-05-12,179.34,concluido,9,32
+491,Relatividade Geral,2026-03-26,2016.80,concluido,7,14
+492,Termodinâmica,2026-03-07,262.70,concluido,18,20
+493,Eletromagnetismo,2026-04-16,,falha,4,21
+494,Termodinâmica,2026-08-16,265.31,concluido,7,44
+495,Relatividade Geral,2026-02-28,3164.66,concluido,46,28
+496,Relatividade Geral,2026-09-09,2324.97,concluido,22,2
+497,Eletromagnetismo,2026-05-09,3600.00,timeout,32,10
+498,Relatividade Geral,2026-08-20,1336.43,concluido,44,31
+499,Mecânica Quântica,2026-09-10,1172.53,concluido,33,32
+500,Eletromagnetismo,2026-06-23,613.39,concluido,52,27
+501,Física Estatística,2026-04-29,1619.72,concluido,48,6
+502,Mecânica Quântica,2026-06-28,764.15,concluido,7,41
+503,Física Estatística,2026-07-24,1049.31,falha,6,35
+504,Relatividade Geral,2026-08-16,2700.09,concluido,53,29
+505,Mecânica Quântica,2026-08-24,816.84,concluido,22,28
+506,Física Estatística,2026-03-06,674.80,concluido,22,42
+507,Termodinâmica,2026-05-23,,cancelado,1,34
+508,Relatividade Geral,2026-03-24,7200.00,timeout,17,42
+509,Termodinâmica,2026-06-08,215.43,concluido,1,3
+510,Mecânica Quântica,2026-08-30,984.15,concluido,38,44
+511,Termodinâmica,2026-02-18,191.81,falha,26,44
+512,Mecânica Quântica,2026-02-23,1252.33,concluido,21,32
+513,Física Estatística,2026-09-14,1067.89,concluido,27,18
+514,Física Estatística,2026-08-07,819.23,concluido,37,9
+515,Física Estatística,2026-02-18,762.93,concluido,51,34
+516,Mecânica Quântica,2026-08-02,496.14,concluido,3,31
+517,Termodinâmica,2026-01-26,309.08,concluido,3,38
+518,Física Estatística,2026-06-11,1760.55,concluido,25,7
+519,Física Estatística,2026-03-24,1775.46,concluido,3,12
+520,Mecânica Quântica,2026-09-18,1094.80,concluido,20,29
+521,Mecânica Quântica,2026-06-24,1800.00,timeout,54,6
+522,Física Estatística,2026-06-04,,concluido,11,20
+523,Eletromagnetismo,2026-04-20,641.36,concluido,16,14
+524,Eletromagnetismo,2026-09-13,404.88,concluido,9,42
+525,Termodinâmica,2026-07-07,171.57,concluido,21,18
+526,Mecânica Quântica,2026-03-09,16.92,cancelado,3,31
+527,Mecânica Quântica,2026-04-27,807.46,concluido,44,15
+528,Termodinâmica,2026-06-10,160.05,falha,16,8
+529,Relatividade Geral,2026-08-22,2375.68,concluido,14,26
+530,Mecânica Quântica,2026-02-07,76745.00,concluido,3,44
+531,Mecânica Quântica,2026-09-15,921.88,concluido,4,25
+532,Relatividade Geral,2026-08-17,3514.25,concluido,45,2
+533,Relatividade Geral,2026-06-08,3600.00,timeout,53,33
+534,Relatividade Geral,2026-03-18,2059.31,concluido,3,24
+535,Relatividade Geral,2026-05-18,1800.00,timeout,47,17
+536,Termodinâmica,2026-08-20,337.71,falha,46,41
+537,Eletromagnetismo,2026-04-28,3600.00,timeout,2,1
+538,Relatividade Geral,2026-03-25,1635.46,concluido,45,2
+539,Física Estatística,2026-04-15,1092.32,falha,7,28
+540,Física Estatística,2026-06-28,1416.34,falha,12,7
+541,Termodinâmica,2026-08-07,401.13,concluido,17,39
+542,Física Estatística,2026-03-11,890.39,concluido,3,28
+543,Eletromagnetismo,2026-08-11,700.16,concluido,18,29
+544,Termodinâmica,2026-05-31,184.32,concluido,3,44
+545,Termodinâmica,2026-04-08,237.30,falha,18,38
+546,Eletromagnetismo,2026-06-16,495.44,concluido,7,6
+547,Termodinâmica,2026-01-29,168.78,concluido,47,17
+548,Física Estatística,2026-09-24,730.51,concluido,35,6
+549,Física Estatística,2026-07-19,3600.00,timeout,10,5
+550,Eletromagnetismo,2026-02-19,406.56,concluido,28,4
+551,Relatividade Geral,2026-07-18,,timeout,3,34
+552,Mecânica Quântica,2026-02-16,1283.46,concluido,3,25
+553,Relatividade Geral,2026-03-21,89.42,cancelado,43,2
+554,Relatividade Geral,2026-04-21,2701.88,concluido,30,4
+555,Mecânica Quântica,2026-09-02,1140.42,concluido,17,25
+556,Mecânica Quântica,2026-09-09,1246.38,concluido,18,35
+557,Mecânica Quântica,2026-07-24,971.92,falha,12,20
+558,Mecânica Quântica,2026-08-24,773.61,concluido,53,15
+559,Eletromagnetismo,2026-07-24,784.16,concluido,20,23
+560,Relatividade Geral,2026-05-11,7200.00,timeout,12,38
+561,Eletromagnetismo,2026-06-23,336.23,concluido,12,17
+562,Física Estatística,2026-07-04,52.71,cancelado,16,44
+563,Eletromagnetismo,2026-03-08,485.03,concluido,28,19
+564,Mecânica Quântica,2026-07-23,989.65,concluido,27,27
+565,Mecânica Quântica,2026-09-07,752.28,falha,12,20
+566,Termodinâmica,2026-05-05,162.84,concluido,18,8
+567,Eletromagnetismo,2026-06-13,1800.00,timeout,18,37
+568,Relatividade Geral,2026-08-11,2959.17,concluido,33,32
+569,Física Estatística,2026-08-29,52.15,cancelado,13,12
+570,Mecânica Quântica,2026-04-05,1094.55,concluido,2,8
+571,Eletromagnetismo,2026-08-30,346.44,concluido,38,20
+572,Termodinâmica,2026-04-07,383.84,concluido,55,42
+573,Eletromagnetismo,2026-07-04,577.51,concluido,6,30
+574,Eletromagnetismo,2026-08-02,3600.00,timeout,2,20
+575,Relatividade Geral,2026-07-13,1680.94,falha,37,33
+576,Física Estatística,2026-04-15,3600.00,timeout,54,43
+577,Termodinâmica,2026-02-02,278.55,falha,18,33
+578,Eletromagnetismo,2026-09-09,862.08,concluido,43,32
+579,Eletromagnetismo,2026-09-22,567.14,concluido,1,38
+580,Física Estatística,2026-09-13,,concluido,1,15
+581,Relatividade Geral,2026-08-04,2234.70,concluido,3,43
+582,Relatividade Geral,2026-09-12,2492.45,concluido,18,1
+583,Termodinâmica,2026-04-22,33036.00,concluido,18,9
+584,Eletromagnetismo,2026-05-29,7200.00,timeout,47,13
+585,Eletromagnetismo,2026-02-03,1800.00,timeout,35,9
+586,Física Estatística,2026-08-05,36.99,cancelado,6,19
+587,Eletromagnetismo,2026-02-14,352.64,concluido,14,22
+588,Física Estatística,2026-09-20,630.69,concluido,25,37
+589,Relatividade Geral,2026-07-18,1996.88,concluido,31,34
+590,Termodinâmica,2026-01-26,449.71,concluido,20,29
+591,Mecânica Quântica,2026-04-06,712.06,concluido,18,5
+592,Relatividade Geral,2026-05-04,3261.92,concluido,23,4
+593,Física Estatística,2026-05-31,1526.29,concluido,3,28
+594,Eletromagnetismo,2026-05-31,775.89,concluido,38,28
+595,Mecânica Quântica,2026-09-04,7200.00,timeout,18,43
+596,Mecânica Quântica,2026-05-24,1135.65,concluido,13,31
+597,Relatividade Geral,2026-08-29,3107.39,concluido,27,2
+598,Eletromagnetismo,2026-05-30,579.92,falha,10,37
+599,Termodinâmica,2026-01-27,292.70,concluido,9,38
+600,Relatividade Geral,2026-03-10,1645.99,concluido,9,37
+601,Termodinâmica,2026-05-16,332.38,concluido,2,10
+602,Mecânica Quântica,2026-02-10,40.11,cancelado,49,6
+603,Termodinâmica,2026-09-21,,cancelado,7,9
+604,Relatividade Geral,2026-03-28,43.82,cancelado,34,1
+605,Física Estatística,2026-04-10,1186.28,concluido,49,24
+606,Eletromagnetismo,2026-05-08,432.44,falha,28,36
+607,Mecânica Quântica,2026-05-06,762.81,concluido,1,30
+608,Relatividade Geral,2026-08-17,2262.20,concluido,47,43
+609,Termodinâmica,2026-04-23,,falha,3,30
+610,Eletromagnetismo,2026-04-26,882.28,concluido,7,41
+611,Mecânica Quântica,2026-04-19,488.96,concluido,7,24
+612,Eletromagnetismo,2026-06-13,588.04,concluido,7,9
+613,Termodinâmica,2026-08-12,427.65,concluido,11,30
+614,Eletromagnetismo,2026-04-07,809.22,concluido,7,44
+615,Termodinâmica,2026-07-17,415.52,concluido,31,8
+616,Termodinâmica,2026-08-10,442.79,concluido,46,27
+617,Eletromagnetismo,2026-07-27,3600.00,timeout,3,18
+618,Mecânica Quântica,2026-06-06,649.78,concluido,1,41
+619,Eletromagnetismo,2026-05-25,580.48,concluido,13,34
+620,Termodinâmica,2026-03-09,7200.00,timeout,35,1
+621,Termodinâmica,2026-07-26,389.45,concluido,22,31
+622,Relatividade Geral,2026-07-24,2705.74,concluido,7,42
+623,Termodinâmica,2026-06-11,284.04,concluido,10,27
+624,Mecânica Quântica,2026-02-13,1084.71,falha,12,26
+625,Relatividade Geral,2026-03-28,1739.40,concluido,26,1
+626,Relatividade Geral,2026-05-24,3129.87,concluido,46,1
+627,Eletromagnetismo,2026-01-26,793.59,concluido,18,9
+628,Termodinâmica,2026-09-23,62.37,cancelado,7,38
+629,Mecânica Quântica,2026-02-26,1140.30,falha,32,24
+630,Termodinâmica,2026-07-05,220.62,concluido,34,29
+631,Eletromagnetismo,2026-08-04,695.23,concluido,4,25
+632,Relatividade Geral,2026-08-13,25.35,cancelado,16,17
+633,Relatividade Geral,2026-04-24,3600.00,timeout,23,24
+634,Termodinâmica,2026-04-29,446.50,falha,31,34
+635,Mecânica Quântica,2026-03-15,3600.00,timeout,42,28
+636,Relatividade Geral,2026-06-02,147731.00,concluido,37,11
+637,Termodinâmica,2026-04-19,53.76,cancelado,42,38
+638,Relatividade Geral,2026-08-24,,concluido,3,32
+639,Relatividade Geral,2026-04-03,3254.20,concluido,1,40
+640,Termodinâmica,2026-08-03,433.13,concluido,7,31
+641,Mecânica Quântica,2026-03-20,851.65,falha,17,7
+642,Física Estatística,2026-05-08,1161.48,falha,18,20
+643,Eletromagnetismo,2026-09-21,509.46,falha,55,39
+644,Mecânica Quântica,2026-06-11,592.41,concluido,19,28
+645,Relatividade Geral,2026-03-16,2479.57,concluido,7,31
+646,Física Estatística,2026-05-02,1020.25,concluido,33,26
+647,Eletromagnetismo,2026-09-10,818.47,concluido,18,27
+648,Relatividade Geral,2026-05-11,1904.05,concluido,42,24
+649,Termodinâmica,2026-05-03,205.01,concluido,1,39
+650,Relatividade Geral,2026-09-14,3406.09,concluido,47,11
+651,Eletromagnetismo,2026-05-29,7200.00,timeout,12,27
+652,Termodinâmica,2026-07-26,313.74,concluido,40,6
+653,Relatividade Geral,2026-02-22,86.15,cancelado,8,1
+654,Física Estatística,2026-06-06,,cancelado,32,38
+655,Mecânica Quântica,2026-02-06,866.36,falha,50,2
+656,Eletromagnetismo,2026-08-31,372.52,concluido,20,42
+657,Mecânica Quântica,2026-07-15,1800.00,timeout,3,42
+658,Física Estatística,2026-03-19,1406.16,concluido,17,28
+659,Termodinâmica,2026-08-31,3600.00,timeout,15,3
+660,Relatividade Geral,2026-05-22,2465.58,concluido,27,20
+661,Relatividade Geral,2026-09-17,2946.18,concluido,28,40
+662,Termodinâmica,2026-07-03,250.36,concluido,48,2
+663,Mecânica Quântica,2026-06-14,911.05,concluido,7,10
+664,Eletromagnetismo,2026-08-23,2.78,cancelado,17,7
+665,Eletromagnetismo,2026-05-10,638.72,concluido,45,43
+666,Eletromagnetismo,2026-06-01,462.64,concluido,50,40
+667,Eletromagnetismo,2026-02-21,,concluido,7,30
+668,Mecânica Quântica,2026-05-28,3600.00,timeout,35,23
+669,Relatividade Geral,2026-08-26,3322.30,concluido,12,5
+670,Termodinâmica,2026-05-08,0.00,cancelado,7,8
+671,Eletromagnetismo,2026-07-01,18.34,cancelado,30,5
+672,Eletromagnetismo,2026-05-19,822.86,concluido,25,24
+673,Física Estatística,2026-04-14,7200.00,timeout,12,32
+674,Relatividade Geral,2026-08-22,67.64,cancelado,7,22
+675,Física Estatística,2026-03-30,1157.66,concluido,18,13
+676,Mecânica Quântica,2026-09-05,1174.87,concluido,18,14
+677,Eletromagnetismo,2026-03-07,817.59,concluido,20,39
+678,Eletromagnetismo,2026-04-30,,cancelado,19,4
+679,Termodinâmica,2026-05-08,377.63,concluido,1,44
+680,Mecânica Quântica,2026-04-19,3600.00,timeout,11,39
+681,Mecânica Quântica,2026-05-11,,cancelado,11,14
+682,Eletromagnetismo,2026-07-07,546.53,concluido,18,43
+683,Termodinâmica,2026-04-29,231.85,concluido,43,18
+684,Eletromagnetismo,2026-07-04,462.92,concluido,16,38
+685,Mecânica Quântica,2026-02-20,611.28,concluido,15,12
+686,Termodinâmica,2026-02-28,436.56,concluido,15,38
+687,Eletromagnetismo,2026-05-31,391.24,concluido,14,29
+688,Física Estatística,2026-04-11,77.91,cancelado,46,12
+689,Termodinâmica,2026-08-09,29870.00,concluido,43,17
+690,Termodinâmica,2026-07-03,1800.00,timeout,8,33
+691,Relatividade Geral,2026-04-25,1848.71,concluido,20,34
+692,Relatividade Geral,2026-07-02,2293.55,concluido,3,2
+693,Física Estatística,2026-04-04,1580.63,concluido,42,16
+694,Física Estatística,2026-07-21,1082.09,concluido,11,14
+695,Mecânica Quântica,2026-05-14,1800.00,timeout,18,1
+696,Mecânica Quântica,2026-01-27,,concluido,18,11
+697,Mecânica Quântica,2026-05-16,580.92,concluido,3,17
+698,Relatividade Geral,2026-04-21,1211.76,concluido,1,19
+699,Eletromagnetismo,2026-05-19,410.66,concluido,18,6
+700,Mecânica Quântica,2026-04-20,983.18,concluido,39,14
+701,Física Estatística,2026-02-08,1748.57,concluido,9,4
+702,Física Estatística,2026-07-13,1454.21,falha,52,9
+703,Eletromagnetismo,2026-05-02,608.11,concluido,9,27
+704,Termodinâmica,2026-04-13,7200.00,timeout,46,27
+705,Física Estatística,2026-03-14,979.66,concluido,5,1
+706,Eletromagnetismo,2026-09-24,520.02,concluido,52,27
+707,Física Estatística,2026-04-03,1200.83,falha,6,39
+708,Relatividade Geral,2026-04-08,3211.10,concluido,33,35
+709,Relatividade Geral,2026-01-25,3531.18,concluido,1,9
+710,Mecânica Quântica,2026-06-17,1148.94,concluido,48,33
+711,Eletromagnetismo,2026-05-05,,cancelado,43,9
+712,Termodinâmica,2026-05-13,304.14,concluido,42,38
+713,Relatividade Geral,2026-03-16,2967.88,falha,28,38
+714,Eletromagnetismo,2026-09-03,385.48,concluido,20,39
+715,Mecânica Quântica,2026-09-19,0.00,cancelado,29,32
+716,Física Estatística,2026-07-15,712.27,concluido,25,11
+717,Relatividade Geral,2026-03-08,3073.05,concluido,18,44
+718,Mecânica Quântica,2026-09-23,58.99,cancelado,40,44
+719,Mecânica Quântica,2026-06-29,840.94,concluido,3,13
+720,Mecânica Quântica,2026-09-15,577.24,concluido,18,40
+721,Termodinâmica,2026-06-09,324.64,concluido,23,38
+722,Mecânica Quântica,2026-05-07,1058.98,concluido,18,9
+723,Mecânica Quântica,2026-08-28,886.96,concluido,38,41
+724,Relatividade Geral,2026-02-10,3003.45,concluido,36,7
+725,Relatividade Geral,2026-04-20,,concluido,52,14
+726,Eletromagnetismo,2026-04-05,763.27,concluido,18,11
+727,Relatividade Geral,2026-05-29,3351.09,concluido,19,25
+728,Eletromagnetismo,2026-08-31,439.49,concluido,12,6
+729,Relatividade Geral,2026-03-26,1897.75,concluido,44,13
+730,Eletromagnetismo,2026-02-25,308.18,concluido,32,28
+731,Termodinâmica,2026-06-09,215.66,concluido,1,21
+732,Mecânica Quântica,2026-06-02,575.73,concluido,7,25
+733,Relatividade Geral,2026-07-10,32.21,cancelado,43,1
+734,Eletromagnetismo,2026-07-27,812.62,concluido,22,28
+735,Mecânica Quântica,2026-08-19,810.29,concluido,7,23
+736,Relatividade Geral,2026-06-25,1307.93,concluido,52,12
+737,Física Estatística,2026-05-07,1285.97,falha,10,8
+738,Eletromagnetismo,2026-02-24,397.32,concluido,12,21
+739,Física Estatística,2026-04-02,1182.27,concluido,20,12
+740,Termodinâmica,2026-09-17,0.00,cancelado,18,44
+741,Mecânica Quântica,2026-06-20,3600.00,timeout,18,22
+742,Relatividade Geral,2026-08-09,287529.00,concluido,18,41
+743,Termodinâmica,2026-02-18,337.47,concluido,7,13
+744,Relatividade Geral,2026-02-04,1646.94,concluido,30,23
+745,Termodinâmica,2026-07-02,229.72,concluido,43,33
+746,Eletromagnetismo,2026-04-28,521.33,concluido,34,27
+747,Física Estatística,2026-03-02,7200.00,timeout,50,11
+748,Termodinâmica,2026-03-09,284.90,concluido,21,17
+749,Mecânica Quântica,2026-01-31,1127.75,concluido,42,29
+750,Termodinâmica,2026-04-24,163.72,concluido,7,30
+751,Física Estatística,2026-05-08,3600.00,timeout,50,10
+752,Mecânica Quântica,2026-05-13,56.74,cancelado,3,14
+753,Física Estatística,2026-08-24,1800.00,timeout,50,43
+754,Física Estatística,2026-07-22,,concluido,3,16
+755,Eletromagnetismo,2026-03-04,848.99,concluido,2,2
+756,Relatividade Geral,2026-04-14,2576.04,concluido,26,19
+757,Termodinâmica,2026-07-11,152.37,falha,26,29
+758,Termodinâmica,2026-06-17,221.95,concluido,1,6
+759,Termodinâmica,2026-07-24,285.26,concluido,40,29
+760,Eletromagnetismo,2026-06-12,770.14,concluido,16,8
+761,Física Estatística,2026-07-26,3600.00,timeout,5,36
+762,Mecânica Quântica,2026-05-14,1229.17,concluido,55,23
+763,Relatividade Geral,2026-04-23,3600.00,timeout,13,2
+764,Termodinâmica,2026-02-28,418.66,falha,1,19
+765,Termodinâmica,2026-05-11,150.03,concluido,4,4
+766,Física Estatística,2026-08-14,7200.00,timeout,15,10
+767,Eletromagnetismo,2026-09-17,7200.00,timeout,1,33
+768,Física Estatística,2026-08-05,1023.94,concluido,44,36
+769,Física Estatística,2026-03-19,1668.15,concluido,7,22
+770,Relatividade Geral,2026-05-19,1827.14,concluido,3,23
+771,Física Estatística,2026-06-15,1423.46,concluido,29,7
+772,Eletromagnetismo,2026-04-27,392.50,concluido,3,33
+773,Mecânica Quântica,2026-02-13,790.10,concluido,18,41
+774,Mecânica Quântica,2026-06-06,684.20,concluido,2,43
+775,Eletromagnetismo,2026-05-22,7200.00,timeout,31,17
+776,Relatividade Geral,2026-09-23,3196.88,concluido,19,18
+777,Mecânica Quântica,2026-08-23,957.64,concluido,1,23
+778,Mecânica Quântica,2026-08-08,921.61,concluido,7,8
+779,Termodinâmica,2026-08-23,326.61,concluido,28,9
+780,Física Estatística,2026-05-25,,cancelado,54,11
+781,Termodinâmica,2026-04-22,304.52,concluido,42,5
+782,Mecânica Quântica,2026-07-26,38.61,cancelado,39,33
+783,Mecânica Quântica,2026-07-11,,concluido,3,24
+784,Termodinâmica,2026-03-29,37.93,cancelado,35,39
+785,Física Estatística,2026-07-25,755.75,concluido,18,3
+786,Relatividade Geral,2026-03-04,3426.04,concluido,12,30
+787,Física Estatística,2026-04-26,1700.52,falha,38,5
+788,Termodinâmica,2026-08-17,3600.00,timeout,20,28
+789,Eletromagnetismo,2026-07-13,544.90,falha,3,2
+790,Física Estatística,2026-07-16,1161.05,concluido,18,30
+791,Eletromagnetismo,2026-05-04,302.47,concluido,43,23
+792,Mecânica Quântica,2026-05-05,1018.65,concluido,18,7
+793,Mecânica Quântica,2026-06-01,880.80,concluido,9,2
+794,Mecânica Quântica,2026-06-16,667.55,concluido,15,22
+795,Mecânica Quântica,2026-05-18,111197.00,concluido,55,24
+796,Física Estatística,2026-04-14,1591.72,concluido,31,35
+797,Eletromagnetismo,2026-03-16,302.97,concluido,54,40
+798,Física Estatística,2026-02-05,1107.87,falha,1,33
+799,Eletromagnetismo,2026-06-07,684.19,concluido,1,20
+800,Termodinâmica,2026-02-17,329.13,concluido,21,42
+801,Eletromagnetismo,2026-07-05,441.96,concluido,33,12
+802,Física Estatística,2026-02-11,1638.23,concluido,31,12
+803,Relatividade Geral,2026-09-20,2123.74,concluido,6,39
+804,Eletromagnetismo,2026-02-12,340.55,concluido,2,41
+805,Termodinâmica,2026-02-09,0.00,cancelado,13,41
+806,Relatividade Geral,2026-08-05,1798.98,concluido,12,41
+807,Relatividade Geral,2026-06-10,2629.89,concluido,26,28
+808,Eletromagnetismo,2026-08-02,687.31,falha,50,17
+809,Eletromagnetismo,2026-07-07,832.38,concluido,3,16
+810,Eletromagnetismo,2026-08-15,472.58,concluido,25,25
+811,Eletromagnetismo,2026-07-09,789.73,concluido,43,26
+812,Física Estatística,2026-08-13,,concluido,53,5
+813,Relatividade Geral,2026-08-13,2458.42,concluido,52,21
+814,Termodinâmica,2026-09-22,226.39,concluido,48,2
+815,Mecânica Quântica,2026-09-18,980.42,concluido,15,43
+816,Mecânica Quântica,2026-06-02,837.48,concluido,18,21
+817,Mecânica Quântica,2026-09-15,1325.15,concluido,35,25
+818,Eletromagnetismo,2026-07-29,868.36,falha,23,4
+819,Relatividade Geral,2026-09-16,2494.95,concluido,53,31
+820,Relatividade Geral,2026-03-09,2302.13,concluido,7,28
+821,Mecânica Quântica,2026-09-22,1055.01,falha,3,35
+822,Termodinâmica,2026-02-18,,cancelado,29,40
+823,Mecânica Quântica,2026-09-09,948.59,falha,21,23
+824,Termodinâmica,2026-07-28,239.00,concluido,39,19
+825,Mecânica Quântica,2026-07-26,485.95,concluido,8,14
+826,Termodinâmica,2026-03-11,415.93,concluido,52,28
+827,Eletromagnetismo,2026-02-20,615.59,concluido,12,18
+828,Termodinâmica,2026-09-13,403.21,concluido,7,26
+829,Relatividade Geral,2026-02-16,47.58,cancelado,3,32
+830,Termodinâmica,2026-09-25,410.37,concluido,7,24
+831,Física Estatística,2026-04-15,,cancelado,39,7
+832,Relatividade Geral,2026-08-16,27.04,cancelado,5,34
+833,Termodinâmica,2026-08-06,377.76,concluido,13,32
+834,Mecânica Quântica,2026-05-09,1128.34,concluido,23,25
+835,Mecânica Quântica,2026-07-16,876.15,concluido,1,3
+836,Termodinâmica,2026-04-12,274.70,concluido,12,18
+837,Eletromagnetismo,2026-03-01,548.44,concluido,28,39
+838,Física Estatística,2026-02-11,728.32,concluido,5,38
+839,Eletromagnetismo,2026-09-22,7200.00,timeout,15,42
+840,Termodinâmica,2026-01-26,229.77,concluido,45,10
+841,Eletromagnetismo,2026-04-03,,concluido,3,20
+842,Relatividade Geral,2026-03-25,3019.76,concluido,42,41
+843,Termodinâmica,2026-06-19,279.89,concluido,39,9
+844,Mecânica Quântica,2026-06-18,1039.96,concluido,11,20
+845,Termodinâmica,2026-01-28,244.14,concluido,9,44
+846,Física Estatística,2026-05-28,7200.00,timeout,12,25
+847,Eletromagnetismo,2026-04-04,350.72,concluido,47,6
+848,Eletromagnetismo,2026-08-22,72478.00,concluido,42,32
+849,Termodinâmica,2026-07-29,447.59,concluido,51,36
+850,Termodinâmica,2026-01-27,152.03,concluido,48,23
+851,Mecânica Quântica,2026-09-24,1067.67,concluido,16,22
+852,Eletromagnetismo,2026-07-08,344.81,concluido,28,14
+853,Mecânica Quântica,2026-05-24,820.60,concluido,17,13
+854,Física Estatística,2026-09-05,1377.11,falha,1,42
+855,Mecânica Quântica,2026-05-05,462.79,concluido,22,34
+856,Eletromagnetismo,2026-02-23,379.25,concluido,12,32
+857,Física Estatística,2026-08-14,1758.40,falha,49,7
+858,Relatividade Geral,2026-07-01,3175.34,concluido,26,23
+859,Física Estatística,2026-03-26,961.17,concluido,26,31
+860,Termodinâmica,2026-07-08,157.67,concluido,18,30
+861,Mecânica Quântica,2026-02-05,1202.55,falha,42,6
+862,Física Estatística,2026-03-09,874.37,concluido,19,28
+863,Relatividade Geral,2026-06-10,3435.50,concluido,7,43
+864,Termodinâmica,2026-02-14,376.14,concluido,1,14
+865,Física Estatística,2026-08-20,660.69,concluido,16,3
+866,Física Estatística,2026-06-08,717.24,concluido,12,28
+867,Termodinâmica,2026-06-23,3600.00,timeout,4,38
+868,Relatividade Geral,2026-08-25,3077.39,concluido,39,43
+869,Relatividade Geral,2026-02-18,2841.88,concluido,47,1
+870,Relatividade Geral,2026-09-18,,concluido,35,10
+871,Eletromagnetismo,2026-06-29,868.65,concluido,12,29
+872,Eletromagnetismo,2026-05-12,808.44,concluido,37,38
+873,Relatividade Geral,2026-02-24,3600.00,timeout,41,13
+874,Relatividade Geral,2026-04-15,3414.57,falha,10,13
+875,Eletromagnetismo,2026-02-12,668.43,concluido,34,2
+876,Mecânica Quântica,2026-06-03,930.53,concluido,22,20
+877,Termodinâmica,2026-06-04,327.41,concluido,17,4
+878,Eletromagnetismo,2026-06-18,406.83,concluido,1,31
+879,Eletromagnetismo,2026-05-17,7200.00,timeout,35,42
+880,Eletromagnetismo,2026-09-22,733.15,concluido,6,18
+881,Mecânica Quântica,2026-04-19,3600.00,timeout,7,29
+882,Mecânica Quântica,2026-06-22,891.63,falha,52,17
+883,Mecânica Quântica,2026-09-15,1055.97,falha,39,5
+884,Termodinâmica,2026-05-02,292.67,concluido,7,35
+885,Física Estatística,2026-06-04,947.32,concluido,3,32
+886,Relatividade Geral,2026-05-04,1555.85,concluido,42,15
+887,Mecânica Quântica,2026-02-25,3600.00,timeout,4,5
+888,Relatividade Geral,2026-05-15,2479.77,concluido,40,20
+889,Relatividade Geral,2026-06-23,3399.42,concluido,10,36
+890,Eletromagnetismo,2026-02-09,7200.00,timeout,38,33
+891,Eletromagnetismo,2026-03-17,822.10,concluido,29,19
+892,Relatividade Geral,2026-06-24,1709.56,concluido,6,29
+893,Relatividade Geral,2026-05-21,3586.05,concluido,46,17
+894,Mecânica Quântica,2026-06-30,1115.33,concluido,43,5
+895,Relatividade Geral,2026-09-04,1800.00,timeout,54,12
+896,Termodinâmica,2026-06-24,190.55,concluido,10,36
+897,Relatividade Geral,2026-02-03,2630.23,concluido,18,34
+898,Eletromagnetismo,2026-06-20,736.52,concluido,25,2
+899,Termodinâmica,2026-04-18,,concluido,13,15
+900,Mecânica Quântica,2026-05-12,1121.06,concluido,5,17
+901,Relatividade Geral,2026-01-28,344602.00,concluido,7,44
+902,Eletromagnetismo,2026-03-01,3600.00,timeout,2,7
+903,Mecânica Quântica,2026-07-06,756.40,concluido,23,21
+904,Mecânica Quântica,2026-07-16,1141.90,concluido,3,13
+905,Termodinâmica,2026-08-18,221.36,falha,7,29
+906,Relatividade Geral,2026-01-28,3042.39,falha,21,43
+907,Física Estatística,2026-02-04,36.09,cancelado,12,11
+908,Mecânica Quântica,2026-07-29,855.41,concluido,43,31
+909,Termodinâmica,2026-04-12,308.15,falha,41,4
+910,Física Estatística,2026-03-22,971.28,concluido,10,1
+911,Eletromagnetismo,2026-08-16,541.40,concluido,6,31
+912,Relatividade Geral,2026-05-16,2082.86,concluido,32,15
+913,Termodinâmica,2026-06-14,313.80,concluido,3,44
+914,Eletromagnetismo,2026-04-04,831.36,falha,22,36
+915,Física Estatística,2026-03-19,1425.44,concluido,44,42
+916,Eletromagnetismo,2026-03-03,761.41,concluido,27,26
+917,Termodinâmica,2026-03-13,43.80,cancelado,13,23
+918,Mecânica Quântica,2026-09-09,1065.53,concluido,33,5
+919,Física Estatística,2026-07-14,7200.00,timeout,12,32
+920,Física Estatística,2026-04-08,695.09,concluido,12,10
+921,Física Estatística,2026-08-21,1604.24,falha,12,44
+922,Física Estatística,2026-02-19,839.02,falha,40,29
+923,Eletromagnetismo,2026-05-07,635.82,falha,32,24
+924,Física Estatística,2026-03-11,1525.53,concluido,1,35
+925,Termodinâmica,2026-04-12,405.93,falha,44,22
+926,Eletromagnetismo,2026-03-28,779.67,concluido,1,40
+927,Eletromagnetismo,2026-09-06,523.68,concluido,3,5
+928,Termodinâmica,2026-05-30,,falha,42,20
+929,Mecânica Quântica,2026-07-11,677.66,concluido,1,8
+930,Relatividade Geral,2026-08-14,2973.07,falha,52,16
+931,Eletromagnetismo,2026-05-26,352.68,concluido,46,3
+932,Eletromagnetismo,2026-05-29,820.17,concluido,9,21
+933,Termodinâmica,2026-05-11,,cancelado,49,12
+934,Mecânica Quântica,2026-06-07,1130.61,concluido,39,6
+935,Eletromagnetismo,2026-05-12,1800.00,timeout,23,8
+936,Mecânica Quântica,2026-06-20,489.26,concluido,2,7
+937,Relatividade Geral,2026-08-16,2072.48,concluido,18,3
+938,Mecânica Quântica,2026-04-15,1089.98,concluido,33,31
+939,Física Estatística,2026-01-30,1800.00,timeout,3,18
+940,Relatividade Geral,2026-08-06,2580.24,concluido,22,39
+941,Relatividade Geral,2026-04-17,2248.51,concluido,10,4
+942,Física Estatística,2026-05-12,1478.12,concluido,51,29
+943,Relatividade Geral,2026-09-22,1447.22,concluido,47,31
+944,Eletromagnetismo,2026-05-24,7200.00,timeout,8,21
+945,Termodinâmica,2026-06-20,371.71,concluido,1,10
+946,Relatividade Geral,2026-03-03,3496.38,concluido,6,34
+947,Física Estatística,2026-08-27,931.19,concluido,10,4
+948,Física Estatística,2026-03-15,,cancelado,9,15
+949,Mecânica Quântica,2026-02-26,735.58,concluido,3,30
+950,Mecânica Quântica,2026-09-25,523.62,falha,3,44
+951,Relatividade Geral,2026-05-20,3008.20,falha,29,11
+952,Termodinâmica,2026-06-08,174.60,concluido,16,40
+953,Eletromagnetismo,2026-02-01,772.93,concluido,18,10
+954,Mecânica Quântica,2026-03-05,84023.00,concluido,4,2
+955,Física Estatística,2026-04-08,895.35,concluido,55,30
+956,Eletromagnetismo,2026-07-04,777.91,concluido,34,9
+957,Física Estatística,2026-05-24,,concluido,32,11
+958,Eletromagnetismo,2026-08-03,862.36,concluido,45,35
+959,Termodinâmica,2026-03-18,418.74,falha,6,37
+960,Relatividade Geral,2026-04-30,1798.73,concluido,40,31
+961,Relatividade Geral,2026-05-30,1800.00,timeout,38,19
+962,Termodinâmica,2026-04-15,305.79,concluido,47,14
+963,Termodinâmica,2026-04-17,374.13,concluido,1,34
+964,Mecânica Quântica,2026-02-24,777.60,concluido,12,16
+965,Relatividade Geral,2026-01-31,3393.33,concluido,7,27
+966,Mecânica Quântica,2026-07-05,,cancelado,9,39
+967,Eletromagnetismo,2026-06-30,7200.00,timeout,52,41
+968,Termodinâmica,2026-07-30,340.59,falha,41,40
+969,Termodinâmica,2026-05-22,331.87,concluido,42,7
+970,Eletromagnetismo,2026-04-11,470.44,concluido,1,10
+971,Termodinâmica,2026-04-10,177.57,concluido,55,21
+972,Eletromagnetismo,2026-04-06,,cancelado,55,19
+973,Relatividade Geral,2026-07-12,50.18,cancelado,54,40
+974,Mecânica Quântica,2026-08-18,543.41,falha,54,23
+975,Física Estatística,2026-07-24,1541.60,falha,7,26
+976,Relatividade Geral,2026-09-25,7200.00,timeout,26,10
+977,Física Estatística,2026-02-04,1002.63,concluido,45,38
+978,Mecânica Quântica,2026-05-03,1169.57,concluido,35,21
+979,Mecânica Quântica,2026-03-26,860.66,concluido,3,42
+980,Relatividade Geral,2026-07-27,1934.24,concluido,7,33
+981,Mecânica Quântica,2026-09-11,632.04,concluido,18,44
+982,Termodinâmica,2026-03-14,71.40,cancelado,16,3
+983,Mecânica Quântica,2026-04-22,1079.50,concluido,14,3
+984,Termodinâmica,2026-03-25,153.75,concluido,9,13
+985,Mecânica Quântica,2026-03-17,1073.30,concluido,43,44
+986,Eletromagnetismo,2026-08-23,,concluido,47,39
+987,Mecânica Quântica,2026-03-05,1153.28,concluido,42,23
+988,Mecânica Quântica,2026-03-03,690.24,concluido,22,32
+989,Mecânica Quântica,2026-04-20,1261.76,concluido,18,35
+990,Termodinâmica,2026-08-16,3600.00,timeout,3,16
+991,Mecânica Quântica,2026-06-09,7200.00,timeout,35,2
+992,Relatividade Geral,2026-07-06,1822.42,concluido,18,20
+993,Física Estatística,2026-09-11,1603.92,concluido,12,8
+994,Física Estatística,2026-04-09,928.68,falha,53,9
+995,Eletromagnetismo,2026-05-21,7200.00,timeout,16,10
+996,Mecânica Quântica,2026-06-09,727.60,concluido,7,35
+997,Eletromagnetismo,2026-06-21,656.49,concluido,46,39
+998,Física Estatística,2026-05-26,1764.60,falha,7,36
+999,Mecânica Quântica,2026-07-25,742.22,concluido,18,3
+1000,Mecânica Quântica,2026-06-17,0.00,cancelado,25,21
+1001,Eletromagnetismo,2026-06-09,0.11,cancelado,12,3
+1002,Mecânica Quântica,2026-07-14,715.98,concluido,26,17
+1003,Mecânica Quântica,2026-03-19,554.34,concluido,18,9
+1004,Mecânica Quântica,2026-06-07,1212.66,concluido,3,5
+1005,Mecânica Quântica,2026-02-11,1800.00,timeout,1,16
+1006,Relatividade Geral,2026-02-21,34.86,cancelado,17,22
+1007,Física Estatística,2026-06-01,99339.00,concluido,38,29
+1008,Eletromagnetismo,2026-02-01,417.14,concluido,32,20
+1009,Eletromagnetismo,2026-07-31,830.51,falha,12,42
+1010,Termodinâmica,2026-02-27,410.50,falha,11,31
+1011,Relatividade Geral,2026-09-09,2655.12,concluido,50,44
+1012,Mecânica Quântica,2026-03-13,535.95,concluido,12,14
+1013,Relatividade Geral,2026-03-27,3350.27,concluido,54,11
+1014,Mecânica Quântica,2026-02-05,1065.45,concluido,13,33
+1015,Termodinâmica,2026-06-28,,concluido,55,17
+1016,Física Estatística,2026-01-30,1417.36,concluido,7,36
+1017,Relatividade Geral,2026-02-09,3587.18,falha,18,39
+1018,Relatividade Geral,2026-09-20,1245.21,concluido,4,39
+1019,Física Estatística,2026-03-17,1261.78,concluido,5,30
+1020,Física Estatística,2026-02-07,1409.82,concluido,46,2
+1021,Relatividade Geral,2026-03-05,1743.02,concluido,3,22
+1022,Relatividade Geral,2026-05-25,2562.25,concluido,1,21
+1023,Física Estatística,2026-05-15,1800.00,timeout,39,8
+1024,Termodinâmica,2026-07-29,241.33,concluido,11,35
+1025,Termodinâmica,2026-06-22,181.42,concluido,28,23
+1026,Eletromagnetismo,2026-03-31,554.55,falha,49,12
+1027,Termodinâmica,2026-04-29,449.30,concluido,55,20
+1028,Mecânica Quântica,2026-02-27,1297.92,falha,14,37
+1029,Física Estatística,2026-08-21,3600.00,timeout,12,33
+1030,Física Estatística,2026-02-18,900.49,concluido,18,11
+1031,Mecânica Quântica,2026-08-20,745.38,concluido,7,1
+1032,Mecânica Quântica,2026-09-09,562.47,concluido,39,14
+1033,Relatividade Geral,2026-03-20,2494.33,concluido,54,23
+1034,Termodinâmica,2026-05-05,346.53,concluido,7,34
+1035,Física Estatística,2026-09-03,1765.76,concluido,12,16
+1036,Relatividade Geral,2026-09-07,3044.68,concluido,5,27
+1037,Eletromagnetismo,2026-05-15,668.52,concluido,3,9
+1038,Mecânica Quântica,2026-04-13,1053.35,concluido,7,10
+1039,Relatividade Geral,2026-05-12,3040.40,concluido,36,25
+1040,Relatividade Geral,2026-06-29,1380.73,concluido,3,4
+1041,Mecânica Quântica,2026-04-27,3600.00,timeout,30,3
+1042,Eletromagnetismo,2026-07-17,883.45,concluido,1,36
+1043,Física Estatística,2026-01-26,1374.87,falha,35,32
+1044,Mecânica Quântica,2026-04-14,,concluido,42,1
+1045,Termodinâmica,2026-07-06,331.84,falha,42,41
+1046,Mecânica Quântica,2026-03-19,930.16,concluido,48,25
+1047,Eletromagnetismo,2026-06-28,630.08,falha,30,39
+1048,Mecânica Quântica,2026-02-07,506.01,concluido,3,34
+1049,Eletromagnetismo,2026-09-05,819.11,concluido,23,34
+1050,Mecânica Quântica,2026-03-18,707.48,concluido,18,37
+1051,Eletromagnetismo,2026-01-30,753.11,concluido,1,12
+1052,Mecânica Quântica,2026-06-30,530.19,concluido,7,22
+1053,Física Estatística,2026-04-11,1135.34,falha,18,21
+1054,Relatividade Geral,2026-02-02,2430.29,concluido,1,28
+1055,Mecânica Quântica,2026-09-05,1175.19,concluido,43,17
+1056,Física Estatística,2026-07-06,1680.87,concluido,5,30
+1057,Termodinâmica,2026-05-03,323.08,falha,17,33
+1058,Eletromagnetismo,2026-05-12,610.29,concluido,15,14
+1059,Mecânica Quântica,2026-01-29,565.20,concluido,1,34
+1060,Termodinâmica,2026-02-07,37495.00,concluido,45,1
+1061,Física Estatística,2026-04-12,1397.01,concluido,7,12
+1062,Relatividade Geral,2026-07-09,1800.00,timeout,3,28
+1063,Eletromagnetismo,2026-08-15,716.55,falha,45,27
+1064,Termodinâmica,2026-06-10,1800.00,timeout,26,31
+1065,Mecânica Quântica,2026-03-19,731.50,concluido,48,34
+1066,Eletromagnetismo,2026-03-02,370.98,concluido,52,18
+1067,Termodinâmica,2026-06-13,355.79,concluido,13,5
+1068,Física Estatística,2026-03-31,1210.10,concluido,1,18
+1069,Relatividade Geral,2026-02-09,7200.00,timeout,11,14
+1070,Eletromagnetismo,2026-02-04,386.31,concluido,18,37
+1071,Física Estatística,2026-04-10,3600.00,timeout,12,18
+1072,Mecânica Quântica,2026-03-04,901.17,concluido,53,26
+1073,Física Estatística,2026-05-19,,concluido,19,37
+1074,Eletromagnetismo,2026-08-09,594.74,concluido,1,10
+1075,Eletromagnetismo,2026-04-09,618.10,falha,10,44
+1076,Física Estatística,2026-03-07,818.09,falha,45,26
+1077,Termodinâmica,2026-05-31,218.83,concluido,5,39
+1078,Termodinâmica,2026-06-27,394.83,concluido,55,16
+1079,Relatividade Geral,2026-08-14,3600.00,timeout,44,16
+1080,Eletromagnetismo,2026-03-13,555.60,concluido,18,41
+1081,Mecânica Quântica,2026-06-26,3600.00,timeout,41,44
+1082,Eletromagnetismo,2026-04-13,623.89,concluido,29,29
+1083,Eletromagnetismo,2026-03-03,600.26,concluido,15,43
+1084,Relatividade Geral,2026-05-09,2313.37,concluido,21,38
+1085,Física Estatística,2026-02-05,895.82,concluido,11,19
+1086,Mecânica Quântica,2026-08-28,1346.61,concluido,7,19
+1087,Mecânica Quântica,2026-07-24,856.89,concluido,18,27
+1088,Mecânica Quântica,2026-07-18,887.15,concluido,13,17
+1089,Termodinâmica,2026-02-21,346.88,concluido,7,15
+1090,Eletromagnetismo,2026-07-14,1800.00,timeout,1,34
+1091,Mecânica Quântica,2026-02-28,726.21,concluido,16,28
+1092,Mecânica Quântica,2026-03-29,555.52,concluido,20,42
+1093,Eletromagnetismo,2026-03-20,305.49,concluido,23,28
+1094,Mecânica Quântica,2026-06-14,1168.85,concluido,40,39
+1095,Relatividade Geral,2026-05-28,1354.51,concluido,12,32
+1096,Eletromagnetismo,2026-06-15,739.65,concluido,45,30
+1097,Termodinâmica,2026-05-22,7200.00,timeout,29,3
+1098,Mecânica Quântica,2026-07-14,,cancelado,23,40
+1099,Termodinâmica,2026-07-29,425.97,concluido,54,37
+1100,Eletromagnetismo,2026-07-16,711.10,concluido,23,42
+1101,Termodinâmica,2026-03-11,,cancelado,10,32
+1102,Relatividade Geral,2026-02-05,,falha,44,34
+1103,Mecânica Quântica,2026-04-21,1059.28,concluido,2,25
+1104,Relatividade Geral,2026-09-18,2702.83,concluido,3,11
+1105,Física Estatística,2026-09-23,1278.41,concluido,8,33
+1106,Mecânica Quântica,2026-07-19,477.04,concluido,49,19
+1107,Termodinâmica,2026-05-28,200.29,concluido,3,39
+1108,Termodinâmica,2026-03-28,276.71,concluido,34,23
+1109,Relatividade Geral,2026-04-10,1458.76,concluido,49,21
+1110,Mecânica Quântica,2026-03-01,1173.51,falha,47,23
+1111,Termodinâmica,2026-04-22,297.48,concluido,27,18
+1112,Termodinâmica,2026-08-25,388.19,concluido,24,33
+1113,Eletromagnetismo,2026-06-22,65655.00,concluido,11,19
+1114,Relatividade Geral,2026-08-30,1423.09,concluido,18,19
+1115,Termodinâmica,2026-02-26,243.69,falha,2,17
+1116,Mecânica Quântica,2026-09-11,545.25,concluido,28,11
+1117,Mecânica Quântica,2026-06-19,690.55,concluido,3,42
+1118,Mecânica Quântica,2026-08-12,688.18,concluido,27,12
+1119,Termodinâmica,2026-02-21,,cancelado,12,22
+1120,Termodinâmica,2026-05-22,435.81,concluido,27,10
+1121,Mecânica Quântica,2026-04-09,993.14,concluido,17,24
+1122,Termodinâmica,2026-07-30,327.88,concluido,44,17
+1123,Termodinâmica,2026-08-02,185.76,concluido,32,19
+1124,Física Estatística,2026-03-25,1495.68,concluido,52,13
+1125,Mecânica Quântica,2026-05-19,862.04,falha,18,28
+1126,Mecânica Quântica,2026-02-12,1020.89,concluido,14,23
+1127,Mecânica Quântica,2026-05-19,943.34,concluido,15,43
+1128,Relatividade Geral,2026-09-01,1885.91,concluido,53,15
+1129,Mecânica Quântica,2026-02-03,798.87,concluido,6,14
+1130,Física Estatística,2026-07-16,1488.03,concluido,31,7
+1131,Eletromagnetismo,2026-07-06,,concluido,17,31
+1132,Eletromagnetismo,2026-07-01,354.11,concluido,2,44
+1133,Termodinâmica,2026-08-29,385.22,concluido,7,5
+1134,Termodinâmica,2026-07-26,420.41,concluido,28,32
+1135,Física Estatística,2026-05-13,1309.31,falha,54,7
+1136,Mecânica Quântica,2026-07-01,827.31,concluido,37,11
+1137,Eletromagnetismo,2026-02-26,3600.00,timeout,12,9
+1138,Física Estatística,2026-08-25,657.88,concluido,50,1
+1139,Relatividade Geral,2026-04-06,1404.54,concluido,30,42
+1140,Eletromagnetismo,2026-07-16,678.37,concluido,1,10
+1141,Termodinâmica,2026-09-18,253.41,concluido,3,2
+1142,Física Estatística,2026-05-16,1259.11,concluido,26,18
+1143,Termodinâmica,2026-07-16,189.68,concluido,18,8
+1144,Mecânica Quântica,2026-07-28,73.96,cancelado,1,28
+1145,Termodinâmica,2026-05-23,308.52,concluido,53,11
+1146,Mecânica Quântica,2026-06-16,929.37,falha,35,10
+1147,Relatividade Geral,2026-08-11,2440.47,concluido,50,43
+1148,Termodinâmica,2026-08-11,7200.00,timeout,55,13
+1149,Termodinâmica,2026-09-12,407.22,concluido,1,37
+1150,Relatividade Geral,2026-08-07,2758.05,concluido,22,30
+1151,Relatividade Geral,2026-09-20,2254.15,concluido,18,28
+1152,Eletromagnetismo,2026-05-13,489.57,falha,23,8
+1153,Física Estatística,2026-04-20,3600.00,timeout,26,29
+1154,Eletromagnetismo,2026-03-25,546.25,concluido,18,17
+1155,Física Estatística,2026-05-24,1355.91,concluido,27,2
+1156,Mecânica Quântica,2026-08-25,885.55,concluido,43,7
+1157,Física Estatística,2026-03-18,1676.10,falha,42,24
+1158,Relatividade Geral,2026-05-31,7200.00,timeout,25,23
+1159,Termodinâmica,2026-06-25,199.22,concluido,12,10
+1160,Termodinâmica,2026-09-25,,concluido,33,10
+1161,Termodinâmica,2026-03-02,178.50,falha,19,19
+1162,Mecânica Quântica,2026-06-01,964.84,concluido,5,19
+1163,Mecânica Quântica,2026-06-25,818.46,falha,1,3
+1164,Eletromagnetismo,2026-04-02,840.24,concluido,18,17
+1165,Física Estatística,2026-09-24,1505.16,concluido,18,26
+1166,Física Estatística,2026-06-22,123805.00,concluido,55,30
+1167,Eletromagnetismo,2026-09-09,3600.00,timeout,3,21
+1168,Termodinâmica,2026-08-05,287.52,concluido,1,13
+1169,Termodinâmica,2026-07-07,298.81,falha,25,39
+1170,Física Estatística,2026-05-16,1555.75,concluido,13,44
+1171,Eletromagnetismo,2026-07-03,842.77,concluido,15,10
+1172,Física Estatística,2026-04-24,1065.66,concluido,12,15
+1173,Relatividade Geral,2026-06-30,1861.65,concluido,21,27
+1174,Mecânica Quântica,2026-08-15,1116.89,falha,12,36
+1175,Mecânica Quântica,2026-08-29,1246.92,concluido,40,11
+1176,Física Estatística,2026-09-19,747.55,concluido,30,31
+1177,Mecânica Quântica,2026-03-23,1800.00,timeout,40,22
+1178,Mecânica Quântica,2026-02-28,710.52,concluido,23,10
+1179,Termodinâmica,2026-04-06,317.57,concluido,36,34
+1180,Termodinâmica,2026-02-03,336.26,concluido,2,34
+1181,Mecânica Quântica,2026-01-30,903.24,concluido,9,34
+1182,Relatividade Geral,2026-08-02,3325.63,falha,27,12
+1183,Eletromagnetismo,2026-07-04,787.32,falha,3,41
+1184,Eletromagnetismo,2026-03-16,535.56,concluido,9,43
+1185,Relatividade Geral,2026-09-01,1494.10,concluido,16,29
+1186,Eletromagnetismo,2026-07-31,704.69,concluido,1,1
+1187,Mecânica Quântica,2026-04-08,1141.99,concluido,3,44
+1188,Mecânica Quântica,2026-06-30,1025.24,concluido,39,30
+1189,Física Estatística,2026-02-20,,concluido,18,27
+1190,Física Estatística,2026-03-05,990.66,concluido,20,1
+1191,Mecânica Quântica,2026-02-20,1183.87,falha,7,33
+1192,Relatividade Geral,2026-01-29,3600.00,timeout,30,15
+1193,Física Estatística,2026-09-17,1485.21,concluido,47,39
+1194,Eletromagnetismo,2026-07-22,713.19,concluido,1,19
+1195,Eletromagnetismo,2026-04-28,385.36,concluido,7,4
+1196,Física Estatística,2026-06-04,7200.00,timeout,18,39
+1197,Eletromagnetismo,2026-07-03,,cancelado,11,12
+1198,Termodinâmica,2026-03-04,441.23,concluido,7,32
+1199,Relatividade Geral,2026-06-19,2386.70,concluido,29,35
+1200,Relatividade Geral,2026-09-25,2051.35,concluido,27,25
