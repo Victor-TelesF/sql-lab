@@ -1,7 +1,9 @@
 FROM mcr.microsoft.com/devcontainers/base:ubuntu
+COPY --from=ghcr.io/astral-sh/uv:0.13.1 /uv /uvx /bin/
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
+        python3 \
         postgresql-client \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /home/vscode/.codex \

@@ -1,1 +1,1 @@
-CREATE DATABASE contratos;
+COPY pesquisadores FROM 

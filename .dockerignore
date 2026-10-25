@@ -6,3 +6,4 @@
 *.log
 postgres-data/
 pgdata/
+.venv/

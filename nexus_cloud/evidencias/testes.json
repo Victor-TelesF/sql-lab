@@ -1,0 +1,11 @@
+{
+  "tests": 7,
+  "result": "OK",
+  "seconds": 11.93,
+  "isolated_database": true,
+  "migration_failure_rollback_verified": true,
+  "empty_database_populated": true,
+  "reexecution_insertions": 0,
+  "dry_run_persisted": 0,
+  "python_optimized_validation": true
+}

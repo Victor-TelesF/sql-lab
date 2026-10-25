@@ -5,11 +5,14 @@
   "workspaceFolder": "/workspace",
   "shutdownAction": "stopCompose",
   "remoteUser": "vscode",
+  "postCreateCommand": "uv sync --locked",
 
   "customizations": {
     "vscode": {
       "extensions": [
         "ms-ossdata.vscode-pgsql",
+        "ms-python.python",
+        "ms-toolsai.jupyter",
         "openai.chatgpt"
       ]
     }
