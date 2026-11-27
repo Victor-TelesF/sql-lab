@@ -1,6 +1,44 @@
+from bisect import bisect_right
+from calendar import monthrange
+from itertools import accumulate
+
 from .common import money, number, timestamp
 
 PRODUCTS = 60
+VERSION = 3
+# Each hundred orders spans the year with a rising baseline and a November peak.
+MONTH_ENDS = tuple(accumulate((6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 16, 12)))
+MONTH_DAYS = tuple(monthrange(2024, m)[1] for m in range(1, 13))
+MONTH_STARTS = (0, *accumulate(MONTH_DAYS))
+
+
+def order_minute(seed, order_id):
+    block, slot = divmod(order_id - 1, 100)
+    # Keep a split-month refund in every profile. Rotate the whole first block
+    # so that order 22 belongs to December without changing monthly volumes.
+    offset = 78 if block == 0 else number(seed, "calendar", block, 100)
+    slot = (slot + offset) % 100
+    month = bisect_right(MONTH_ENDS, slot)
+    if order_id == 22:
+        return (MONTH_STARTS[12] - 7) * 1440 + number(seed, "year_end", order_id, 7 * 1440)
+    return MONTH_STARTS[month] * 1440 + number(seed, "ordered", order_id, MONTH_DAYS[month] * 1440)
+
+
+def buyer(seed, order_id, config):
+    population = config["customers"]
+    frequent = config["orders"] // 1000
+    regular = population // 5
+    prospects = population // 100
+    active = population * 9 // 10
+    # Cancelled enquiries reach prospects who never complete a purchase.
+    if order_id % 65 == 0:
+        return active - prospects + 1 + number(seed, "prospect", order_id, prospects)
+    if order_id % 10 == 0:
+        return 1 + number(seed, "frequent", order_id, frequent)
+    if order_id % 10 <= 4:
+        return frequent + 1 + number(seed, "regular", order_id, regular)
+    occasional = active - prospects - frequent - regular
+    return frequent + regular + 1 + number(seed, "occasional", order_id, occasional)
 
 
 def catalog(seed, product_id):
@@ -10,9 +48,8 @@ def catalog(seed, product_id):
 
 
 def order(seed, order_id, config):
-    # A reserved inactive population supports investigation of absent activity.
-    customer = 1 + number(seed, "customer", order_id, config["customers"] * 9 // 10)
-    minute = number(seed, "ordered", order_id, 366 * 24 * 60)
+    customer = buyer(seed, order_id, config)
+    minute = order_minute(seed, order_id)
     status = "cancelled" if order_id % 13 == 0 else "pending" if order_id % 17 == 0 else "completed"
     channel = ("web", "app", "partner")[number(seed, "channel", order_id, 3)]
     delivered = timestamp(minute + 1440 * (1 + number(seed, "delivery", order_id, 9))) if status == "completed" else None
@@ -76,4 +113,17 @@ def refunds(seed, config):
             yield i * 10 + 2, i, timestamp(minute + 20 * 1440), amount, "delivery_credit"
 
 
-TABLES = {"customers": customers, "products": products, "orders": orders, "order_items": order_items, "payments": payments, "refunds": refunds}
+SCALES = {
+    "small": {"customers": 300, "orders": 1200},
+    "medium": {"customers": 3000, "orders": 30000},
+    "large": {"customers": 12000, "orders": 300000},
+}
+
+TABLES = {
+    "customers": (customers, "customer_id, registered_at, region, acquisition_channel"),
+    "products": (products, "product_id, name, category, list_price, unit_cost"),
+    "orders": (orders, "order_id, customer_id, ordered_at, status, channel, promised_at, delivered_at"),
+    "order_items": (order_items, "order_id, line_no, product_id, quantity, unit_price, unit_cost, discount_amount"),
+    "payments": (payments, "payment_id, order_id, attempted_at, status, amount"),
+    "refunds": (refunds, "refund_id, order_id, refunded_at, amount, reason"),
+}

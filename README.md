@@ -29,19 +29,44 @@ python3 lab.py validate
 python3 lab.py down
 ```
 
-`down` mantém os dados. `up` com a mesma escala e semente mantém os dados existentes; para um conjunto diferente, a ferramenta exige uma substituição explícita. A validação verifica o laboratório, não suas respostas.
+`down` mantém os dados. `up` com a mesma escala e semente mantém os dados existentes; para um conjunto diferente, a ferramenta exige uma substituição explícita. A validação verifica a integridade dos dados de estudo.
 
-| Escala | Clientes | Pedidos | Posições de telemetria antes das falhas |
-|---|---:|---:|---:|
-| small | 300 | 1.200 | 9.600 |
-| medium | 3.000 | 30.000 | 120.000 |
-| large | 12.000 | 300.000 | 1.200.000 |
+Para estudar um único domínio, passe `--domain` com `commerce`, `telemetry`, `finance`, `weather`, `ocean`, `logistics`, `infra` ou `benchmark` em `up`, `migrate`, `seed`, `validate` e `status`. Sem o seletor, os comandos abrangem os oito domínios. Cada um pode usar sua própria escala e semente. Use a validação por domínio se instalou apenas parte do catálogo.
 
 ```bash
-python3 lab.py seed --scale medium --seed 2026 --replace
-python3 lab.py validate
+python3 lab.py up --domain commerce
+python3 lab.py status --domain commerce
+python3 lab.py up --domain finance --scale medium
+python3 lab.py validate --domain finance
 ```
 
-`--replace` apaga e repopula apenas as tabelas dos domínios registrados; suas consultas locais permanecem. Índices e tabelas adicionais permanecem, mas referências externas podem impedir a substituição. A transação desfaz a carga inteira se algo falhar. Use `up --scale medium` para retomar esse conjunto sem substituí-lo.
+| Escala | Clientes | Pedidos | Posições de telemetria antes das falhas | Carteiras | Contratos financeiros | Estações meteorológicas | Transectos oceânicos | Redes logísticas | Hosts de infraestrutura | Eventos de benchmark |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| small | 300 | 1.200 | 9.600 | 12 | 240 | 4 | 1 | 1 | 2 | 20.000 |
+| medium | 3.000 | 30.000 | 120.000 | 100 | 4.000 | 16 | 6 | 16 | 16 | 500.000 |
+| large | 12.000 | 300.000 | 1.200.000 | 1.000 | 40.000 | 96 | 40 | 128 | 128 | 4.000.000 |
 
-O núcleo contém comércio e telemetria. Novos domínios entram de forma independente; veja [extensão e operação](docs/maintenance.md). O conteúdo antigo permanece no histórico Git.
+`small` é o perfil cotidiano. Escolha `medium` ou `large` por domínio quando a investigação exigir mais dados ou uma carga de desempenho. As dimensões consideram a cobertura dos desafios. A referência de armazenamento é de aproximadamente 60 GB para os dados persistentes do laboratório, incluindo dados reais e índices. [Medição dos perfis](docs/verification.md#lote-10--aceitação-do-conjunto-completo)
+
+```bash
+python3 lab.py seed --domain commerce --scale medium --seed 2027 --replace
+python3 lab.py validate --domain commerce
+```
+
+`--replace` apaga e repopula as tabelas dos domínios selecionados. A transação preserva índices de estudo e desfaz toda a substituição se uma carga falhar. Referências externas podem impedir a substituição. Para retomar o comércio do exemplo, use `up --domain commerce --scale medium --seed 2027`.
+
+O catálogo de comércio v3 tem 23 desafios. Uma base de comércio anterior continua disponível para consulta e validação. Para adotar a v3, escolha a escala e a semente desejadas e substitua explicitamente apenas `commerce`, como no exemplo acima.
+
+Telemetria v3 tem 19 desafios e inclui lotes de ingestão e reprocessamento. Para adotar a v3 sobre uma carga anterior, use `python3 lab.py seed --domain telemetry --replace` com a escala e a semente escolhidas. A migration preserva a versão anterior até essa substituição explícita. [Operação de telemetria](docs/maintenance.md#aceitação-dos-desafios-de-telemetria-v3)
+
+Finanças e economia tem 23 desafios sobre fluxo de caixa, juros, desconto e inflação. `python3 lab.py up --domain finance` instala o domínio ao lado de uma base existente. Para escolher a escala e a semente de finanças, passe `--scale` e `--seed` no mesmo comando. [Dados de finanças](docs/data-dictionary.md#finanças-e-economia) · [Extensão e operação](docs/maintenance.md)
+
+Meteorologia tem 18 desafios sobre temperatura, umidade, chuva e qualidade das medições. Os perfis cobrem três anos completos com observações a cada duas horas nos horários previstos. Use `python3 lab.py up --domain weather` para instalar o domínio. [Dados de meteorologia](docs/data-dictionary.md#meteorologia) · [Desafios de meteorologia](challenges/README.md#meteorologia)
+
+Oceanografia tem 17 desafios sobre nível da maré, propagação entre pontos e correntes em duas profundidades. Use `python3 lab.py up --domain ocean` para instalar a campanha sintética de quatro dias. [Dados de oceanografia](docs/data-dictionary.md#oceanografia) · [Desafios de oceanografia](challenges/README.md#oceanografia)
+
+Logística e operações tem 18 desafios sobre rotas, filas, prazos e capacidade de transporte. Use `python3 lab.py up --domain logistics` para instalar as quatro semanas de expedições. [Dados de logística](docs/data-dictionary.md#logística-e-operações) · [Desafios de logística](challenges/README.md#logística-e-operações)
+
+Infraestrutura computacional tem 17 desafios sobre reservas, demanda, latência e disponibilidade. Use `python3 lab.py up --domain infra` para instalar a semana de operação. [Dados de infraestrutura](docs/data-dictionary.md#infraestrutura-computacional) · [Desafios de infraestrutura](challenges/README.md#infraestrutura-computacional)
+
+Benchmark e otimização tem 15 desafios sobre seletividade, planos de execução e custo de índices. Instale com `python3 lab.py up --domain benchmark`. [Dados de benchmark](docs/data-dictionary.md#benchmark-e-otimização) · [Desafios de benchmark](challenges/README.md#benchmark-e-otimização) · [Protocolo de medição](docs/benchmark.md)
