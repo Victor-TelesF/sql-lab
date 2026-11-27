@@ -1,23 +1,10 @@
-# Credenciais e configurações locais
 .env
-.env.*
-!.env.example
-
-# Logs e arquivos temporários
-*.log
-*.tmp
-
-# Arquivos do sistema operacional
-.DS_Store
-Thumbs.db
-
-# Dados locais do PostgreSQL, caso um diretório bind seja usado no futuro
-postgres-data/
-pgdata/
-
-# Ambiente e arquivos locais do Python/Jupyter
 .venv/
 __pycache__/
-*.py[cod]
-.ipynb_checkpoints/
-.nexus-seed/
+*.pyc
+.work/
+workspace/
+solutions/
+*.dump
+*.log
+.DS_Store
