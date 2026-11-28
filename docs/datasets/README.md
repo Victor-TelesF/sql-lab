@@ -4,6 +4,8 @@ O [relatório original de 27 de novembro de 2026](research.txt) reúne os detalh
 
 A seleção inicial da Fase 2 reuniu 14 recortes com quatro desafios por fonte. A ampliação instalou o NASA Exoplanet Archive, o painel WDI do Banco Mundial e o MRTS, levando o catálogo a **17 recortes disponíveis offline**. O fechamento da seleção inicial registra os snapshots, a ocupação e as pendências de termos do ALFRED e do OPSD. [Inventário da seleção inicial](phase-two-closeout.md) · [Aceitação do NASA Exoplanet Archive](exoplanets-acceptance.md) · [Aceitação do WDI](world-bank-acceptance.md) · [Aceitação do MRTS](mrts-acceptance.md)
 
+Os dicionários de EIA-930, Exoplanetas, BEA, SEC, Argo e GHCN-Daily documentam as relações normalizadas e o acesso aos mesmos recortes. Para atualizar uma instalação que ainda usa o modelo anterior, use o snapshot já publicado de cada fonte. [Atualização do modelo relacional](operations.md#atualizar-o-modelo-relacional-de-uma-carga-existente)
+
 ## Astronomia
 
 | Fonte e responsável | Recorte e interesse | Armazenamento proposto | Estado | Aquisição e escala |

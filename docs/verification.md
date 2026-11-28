@@ -1,5 +1,7 @@
 # Verificação da reconstrução
 
+As evidências da revisão de modelagem de 28/11/2026 ficam no [registro de normalização relacional](normalizacao-relacional.md).
+
 Executada em 2026-11-26 com Python 3.14.4, Docker 29.9.2, Compose 5.6.1 e a imagem `postgres:17-bookworm` disponível no ambiente.
 
 | Verificação | Resultado |

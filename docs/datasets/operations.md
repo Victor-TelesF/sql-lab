@@ -29,6 +29,12 @@ Para o MRTS, `acquire` verifica os checksums do XLSX da revisão de 2026 e do ZI
 
 As cargas PostgreSQL são verificadas e publicadas em transação. NYC TLC, SDSS, Gaia, RIPE RIS, BTS, CMS, FAF e OPSD publicam um ponteiro local após validar os arquivos usados pelas views DuckDB. Dados anteriores ficam disponíveis para recuperação com seu identificador. `SQL_LAB_DATA_ROOT` muda o diretório de snapshots para um local com espaço suficiente. Por padrão os arquivos ficam em `data/`, ignorado pelo Git. Conserve os arquivos referenciados pelas cargas ativas.
 
+## Atualizar o modelo relacional de uma carga existente
+
+Para Logística, rode `python3 lab.py migrate --domain logistics` e então `python3 lab.py validate --domain logistics`. A transação compara os eventos reconstruídos com os dados existentes e mantém o perfil e a semente.
+
+Para EIA-930, Exoplanetas, BEA, SEC, Argo e GHCN-Daily, consulte o `snapshot_id` na relação `dataset` da fonte e passe esse identificador a `prepare`. A conversão usa os arquivos locais e preserva o instante de publicação. Os dicionários indicam os novos vínculos usados nas consultas. Views de estudo que dependam das colunas removidas podem bloquear a mudança. Nesse caso, adapte a definição ao novo modelo antes de repetir `prepare`.
+
 ## Verificar as fontes instaladas
 
 A validação integrada confere o PostgreSQL sintético, os checksums, os dados reais publicados, a cobertura necessária para os desafios e os caminhos de falha em ambientes descartáveis. No WSL/Linux, a execução pode usar um namespace de rede sem interfaces externas. O PostgreSQL é acessado pelo socket local do Docker.
