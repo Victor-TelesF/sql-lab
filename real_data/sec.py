@@ -20,20 +20,85 @@ PARAMETERS = dict(ciks=list(CIKS), fiscal_years=list(YEARS), filed_through=CUTOF
 FILES = {f"{product}/CIK{cik}.json": f"https://data.sec.gov/{endpoint}/CIK{cik}.json"
          for cik in CIKS for product, endpoint in (("submissions", "submissions"),
                                                    ("companyfacts", "api/xbrl/companyfacts"))}
-COLUMNS = ("cik", "entity_name", "concept", "unit", "period_start", "period_end", "value",
-           "accession", "form", "filed", "report_date", "primary_document")
+COMPANY_COLUMNS = ("cik", "entity_name")
+CONCEPT_COLUMNS = ("concept", "unit")
+FILING_COLUMNS = ("cik", "accession", "form", "filed", "report_date", "primary_document")
+FACT_COLUMNS = ("cik", "accession", "concept", "period_start", "period_end", "value")
 STRUCTURE = """
-CREATE TABLE IF NOT EXISTS sec.facts (
-    cik text NOT NULL, entity_name text NOT NULL, concept text NOT NULL, unit text NOT NULL,
-    period_start date, period_end date NOT NULL, value numeric NOT NULL,
-    accession text NOT NULL, form text NOT NULL, filed date NOT NULL,
-    report_date date NOT NULL, primary_document text NOT NULL,
-    PRIMARY KEY (cik, accession, concept, period_end),
-    CHECK (period_start <= period_end),
-    CHECK (period_end <= report_date AND report_date <= filed)
+DO $$ BEGIN
+    IF EXISTS (SELECT FROM pg_class WHERE oid=to_regclass('sec.filings') AND relkind='v') THEN
+        DROP VIEW sec.filings;
+    END IF;
+END $$;
+CREATE TABLE IF NOT EXISTS sec.companies (
+    cik text PRIMARY KEY CHECK (cik ~ '^[0-9]{10}$'),
+    entity_name text NOT NULL CHECK (entity_name <> '')
 );
-CREATE OR REPLACE VIEW sec.filings AS
-SELECT DISTINCT cik, entity_name, accession, form, filed, report_date, primary_document FROM sec.facts;
+CREATE TABLE IF NOT EXISTS sec.concepts (
+    concept text PRIMARY KEY CHECK (concept <> ''),
+    unit text NOT NULL CHECK (unit <> '')
+);
+CREATE TABLE IF NOT EXISTS sec.filings (
+    cik text NOT NULL REFERENCES sec.companies,
+    accession text NOT NULL CHECK (accession <> ''),
+    form text NOT NULL CHECK (form IN ('10-K', '10-K/A')),
+    filed date NOT NULL,
+    report_date date NOT NULL CHECK (report_date <= filed),
+    primary_document text NOT NULL CHECK (primary_document <> ''),
+    PRIMARY KEY (cik, accession)
+);
+CREATE TABLE IF NOT EXISTS sec.facts (
+    cik text NOT NULL,
+    accession text NOT NULL,
+    concept text NOT NULL REFERENCES sec.concepts,
+    period_start date,
+    period_end date NOT NULL,
+    value numeric NOT NULL,
+    PRIMARY KEY (cik, accession, concept, period_end),
+    FOREIGN KEY (cik, accession) REFERENCES sec.filings,
+    CHECK (period_start <= period_end)
+);
+DO $$ BEGIN
+    IF EXISTS (SELECT FROM pg_attribute WHERE attrelid='sec.facts'::regclass
+               AND attname='entity_name' AND NOT attisdropped) THEN
+        INSERT INTO sec.companies SELECT DISTINCT cik, entity_name FROM sec.facts;
+        INSERT INTO sec.concepts SELECT DISTINCT concept, unit FROM sec.facts;
+        INSERT INTO sec.filings
+        SELECT DISTINCT cik, accession, form, filed, report_date, primary_document FROM sec.facts;
+        ALTER TABLE sec.facts
+            ADD FOREIGN KEY (cik, accession) REFERENCES sec.filings,
+            ADD FOREIGN KEY (concept) REFERENCES sec.concepts,
+            DROP COLUMN entity_name,
+            DROP COLUMN unit,
+            DROP COLUMN form,
+            DROP COLUMN filed,
+            DROP COLUMN report_date,
+            DROP COLUMN primary_document;
+    END IF;
+END $$;
+
+CREATE OR REPLACE FUNCTION sec.check_fact_period() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+    filing_end date;
+BEGIN
+    IF TG_TABLE_NAME = 'facts' THEN
+        SELECT report_date INTO filing_end FROM sec.filings
+        WHERE (cik, accession)=(NEW.cik, NEW.accession) FOR SHARE;
+        IF NEW.period_end > filing_end THEN
+            RAISE EXCEPTION 'Exercício do fato posterior ao encerramento do relatório' USING ERRCODE='check_violation';
+        END IF;
+    ELSIF EXISTS (
+        SELECT FROM sec.facts WHERE (cik, accession)=(OLD.cik, OLD.accession) AND period_end>NEW.report_date
+    ) THEN
+        RAISE EXCEPTION 'Exercício do fato posterior ao encerramento do relatório' USING ERRCODE='check_violation';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE OR REPLACE TRIGGER check_fact_period BEFORE INSERT OR UPDATE OF cik, accession, period_end
+ON sec.facts FOR EACH ROW EXECUTE FUNCTION sec.check_fact_period();
+CREATE OR REPLACE TRIGGER check_fact_period BEFORE UPDATE OF report_date
+ON sec.filings FOR EACH ROW EXECUTE FUNCTION sec.check_fact_period();
 """
 
 
@@ -75,16 +140,17 @@ def _annual_filings(submissions):
     return filings, periods
 
 
-def _rows(snapshot):
+def _read(snapshot):
     if snapshot.parameters != PARAMETERS or {f["name"]: f["url"] for f in snapshot.files} != FILES:
         raise ValueError("Parâmetros ou arquivos divergentes do recorte SEC.")
-    rows = []
+    companies, documents, observations = [], {}, []
     for cik in CIKS:
         name = f"CIK{cik}.json"
         submissions = json.loads((snapshot.directory / "submissions" / name).read_bytes())
         facts = json.loads((snapshot.directory / "companyfacts" / name).read_bytes(), parse_float=Decimal)
         if submissions["cik"] != cik or facts["cik"] != int(cik):
             raise ValueError(f"Identidade da empresa divergente: {name}.")
+        companies.append((cik, submissions["name"]))
         filings, periods = _annual_filings(submissions)
         for concept, unit in UNITS.items():
             originals = set()
@@ -100,29 +166,32 @@ def _rows(snapshot):
                     raise ValueError(f"Fato sem filing compatível: {cik} {accession}.")
                 if filing[2] == end and filing[0] == "10-K":
                     originals.add(end)
-                rows.append((cik, submissions["name"], concept, unit, start, end, fact["val"], accession, *filing))
+                documents[cik, accession] = (cik, accession, *filing)
+                observations.append((cik, accession, concept, start, end, fact["val"]))
             if originals != periods.keys():
                 raise ValueError(f"Cobertura original incompleta: {cik} {concept}.")
-    return rows
-
-
-def _statistics(rows):
-    return dict(facts=len(rows), filings=len({(r[0], r[7]) for r in rows}),
-                series=len({(r[0], r[2], r[3], r[4], r[5]) for r in rows}))
+    tables = {
+        "companies": (COMPANY_COLUMNS, companies),
+        "concepts": (CONCEPT_COLUMNS, list(UNITS.items())),
+        "filings": (FILING_COLUMNS, list(documents.values())),
+        "facts": (FACT_COLUMNS, observations),
+    }
+    statistics = dict(facts=len(observations), filings=len(documents),
+                      series=len({(cik, concept, start, end) for cik, _, concept, start, end, _ in observations}))
+    return tables, statistics
 
 
 def prepare(snapshot_id):
     snapshot = snapshots.read_snapshot(SOURCE, snapshot_id, verify=True)
-    rows = _rows(snapshot)
-    return postgres.publish(SOURCE, "facts", STRUCTURE, COLUMNS, rows, snapshot, _statistics(rows))
+    tables, statistics = _read(snapshot)
+    return postgres.publish_tables(SOURCE, STRUCTURE, tables, snapshot, statistics)
 
 
 def validate():
     manifest = postgres.published(SOURCE)
     snapshot = snapshots.read_snapshot(SOURCE, manifest["snapshot_id"], verify=True)
-    rows = _rows(snapshot)
-    statistics = _statistics(rows)
+    tables, statistics = _read(snapshot)
     if manifest != dict(snapshot.manifest, statistics=statistics):
         raise ValueError("Manifesto PostgreSQL divergente do snapshot SEC.")
-    postgres.verify_rows(SOURCE, "facts", COLUMNS, rows)
+    postgres.verify_tables(SOURCE, tables)
     return dict(snapshot_id=snapshot.id, **statistics)

@@ -513,14 +513,17 @@ def sec_population(result):
                     expected.append((cik, filings["name"], tag, unit, start, fact["end"], fact["val"], fact["accn"],
                                      fact["form"], fact["filed"], recent["reportDate"][i], recent["primaryDocument"][i]))
     rows = postgres.query("""SELECT json_build_array(cik,entity_name,concept,unit,period_start,period_end,value,
-                                   accession,form,filed,report_date,primary_document) FROM sec.facts;""")
+                                   accession,form,filed,report_date,primary_document)
+        FROM sec.facts JOIN sec.filings USING (cik,accession)
+        JOIN sec.companies USING (cik) JOIN sec.concepts USING (concept);""")
     assert Counter(tuple(json.loads(row, parse_float=Decimal)) for row in rows.splitlines()) == Counter(expected)
     assert result["series"] == 18 and len(expected) == result["facts"] == 39
     assert postgres.query("SELECT count(*) FROM sec.filings;") == "7"
     assert postgres.query("""
         WITH versions AS (
             SELECT *, lag(value) OVER (PARTITION BY cik, concept, unit, period_start, period_end
-                                       ORDER BY filed, accession) AS previous FROM sec.facts
+                                       ORDER BY filed, accession) AS previous
+            FROM sec.facts JOIN sec.filings USING (cik,accession) JOIN sec.concepts USING (concept)
         )
         SELECT count(DISTINCT (cik, period_end)) FILTER (WHERE period_end=report_date) = 6
            AND count(*) FILTER (WHERE value=previous) = 15 AND count(*) FILTER (WHERE value<>previous) = 6
@@ -539,6 +542,16 @@ def sec_reproduction(result):
         assert unchanged_postgres(sec) == result
         sec_population(result)
         published_at = postgres.query("SELECT published_at FROM sec.dataset;")
+        for statement in (
+            "UPDATE sec.facts SET period_end='2025-12-31' WHERE concept='Assets'",
+            "UPDATE sec.filings SET report_date='2021-12-31'",
+        ):
+            try:
+                postgres.query(statement)
+            except subprocess.CalledProcessError as exc:
+                assert "Exercício do fato posterior" in exc.stderr
+            else:
+                raise AssertionError("A SEC aceitou fato posterior ao relatório.")
         inbox = Path(directory) / "inbox"
         copytree(source.directory, inbox)
         path = inbox / "companyfacts" / "CIK0000040545.json"
