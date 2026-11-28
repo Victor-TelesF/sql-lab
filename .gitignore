@@ -2,9 +2,12 @@
 .venv/
 __pycache__/
 *.pyc
+*.egg-info/
 .work/
 workspace/
 solutions/
+/data/
+.ipynb_checkpoints/
 *.dump
 *.log
 .DS_Store
