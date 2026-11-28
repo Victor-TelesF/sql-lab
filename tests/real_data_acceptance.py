@@ -127,10 +127,11 @@ def eia930_population():
                     GROUP BY ba_code HAVING count(DISTINCT date_trunc('month', operating_date)) = 12
                 ) AS covered) = 2
            AND EXISTS (
-                SELECT FROM eia930.balance GROUP BY ba_code
-                HAVING count(solar_mw) FILTER (WHERE extract(month FROM operating_date) = 6) > 0
-                   AND count(solar_with_storage_mw) FILTER (WHERE extract(month FROM operating_date) = 7) > 0
-                   AND count(solar_without_storage_mw) FILTER (WHERE extract(month FROM operating_date) = 7) > 0
+                SELECT FROM eia930.balance b JOIN eia930.generation g USING (ba_code, utc_hour_end)
+                GROUP BY ba_code
+                HAVING count(reported_mw) FILTER (WHERE fuel_code='solar' AND extract(month FROM operating_date)=6) > 0
+                   AND count(reported_mw) FILTER (WHERE fuel_code='solar_with_storage' AND extract(month FROM operating_date)=7) > 0
+                   AND count(reported_mw) FILTER (WHERE fuel_code='solar_without_storage' AND extract(month FROM operating_date)=7) > 0
            )
            AND EXISTS (
                 SELECT FROM eia930.interchange i
@@ -138,11 +139,18 @@ def eia930_population():
                                             (j.neighbor_ba_code, j.ba_code, j.utc_hour_end)
                 WHERE i.ba_code < i.neighbor_ba_code AND i.interchange_mw <> -j.interchange_mw
            )
+           AND (SELECT count(*) FROM eia930.authorities) = 69
            AND NOT EXISTS (
-                SELECT FROM eia930.interchange i LEFT JOIN eia930.balance b USING (ba_code, utc_hour_end)
-                WHERE b.ba_code IS NULL OR (i.operating_date, i.local_hour_end, i.hour_number, i.region_code)
-                    IS DISTINCT FROM (b.operating_date, b.local_hour_end, b.hour_number, b.region_code)
-           );
+                SELECT FROM eia930.balance b LEFT JOIN eia930.generation g USING (ba_code, utc_hour_end)
+                GROUP BY b.ba_code, b.utc_hour_end, b.operating_date
+                HAVING count(g.fuel_code) <> CASE WHEN b.operating_date < DATE '2024-07-01' THEN 9 ELSE 16 END
+                    OR bool_or((b.operating_date < DATE '2024-07-01') <> (g.fuel_code IN
+                        ('solar', 'wind', 'hydro_and_pumped_storage'))
+                        AND g.fuel_code NOT IN ('coal','natural_gas','nuclear','petroleum','other_fuel','unknown_fuel'))
+           )
+           AND EXISTS (SELECT FROM eia930.generation WHERE reported_mw=0)
+           AND EXISTS (SELECT FROM eia930.generation WHERE reported_mw IS NULL
+                         AND imputed_mw IS NULL AND adjusted_mw IS NULL);
     """) == "t"
 
 
@@ -162,11 +170,14 @@ def eia930_source_totals(snapshot_id):
                     max(strptime("UTC Time at End of Hour", '%m/%d/%Y %I:%M:%S %p'))::varchar
                 FROM read_csv(?, header=true, delim=',', all_varchar=true);
             """, [str(snapshot.directory / file["name"])]).fetchone()
+            relation = "eia930.balance"
+            if table == "interchange":
+                relation = "eia930.interchange JOIN eia930.balance USING (ba_code, utc_hour_end)"
             actual = postgres.query(f"""
                 SELECT json_build_array(count(*), count(DISTINCT operating_date), count(DISTINCT ba_code),
                     count(*) - count({sql_value}), sum({sql_value}::bigint),
                     min(utc_hour_end AT TIME ZONE 'UTC')::text, max(utc_hour_end AT TIME ZONE 'UTC')::text)
-                FROM eia930.{table}
+                FROM {relation}
                 WHERE (extract(month FROM operating_date) <= 6) IS {file['semester'] == 1};
             """)
             assert tuple(json.loads(actual)) == expected, file["name"]

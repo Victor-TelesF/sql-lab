@@ -99,42 +99,127 @@ def _columns(header, product, semester):
     return ", ".join(fields[field] for field in header)
 
 
-def _structure():
-    common_columns = """
-        ba_code text NOT NULL CHECK (ba_code <> ''),
-        operating_date date NOT NULL,
-        hour_number smallint NOT NULL CHECK (hour_number BETWEEN 1 AND 25),
-        local_hour_end timestamp NOT NULL,
-        utc_hour_end timestamptz NOT NULL,
-        region_code text NOT NULL CHECK (region_code <> ''),
-        CHECK (local_hour_end >= operating_date AND local_hour_end <= operating_date + 1),
-        CHECK (local_hour_end = date_trunc('hour', local_hour_end)),
-        CHECK (utc_hour_end = date_trunc('hour', utc_hour_end, 'UTC'))
-    """
-    measures = BALANCE | _generation_fields(1) | _generation_fields(2)
-    balance_columns = ",\n".join(f"{column} integer" for column in measures.values())
+HOUR_KEY = KEYS["balance"]
+REGISTRY = {
+    "authorities": "ba_code",
+    "balance": HOUR_KEY,
+    "interchange": KEYS["interchange"],
+    "generation": f"{HOUR_KEY}, fuel_code",
+}
+HOUR_COLUMNS = """
+    operating_date date NOT NULL,
+    hour_number smallint NOT NULL CHECK (hour_number BETWEEN 1 AND 25),
+    local_hour_end timestamp NOT NULL,
+    utc_hour_end timestamptz NOT NULL
+"""
+HOUR_CHECKS = """
+    CHECK (local_hour_end BETWEEN operating_date AND operating_date + 1),
+    CHECK (local_hour_end = date_trunc('hour', local_hour_end)),
+    CHECK (utc_hour_end = date_trunc('hour', utc_hour_end, 'UTC'))
+"""
+BALANCE_COLUMNS = ",\n".join(f"{column} integer" for column in BALANCE.values())
+REGION_COLUMN = "region_code text NOT NULL CHECK (region_code <> '')"
+FUEL_CODES = FUELS | SEMESTER_FUELS[1] | SEMESTER_FUELS[2]
+
+
+def _staging():
+    # Each CSV is typed using its original layout before resolving dependencies.
+    generation = _generation_fields(1) | _generation_fields(2)
+    generation_columns = ",\n".join(f"{column} integer" for column in generation.values())
+    common = f"ba_code text NOT NULL CHECK (ba_code <> ''), {HOUR_COLUMNS}, {REGION_COLUMN}"
     return f"""
-CREATE SCHEMA IF NOT EXISTS {SOURCE};
-CREATE TABLE IF NOT EXISTS {SOURCE}.balance (
-    {common_columns},
-    {balance_columns},
-    PRIMARY KEY ({KEYS['balance']})
-);
-CREATE TABLE IF NOT EXISTS {SOURCE}.interchange (
-    {common_columns},
+CREATE TEMP TABLE raw_balance (
+    {common}, {BALANCE_COLUMNS}, {generation_columns},
+    PRIMARY KEY ({HOUR_KEY}), {HOUR_CHECKS}
+) ON COMMIT DROP;
+CREATE TEMP TABLE raw_interchange (
+    {common},
     neighbor_ba_code text NOT NULL CHECK (neighbor_ba_code <> ''),
     interchange_mw integer,
     neighbor_region_code text,
-    PRIMARY KEY ({KEYS['interchange']})
+    PRIMARY KEY ({KEYS['interchange']}), {HOUR_CHECKS}
+) ON COMMIT DROP;
+"""
+
+
+def _structure():
+    fuel_codes = ", ".join(map(lab.quote, FUEL_CODES.values()))
+    return f"""
+CREATE TABLE IF NOT EXISTS {SOURCE}.authorities (
+    ba_code text PRIMARY KEY CHECK (ba_code <> ''),
+    region_code text CHECK (region_code <> '')
+);
+CREATE TABLE IF NOT EXISTS {SOURCE}.balance (
+    ba_code text NOT NULL REFERENCES {SOURCE}.authorities,
+    {HOUR_COLUMNS}, {BALANCE_COLUMNS},
+    PRIMARY KEY ({HOUR_KEY}), {HOUR_CHECKS}
+);
+CREATE TABLE IF NOT EXISTS {SOURCE}.interchange (
+    ba_code text NOT NULL,
+    utc_hour_end timestamptz NOT NULL,
+    neighbor_ba_code text NOT NULL REFERENCES {SOURCE}.authorities,
+    interchange_mw integer,
+    PRIMARY KEY ({KEYS['interchange']}),
+    FOREIGN KEY ({HOUR_KEY}) REFERENCES {SOURCE}.balance
+);
+CREATE TABLE IF NOT EXISTS {SOURCE}.generation (
+    ba_code text NOT NULL,
+    utc_hour_end timestamptz NOT NULL,
+    fuel_code text NOT NULL CHECK (fuel_code IN ({fuel_codes})),
+    reported_mw integer,
+    imputed_mw integer,
+    adjusted_mw integer,
+    PRIMARY KEY ({REGISTRY['generation']}),
+    FOREIGN KEY ({HOUR_KEY}) REFERENCES {SOURCE}.balance
 );
 CREATE INDEX IF NOT EXISTS eia930_balance_hour_idx ON {SOURCE}.balance (utc_hour_end);
 CREATE INDEX IF NOT EXISTS eia930_interchange_hour_idx ON {SOURCE}.interchange (utc_hour_end);
+"""
+
+
+PUBLICATION = f"""
+CREATE SCHEMA IF NOT EXISTS {SOURCE};
 CREATE TABLE IF NOT EXISTS {SOURCE}.dataset (
     singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
     snapshot_id text NOT NULL,
     manifest jsonb NOT NULL,
     published_at timestamptz NOT NULL DEFAULT now()
 );
+"""
+
+
+def _normalize():
+    rows = []
+    for semester in SEMESTERS:
+        for fuel in (FUELS | SEMESTER_FUELS[semester]).values():
+            rows.append(f"({semester}, '{fuel}', {fuel}_mw, {fuel}_imputed_mw, {fuel}_adjusted_mw)")
+    fuel_rows = ",\n        ".join(rows)
+    totals = ", ".join(BALANCE.values())
+    return f"""
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT FROM raw_interchange i LEFT JOIN raw_balance b USING ({HOUR_KEY})
+        WHERE b.ba_code IS NULL OR (i.operating_date, i.hour_number, i.local_hour_end, i.region_code)
+                IS DISTINCT FROM (b.operating_date, b.hour_number, b.local_hour_end, b.region_code)
+    ) THEN RAISE EXCEPTION 'Hora ou região informante divergente entre os produtos EIA-930';
+    END IF;
+END $$;
+CREATE TEMP TABLE incoming_authorities ON COMMIT DROP AS
+SELECT ba_code, region_code FROM raw_balance
+UNION
+SELECT neighbor_ba_code, neighbor_region_code FROM raw_interchange;
+ALTER TABLE incoming_authorities ADD PRIMARY KEY (ba_code);
+CREATE TEMP TABLE incoming_balance ON COMMIT DROP AS
+SELECT ba_code, operating_date, hour_number, local_hour_end, utc_hour_end, {totals} FROM raw_balance;
+CREATE TEMP TABLE incoming_interchange ON COMMIT DROP AS
+SELECT ba_code, utc_hour_end, neighbor_ba_code, interchange_mw FROM raw_interchange;
+CREATE TEMP TABLE incoming_generation ON COMMIT DROP AS
+SELECT b.ba_code, b.utc_hour_end, f.fuel_code, f.reported_mw, f.imputed_mw, f.adjusted_mw
+FROM raw_balance b
+CROSS JOIN LATERAL (VALUES
+        {fuel_rows}
+) AS f(semester, fuel_code, reported_mw, imputed_mw, adjusted_mw)
+WHERE f.semester = CASE WHEN b.operating_date < DATE '{YEAR}-07-01' THEN 1 ELSE 2 END;
 """
 
 
@@ -184,7 +269,7 @@ def _partitions(snapshot):
 def _copy_partition(script, product, semester, path):
     start = date(YEAR, 1, 1) if semester == 1 else date(YEAR, 7, 1)
     end = date(YEAR, 7, 1) if semester == 1 else date(YEAR + 1, 1, 1)
-    table = f"incoming_{product}"
+    table = f"raw_{product}"
     with path.open("rb") as source:
         header_line = source.readline()
         line_ending = b"\r\n" if header_line.endswith(b"\r\n") else b"\n"
@@ -222,11 +307,11 @@ WITH balance AS (
         min(utc_hour_end) AS first_utc_hour_end, max(utc_hour_end) AS last_utc_hour_end,
         count(*) - count(demand_mw) AS missing_reported_demand,
         count(*) - count(demand_forecast_mw) AS missing_demand_forecast
-    FROM incoming_balance
+    FROM raw_balance
 ), interchange AS (
     SELECT count(*) AS interchange_rows, count(DISTINCT (ba_code, neighbor_ba_code)) AS directed_pairs,
         count(*) - count(interchange_mw) AS missing_reported_interchange
-    FROM incoming_interchange
+    FROM raw_interchange
 )
 SELECT {lab.quote(snapshot.id)}::text AS snapshot_id,
     {metadata}::jsonb || jsonb_build_object('statistics', to_jsonb(balance) || to_jsonb(interchange)) AS manifest
@@ -234,18 +319,22 @@ FROM balance, interchange;
 """
 
 
-def _verify():
+def _verify_tables(tables, prefix):
     checks = [
         f"""
     IF EXISTS (
-        SELECT FROM incoming_{table} AS i
+        SELECT FROM {prefix}_{table} AS i
         FULL JOIN {SOURCE}.{table} AS p USING ({key})
         WHERE ROW(i.*) IS DISTINCT FROM ROW(p.*)
     ) THEN RAISE EXCEPTION 'Tabela {table} diverge do snapshot';
     END IF;
 """
-        for table, key in KEYS.items()
+        for table, key in tables.items()
     ]
+    return f"DO $$ BEGIN {''.join(checks)} END $$;"
+
+
+def _verify_manifest():
     return f"""
 DO $$ BEGIN
     IF NOT EXISTS (
@@ -253,28 +342,45 @@ DO $$ BEGIN
         WHERE p.manifest = i.manifest
     ) THEN RAISE EXCEPTION 'Manifesto publicado diverge do snapshot';
     END IF;
-    {"".join(checks)}
 END $$;
 """
 
 
 def _publish():
+    tables = ", ".join(f"{SOURCE}.{table}" for table in REGISTRY)
+    insert = "\n".join(f"INSERT INTO {SOURCE}.{table} SELECT * FROM incoming_{table};" for table in REGISTRY)
+    analyze = "\n".join(f"ANALYZE {SOURCE}.{table};" for table in REGISTRY)
     return rf"""
 SELECT NOT EXISTS (
     SELECT FROM incoming_dataset i JOIN {SOURCE}.dataset p USING (snapshot_id)
-) AS changed \gset
+) AS changed,
+EXISTS (
+    SELECT FROM pg_attribute
+    WHERE attrelid=to_regclass('{SOURCE}.balance') AND attname='coal_mw' AND NOT attisdropped
+) AS legacy \gset
+\if :legacy
 \if :changed
-TRUNCATE {SOURCE}.balance, {SOURCE}.interchange;
-INSERT INTO {SOURCE}.balance SELECT * FROM incoming_balance;
-INSERT INTO {SOURCE}.interchange SELECT * FROM incoming_interchange;
+\else
+{_verify_manifest()}
+{_verify_tables(KEYS, "raw")}
+\endif
+DROP TABLE {SOURCE}.balance, {SOURCE}.interchange;
+\endif
+{_structure()}
+SELECT :'changed'::boolean OR :'legacy'::boolean AS write_data \gset
+\if :write_data
+TRUNCATE {tables};
+{insert}
+{analyze}
+\else
+{_verify_manifest()}
+{_verify_tables(REGISTRY, "incoming")}
+\endif
+\if :changed
 INSERT INTO {SOURCE}.dataset (snapshot_id, manifest)
 SELECT snapshot_id, manifest FROM incoming_dataset
 ON CONFLICT (singleton) DO UPDATE
 SET snapshot_id=excluded.snapshot_id, manifest=excluded.manifest, published_at=now();
-ANALYZE {SOURCE}.balance;
-ANALYZE {SOURCE}.interchange;
-\else
-{_verify()}
 \endif
 """
 
@@ -285,15 +391,13 @@ def _load(snapshot, *, publish):
         script.write(f"{start}\nSET LOCAL DateStyle = 'ISO, MDY';\nSET LOCAL TIME ZONE 'UTC';\n".encode())
         if publish:
             script.write(f"SELECT pg_advisory_xact_lock(hashtextextended('sql-lab:{SOURCE}', 0));\n".encode())
-            script.write(_structure().encode())
-        for table in PRODUCTS:
-            script.write(f"""
-CREATE TEMP TABLE incoming_{table} (LIKE {SOURCE}.{table} INCLUDING ALL) ON COMMIT DROP;
-""".encode())
+            script.write(PUBLICATION.encode())
+        script.write(_staging().encode())
         for product, semester, path in _partitions(snapshot):
             _copy_partition(script, product, semester, path)
+        script.write(_normalize().encode())
         script.write(_candidate_manifest(snapshot).encode())
-        script.write((_publish() if publish else _verify()).encode())
+        script.write((_publish() if publish else _verify_manifest() + _verify_tables(REGISTRY, "incoming")).encode())
         end = "COMMIT;" if publish else "ROLLBACK;"
         script.write(f"""
 SELECT jsonb_build_object('snapshot_id', snapshot_id) || (manifest -> 'statistics') FROM incoming_dataset;
