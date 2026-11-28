@@ -1,0 +1,33 @@
+[project]
+name = "sql-lab-local"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "duckdb",
+    "jupyterlab",
+    "matplotlib",
+    "numpy",
+    "pandas",
+    "polars",
+    "psycopg[binary]",
+    "scipy",
+    "statsmodels",
+]
+
+[project.optional-dependencies]
+argo = ["netcdf4", "xarray"]
+sdss = ["astropy"]
+ris = ["pybgpkit-parser>=0.24,<0.25"]
+bea = [
+    "python-calamine>=0.10.0",
+]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["lab"]
+
+[tool.setuptools.packages.find]
+include = ["real_data", "seeds"]
