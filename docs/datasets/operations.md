@@ -9,7 +9,7 @@ python3 lab.py sql
 
 O PostgreSQL usa `localhost:5502`, banco `sql_lab` e as credenciais locais do README. As configurações do `.env` têm precedência no Compose. Neste checkout, esse arquivo seleciona o projeto `sql-lab-study`. O volume anterior, `sql-lab-investigative_lab_data`, guarda a versão legada.
 
-Para abrir o ambiente científico, execute `.venv/bin/jupyter lab` na raiz e salve estudos em `workspace/`. Cada recorte tem comandos de acesso no dicionário. [ComCat](comcat.md) · [NYC TLC](tlc.md) · [Argo](argo.md) · [EIA-930](eia930.md) · [SDSS DR19](sdss.md) · [Gaia DR3](gaia.md) · [SEC EDGAR/XBRL](sec.md) · [RIPE RIS](ris.md) · [GHCN-Daily](ghcn.md) · [BTS Airline On-Time](bts.md) · [CMS Open Payments](cms.md) · [FAF6](faf.md) · [OPSD](opsd.md) · [BEA](bea.md) · [NASA Exoplanet Archive](exoplanets.md) · [World Development Indicators](world-bank.md) · [MRTS](mrts.md) · [Desafios](../../challenges/real/README.md)
+Para abrir o ambiente científico, execute `.venv/bin/jupyter lab` na raiz e salve notebooks de estudo em [investigation/](../../investigation/). Cada recorte tem comandos de acesso no dicionário. [ComCat](comcat.md) · [NYC TLC](tlc.md) · [Argo](argo.md) · [EIA-930](eia930.md) · [SDSS DR19](sdss.md) · [Gaia DR3](gaia.md) · [SEC EDGAR/XBRL](sec.md) · [RIPE RIS](ris.md) · [GHCN-Daily](ghcn.md) · [BTS Airline On-Time](bts.md) · [CMS Open Payments](cms.md) · [FAF6](faf.md) · [OPSD](opsd.md) · [BEA](bea.md) · [NASA Exoplanet Archive](exoplanets.md) · [World Development Indicators](world-bank.md) · [MRTS](mrts.md) · [Desafios](../../challenges/real/README.md)
 
 ## Preparar ou atualizar um recorte
 

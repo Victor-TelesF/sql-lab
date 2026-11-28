@@ -17,10 +17,10 @@ O primeiro comando sobe o PostgreSQL, aplica migrations, popula o conjunto `smal
 
 Escolha uma pergunta em [desafios](challenges/README.md). O [dicionário](docs/data-dictionary.md) explica os domínios sintéticos. Consulte o [catálogo de fontes reais](docs/datasets/README.md) para descobrir os recortes e abrir seus dicionários.
 
-Salve suas tentativas em `workspace/` e, se quiser, suas soluções em `solutions/`: ambas são locais e ignoradas pelo Git. Crie as pastas quando precisar. Para executar um arquivo:
+Salve consultas exploratórias, notebooks e anotações em [investigation/](investigation/). Guarde suas resoluções em [solutions/](solutions/). Versione essas pastas para retomar os estudos em outro ambiente. Use `workspace/` para arquivos temporários e relatórios locais. Para executar um arquivo SQL, passe o caminho ao comando `run`.
 
 ```bash
-python3 lab.py run workspace/minha_consulta.sql
+python3 lab.py run solutions/ocean/01.sql
 ```
 
 ### Dados reais

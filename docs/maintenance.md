@@ -12,8 +12,9 @@ challenges/<dominio>/<nivel>/  perguntas e regras de negócio
 docs/                          significado dos dados e operação
 validation/                    verificações independentes do gerador
 tests/                         testes da infraestrutura
-workspace/                     tentativas locais, ignoradas
-solutions/                     soluções opcionais locais, ignoradas
+workspace/                     arquivos temporários e relatórios locais
+investigation/                 consultas exploratórias, notebooks e anotações versionados
+solutions/                     resoluções próprias versionadas
 ```
 
 ## Decisão de arquitetura
@@ -37,7 +38,7 @@ Mantenha enunciados sem nomes de funções SQL, esboços de consulta, pistas de 
 
 O Compose usa o projeto `sql-lab-investigative`, volume próprio e porta local 5502. Isso evita reutilizar o volume do antigo projeto `sql-lab` e o serviço Nexus Cloud na porta 5500. Não reutilize volumes de outra versão principal do PostgreSQL. Alterar as credenciais em `.env` não altera um volume já inicializado.
 
-`seed --replace` é deliberadamente explícito. Não há comando de apagar volume na ferramenta. Dados gerados não entram no Git. Antes de substituir dados com estudos próprios, exporte o que quiser preservar. `workspace/`, `solutions/` e `.env` nunca são apagados pelos comandos do laboratório.
+`seed --replace` é deliberadamente explícito. Não há comando de apagar volume na ferramenta. Dados gerados não entram no Git. Antes de substituir dados com estudos próprios, exporte o que quiser preservar. Os comandos do laboratório preservam `investigation/`, `solutions/`, `workspace/` e `.env`.
 
 Desde o lote 1, `lab.dataset` identifica cada carga pelo domínio, perfil, dimensões, semente e SHA-256 do módulo gerador e de `seeds/common.py`. Alterar um gerador afeta a identidade do seu domínio. Alterar as funções compartilhadas afeta todos os domínios. Ao abrir uma base da revisão `01aa79ee4a04`, `migrate`, `seed` ou `up` converte o manifesto global conhecido para duas linhas e conserva a data de carga original. A conversão também ocorre com `--domain`, pois o registro antigo descreve comércio e telemetria. Finanças ganha seu manifesto na primeira carga do domínio. Um manifesto legado desconhecido interrompe a transação.
 

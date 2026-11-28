@@ -16,4 +16,4 @@ Em infraestrutura, o SQL confere reservas, grade das sondas, cobertura das métr
 
 Em benchmark, o SQL confere a grade por minuto, a concentração nas contas mais ativas, a cobertura das contas raras em cada intervalo de dez minutos e a população de falhas. O protocolo também verifica igualdade entre os resultados das duas configurações medidas. [Protocolo de benchmark](../docs/benchmark.md)
 
-Uma resposta de desafio continua sendo sua investigação: registre hipóteses, unidades, conferências e limitações. Resultados numéricos não são exibidos automaticamente. Se optar por manter um gabarito próprio, use a pasta local `solutions/`, ignorada pelo Git.
+Registre hipóteses, unidades, conferências e limitações em [investigation/](../investigation/). Resultados numéricos não são exibidos automaticamente. Guarde suas resoluções em [solutions/](../solutions/).

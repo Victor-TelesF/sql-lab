@@ -5,7 +5,6 @@ __pycache__/
 *.egg-info/
 .work/
 workspace/
-solutions/
 /data/
 .ipynb_checkpoints/
 *.dump
