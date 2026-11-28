@@ -1,6 +1,8 @@
 # SQL Lab
 
-Laboratório privado de PostgreSQL para abrir um desafio, explorar o banco e investigar por conta própria. Dados inteiramente sintéticos; nenhum conhecimento prévio da implementação é necessário.
+Laboratório privado de investigação com SQL, bancos de dados e computação científica. O PostgreSQL reúne oito domínios sintéticos, um catálogo sísmico, metadados oceanográficos e séries de operação da rede elétrica. DuckDB e arquivos científicos locais ampliam as opções de prática.
+
+[Ponto de retomada e próximos lotes](docs/proximas-etapas.md)
 
 ## Começar
 
@@ -13,13 +15,25 @@ python3 lab.py sql
 
 O primeiro comando sobe o PostgreSQL, aplica migrations, popula o conjunto `small` e valida o ambiente. O segundo abre o terminal SQL. Para conectar uma extensão do VS Code: servidor `localhost`, porta `5502`, banco `sql_lab`, usuário `lab`, senha `sql_lab_local_only`. Essas credenciais são exclusivas do laboratório local. Opcionalmente copie `.env.example` para `.env` antes da primeira execução para alterá-las.
 
-Escolha uma pergunta em [desafios](challenges/README.md). O [dicionário](docs/data-dictionary.md) explica o significado dos dados. Não há SQL de solução, técnicas sugeridas ou resultados esperados nos enunciados.
+Escolha uma pergunta em [desafios](challenges/README.md). O [dicionário](docs/data-dictionary.md) explica os domínios sintéticos. Consulte o [catálogo de fontes reais](docs/datasets/README.md) para descobrir os recortes e abrir seus dicionários.
 
 Salve suas tentativas em `workspace/` e, se quiser, suas soluções em `solutions/`: ambas são locais e ignoradas pelo Git. Crie as pastas quando precisar. Para executar um arquivo:
 
 ```bash
 python3 lab.py run workspace/minha_consulta.sql
 ```
+
+### Dados reais
+
+ComCat, o catálogo Argo, os balanços e intercâmbios da EIA-930, os fatos financeiros da [SEC](docs/datasets/sec.md), as séries meteorológicas do [GHCN-Daily](docs/datasets/ghcn.md) e as estimativas históricas do PIB real do [BEA](docs/datasets/bea.md) estão disponíveis no terminal PostgreSQL. Use o mesmo terminal para explorar planetas confirmados, indicadores de seis países latino-americanos e vendas mensais do varejo dos Estados Unidos. [NASA Exoplanet Archive](docs/datasets/exoplanets.md) · [Banco Mundial](docs/datasets/world-bank.md) · [MRTS](docs/datasets/mrts.md)
+
+Para explorar os Parquet do NYC TLC, do Gaia DR3, do RIPE RIS, dos [voos do BTS](docs/datasets/bts.md), dos [pagamentos do CMS](docs/datasets/cms.md), dos [fluxos de carga do FAF6](docs/datasets/faf.md) e dos [mercados elétricos do OPSD](docs/datasets/opsd.md), os perfis NetCDF do Argo ou o catálogo e os espectros do SDSS DR19, inicie o ambiente científico já preparado.
+
+```bash
+.venv/bin/jupyter lab
+```
+
+Os [desafios com dados reais](challenges/real/README.md) apontam para os dicionários e comandos de acesso. A [operação das fontes reais](docs/datasets/operations.md) registra os comandos de manutenção, a aceitação offline e o armazenamento medido.
 
 ## Uso cotidiano
 
