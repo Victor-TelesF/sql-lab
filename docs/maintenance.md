@@ -186,6 +186,8 @@ Compare horários da grade, contagens e durações exatamente. Para valores deri
 
 `python3 tests/logistics_acceptance.py` cria um projeto Compose descartável. A suíte confere as sementes 2026 e 2027 em `small` e 2026 nos perfis maiores. Cada rede repete a mesma oferta durante 28 dias. A semente muda volumes individuais, minutos de liberação e duração das viagens. Nas quintas e sextas chegam ao hub 24 paletes para o serviço das 09h. Doze aguardam até as 14h e duas expedições perdem o prazo. Nos outros dias chegam de 8 a 10 paletes ao hub, todos atendidos pela manhã. Uma carga por dia usa o entreposto alternativo.
 
+`python3 lab.py migrate --domain logistics` converte uma carga existente em alocações carga–etapa–viagem. A migration compara todos os campos da linha do tempo reconstruída com os eventos anteriores e reverte a transação se houver divergência. A versão do gerador passa a 2 para cargas da versão oficial anterior, preservando semente, perfil e horário de carga. A linha do tempo permanece consultável em `logistics.events`. Consultas de ocupação e itinerário podem partir das [alocações](data-dictionary.md#logística-e-operações).
+
 | IDs | Pré-requisitos | Avaliação |
 |---|---|---|
 | L01–L03 | Dois corredores com distâncias distintas, duas promessas, dias de pico e uma partida vazia no primeiro dia | Conferir sentido dos trechos, empates, contagem de cargas e volume em paletes. Incluir capacidade disponível nas viagens sem embarque |

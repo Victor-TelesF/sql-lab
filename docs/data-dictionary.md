@@ -131,7 +131,17 @@ Cada rede distribui paletes de uma origem a um destino por dois corredores dirig
 | `logistics.legs` | Um trecho dirigido por `leg_id` | `origin_id` e `destination_id` são os pontos de partida e chegada. `km` é a distância percorrida pelo veículo nesse sentido |
 | `logistics.trips` | Uma partida de veículo por `trip_id` | `leg_id`, saída `departs_at`, chegada `arrives_at` e lotação `capacity` em paletes. Partidas vazias também circulam |
 | `logistics.shipments` | Uma carga indivisível por `shipment_id` | Origem `origin_id`, destino final `destination_id`, liberação `ready_at`, prazo inclusivo `due_at` e volume inteiro `pallets` |
-| `logistics.events` | Um evento por carga, etapa e tipo (`shipment_id`, `stage`, `kind`) | Na etapa 1 ou 2, `load` marca o embarque na saída da viagem e `unload` a descarga na chegada. `trip_id`, instante `occurred_at` e volume movimentado `pallets` identificam a movimentação |
+| `logistics.shipment_stages` | Uma alocação por carga e etapa, com chave `(shipment_id, stage)` | `stage` vale 1 ou 2. Cada alocação associa uma carga inteira a uma viagem por `trip_id`. Uma viagem pode transportar várias cargas ou circular vazia |
+| `logistics.events` (view) | Um marco temporal derivado por carga, etapa e tipo | `load` usa a saída e `unload` usa a chegada da viagem como `occurred_at`. O volume `pallets` vem da carga integral. A série de marcos atende aos cortes de inventário e às análises de fila |
+
+```mermaid
+erDiagram
+    NODES ||--o{ LEGS : "origem ou destino"
+    NODES ||--o{ SHIPMENTS : "origem ou destino"
+    LEGS ||--o{ TRIPS : "programa"
+    SHIPMENTS ||--|{ SHIPMENT_STAGES : "percorre etapas 1 e 2"
+    TRIPS ||--o{ SHIPMENT_STAGES : "transporta"
+```
 
 A liberação inicia a espera na origem. A primeira descarga inicia a espera no ponto de transferência. A segunda descarga encerra a entrega. Em qualquer corte de inventário, o novo estado vale desde o instante do evento. Uma carga percorre duas viagens no mesmo dia UTC, sempre inteira, com pelo menos 20 minutos entre a chegada e a partida no ponto comum. O veículo tem uma capacidade própria por partida. O mesmo palete aparece em quatro eventos e conta uma única vez como volume entregue. Todos os campos de negócio são obrigatórios.
 
