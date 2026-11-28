@@ -114,7 +114,7 @@ def reference(source, records):
 def published_rows():
     raw = postgres.query("""
         SELECT json_build_array(released_on, observed_quarter, reference_year, real_gdp_million, annualized_growth_pct)
-        FROM bea.gdp;
+        FROM bea.gdp JOIN bea.releases USING (released_on);
     """)
     records = {}
     for row in raw.splitlines():
@@ -138,7 +138,7 @@ def population():
                    lag(annualized_growth_pct) OVER quarter_versions AS previous_rate,
                    reference_year, lag(reference_year) OVER quarter_versions AS previous_reference,
                    real_gdp_million, lag(real_gdp_million) OVER quarter_versions AS previous_level
-            FROM bea.gdp
+            FROM bea.gdp JOIN bea.releases USING (released_on)
             WINDOW quarter_versions AS (PARTITION BY observed_quarter ORDER BY released_on)
         )
         SELECT count(*) FILTER (WHERE previous_rate <> annualized_growth_pct),
@@ -150,7 +150,8 @@ def population():
     """) == "18|6|20|5|6"
     assert postgres.query("""
         SELECT string_agg(annualized_growth_pct::text, ',' ORDER BY released_on)
-        FROM bea.gdp WHERE observed_quarter = DATE '2023-01-01' AND observed_quarter = release_quarter;
+        FROM bea.gdp JOIN bea.releases USING (released_on)
+        WHERE observed_quarter = DATE '2023-01-01' AND observed_quarter = release_quarter;
     """) == "1.1,1.3,2.0"
 
 
@@ -177,6 +178,17 @@ def reproduction(source, result, records):
         copyfile(source.directory / name, target / name)
         assert postgres.query("SELECT snapshot_id, published_at FROM bea.dataset;") == published
         assert bea.validate() == result
+
+        for statement in (
+            "UPDATE bea.gdp SET observed_quarter='2023-04-01' WHERE released_on='2023-04-27'",
+            "UPDATE bea.releases SET release_quarter='2022-10-01' WHERE released_on='2023-04-27'",
+        ):
+            try:
+                postgres.query(statement)
+            except subprocess.CalledProcessError as exc:
+                assert "Trimestre observado posterior" in exc.stderr
+            else:
+                raise AssertionError("Observação posterior ao trimestre da divulgação.")
 
         postgres.query("""
             UPDATE bea.gdp SET real_gdp_million = real_gdp_million + 1

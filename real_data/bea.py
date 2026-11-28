@@ -122,28 +122,70 @@ FILES = {
 PARAMETERS = dict(quarters=list(QUARTERS), estimates=["advance", "second", "third"],
                   first_release=RELEASES[0].published, last_release=RELEASES[-1].published,
                   series=["A191RX", "A191RL"], frequency="quarterly", seasonal_adjustment="SAAR")
-COLUMNS = ("released_on", "release_quarter", "estimate", "historical_update", "reference_year",
-           "observed_quarter", "real_gdp_million", "annualized_growth_pct", "announcement_url")
+RELEASE_COLUMNS = ("released_on", "release_quarter", "estimate", "historical_update", "reference_year",
+                   "announcement_url")
+GDP_COLUMNS = ("released_on", "observed_quarter", "real_gdp_million", "annualized_growth_pct")
 STRUCTURE = """
-CREATE TABLE IF NOT EXISTS bea.gdp (
-    released_on date NOT NULL,
-    release_quarter date NOT NULL,
+DO $$ BEGIN
+    IF EXISTS (SELECT FROM pg_class WHERE oid=to_regclass('bea.releases') AND relkind='v') THEN
+        DROP VIEW bea.releases;
+    END IF;
+END $$;
+CREATE TABLE IF NOT EXISTS bea.releases (
+    released_on date PRIMARY KEY,
+    release_quarter date NOT NULL CHECK (release_quarter = date_trunc('quarter', release_quarter)::date),
     estimate text NOT NULL CHECK (estimate IN ('advance', 'second', 'third')),
     historical_update text CHECK (historical_update IN ('comprehensive', 'annual')),
     reference_year smallint NOT NULL CHECK (reference_year IN (2012, 2017)),
-    observed_quarter date NOT NULL,
+    announcement_url text NOT NULL CHECK (announcement_url <> ''),
+    UNIQUE (release_quarter, estimate),
+    CHECK (historical_update IS NULL OR estimate = 'third'),
+    CHECK (release_quarter + interval '3 months' <= released_on)
+);
+CREATE TABLE IF NOT EXISTS bea.gdp (
+    released_on date NOT NULL REFERENCES bea.releases,
+    observed_quarter date NOT NULL CHECK (observed_quarter = date_trunc('quarter', observed_quarter)::date),
     real_gdp_million bigint NOT NULL CHECK (real_gdp_million > 0),
     annualized_growth_pct numeric(6,1) NOT NULL CHECK (annualized_growth_pct > -100),
-    announcement_url text NOT NULL,
-    PRIMARY KEY (released_on, observed_quarter),
-    CHECK (historical_update IS NULL OR estimate = 'third'),
-    CHECK (release_quarter = date_trunc('quarter', release_quarter)::date),
-    CHECK (observed_quarter = date_trunc('quarter', observed_quarter)::date),
-    CHECK (observed_quarter <= release_quarter AND release_quarter + interval '3 months' <= released_on)
+    PRIMARY KEY (released_on, observed_quarter)
 );
-CREATE OR REPLACE VIEW bea.releases AS
-SELECT released_on, release_quarter, estimate, historical_update, reference_year, announcement_url
-FROM bea.gdp WHERE observed_quarter = release_quarter;
+DO $$ BEGIN
+    IF EXISTS (SELECT FROM pg_attribute WHERE attrelid='bea.gdp'::regclass
+               AND attname='release_quarter' AND NOT attisdropped) THEN
+        INSERT INTO bea.releases
+        SELECT DISTINCT released_on, release_quarter, estimate, historical_update, reference_year, announcement_url
+        FROM bea.gdp;
+        ALTER TABLE bea.gdp
+            ADD FOREIGN KEY (released_on) REFERENCES bea.releases,
+            DROP COLUMN release_quarter,
+            DROP COLUMN estimate,
+            DROP COLUMN historical_update,
+            DROP COLUMN reference_year,
+            DROP COLUMN announcement_url;
+    END IF;
+END $$;
+
+-- Keep the former row constraint across the two relations.
+CREATE OR REPLACE FUNCTION bea.check_observed_quarter() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+    latest_quarter date;
+BEGIN
+    IF TG_TABLE_NAME = 'gdp' THEN
+        SELECT release_quarter INTO latest_quarter FROM bea.releases
+        WHERE released_on=NEW.released_on FOR SHARE;
+        IF NEW.observed_quarter > latest_quarter THEN
+            RAISE EXCEPTION 'Trimestre observado posterior ao da divulgação' USING ERRCODE='check_violation';
+        END IF;
+    ELSIF EXISTS (SELECT FROM bea.gdp WHERE released_on=OLD.released_on AND observed_quarter>NEW.release_quarter) THEN
+        RAISE EXCEPTION 'Trimestre observado posterior ao da divulgação' USING ERRCODE='check_violation';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE OR REPLACE TRIGGER check_observed_quarter BEFORE INSERT OR UPDATE OF released_on, observed_quarter
+ON bea.gdp FOR EACH ROW EXECUTE FUNCTION bea.check_observed_quarter();
+CREATE OR REPLACE TRIGGER check_observed_quarter BEFORE UPDATE OF release_quarter
+ON bea.releases FOR EACH ROW EXECUTE FUNCTION bea.check_observed_quarter();
 """
 
 
@@ -183,11 +225,12 @@ def _series(workbook, sheet, code, release):
     return unit[0], {key: Decimal(str(value)) for key, value in selected}
 
 
-def _rows(snapshot):
+def _read(snapshot):
     from python_calamine import CalamineWorkbook
 
     if snapshot.parameters != PARAMETERS or {file["name"]: file["url"] for file in snapshot.files} != FILES:
         raise ValueError("Parâmetros ou procedência divergentes do recorte BEA.")
+    releases, observations = [], []
     for release in RELEASES:
         with CalamineWorkbook.from_path(snapshot.directory / f"{release.published}-archive.xlsx") as workbook:
             level_unit, levels = _series(workbook, LEVEL_SHEET, "A191RX", release)
@@ -196,33 +239,31 @@ def _rows(snapshot):
         expected_year = 2012 if release.published < "2023-09-28" else 2017
         if not unit or int(unit[1]) != expected_year or rate_unit != f"[Percent] {SAAR}":
             raise ValueError(f"Unidade divergente: {release.published}.")
+        releases.append((release.published, _quarter_start(release.quarter), release.estimate,
+                         METHOD_UPDATES.get(release.published), expected_year, release.announcement_url))
         for quarter, level in levels.items():
             rate = rates[quarter]
             if not (level.is_finite() and level > 0 and level == level.to_integral_value()
                     and rate.is_finite() and rate == rate.quantize(Decimal("0.1"))):
                 raise ValueError(f"Precisão ou valor divergente: {release.published} {quarter}.")
-            yield (release.published, _quarter_start(release.quarter), release.estimate,
-                   METHOD_UPDATES.get(release.published), expected_year, _quarter_start(quarter),
-                   int(level), rate, release.announcement_url)
-
-
-def _statistics(snapshot, rows):
-    return dict(releases=len(RELEASES), quarters=len(QUARTERS), observations=len(rows),
-                raw_bytes=sum(file["bytes"] for file in snapshot.files))
+            observations.append((release.published, _quarter_start(quarter), int(level), rate))
+    tables = {"releases": (RELEASE_COLUMNS, releases), "gdp": (GDP_COLUMNS, observations)}
+    statistics = dict(releases=len(releases), quarters=len(QUARTERS), observations=len(observations),
+                      raw_bytes=sum(file["bytes"] for file in snapshot.files))
+    return tables, statistics
 
 
 def prepare(snapshot_id):
     snapshot = snapshots.read_snapshot(SOURCE, snapshot_id, verify=True)
-    rows = list(_rows(snapshot))
-    return postgres.publish(SOURCE, "gdp", STRUCTURE, COLUMNS, rows, snapshot, _statistics(snapshot, rows))
+    tables, statistics = _read(snapshot)
+    return postgres.publish_tables(SOURCE, STRUCTURE, tables, snapshot, statistics)
 
 
 def validate():
     manifest = postgres.published(SOURCE)
     snapshot = snapshots.read_snapshot(SOURCE, manifest["snapshot_id"], verify=True)
-    rows = list(_rows(snapshot))
-    statistics = _statistics(snapshot, rows)
+    tables, statistics = _read(snapshot)
     if manifest != dict(snapshot.manifest, statistics=statistics):
         raise ValueError("Manifesto PostgreSQL divergente do snapshot BEA.")
-    postgres.verify_rows(SOURCE, "gdp", COLUMNS, rows)
+    postgres.verify_tables(SOURCE, tables)
     return dict(snapshot_id=snapshot.id, **statistics)
