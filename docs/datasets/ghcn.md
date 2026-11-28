@@ -15,10 +15,15 @@ O recorte da NOAA/NCEI abrange **1991-01-01 a 2020-12-31**, com limites inclusiv
 
 | Relação PostgreSQL | Grão | Campos |
 |---|---|---|
-| `ghcn.stations` | Uma estação | `station_id` e `name` do cadastro, `latitude` e `longitude` em graus decimais, `elevation_m` em metros, `wmo_id` como texto para preservar zeros iniciais |
-| `ghcn.observations` | Uma estação, data e variável | `station_id`, `observed_on` como data diária da NOAA, `element`, `value_tenths` em décimos de milímetro ou de grau Celsius, `measurement_flag`, `quality_flag` e `source_flag` originais |
-| `ghcn.daily` | Uma estação, data e variável | Campos de `ghcn.observations` mais `value` nas unidades usuais e `unit` (`mm` ou `°C`) |
-| `ghcn.dataset` | Uma publicação | `snapshot_id`, `published_at` e `manifest` com parâmetros, URLs, tamanhos, SHA-256, cadastro e estatísticas |
+| `ghcn.stations` | Uma estação por `station_id` | `name` do cadastro, `latitude` e `longitude` em graus decimais, `elevation_m` em metros, `wmo_id` como texto para preservar zeros iniciais |
+| `ghcn.observations` | Uma estação, data e variável, com chave `(station_id, observed_on, element)` | `station_id` referencia o cadastro, `observed_on` é a data diária da NOAA, `value_tenths` está em décimos de milímetro ou de grau Celsius. Os campos `measurement_flag`, `quality_flag` e `source_flag` são os originais |
+| `ghcn.daily` (view) | Uma estação, data e variável | Campos de `ghcn.observations` mais `value` nas unidades usuais e `unit` (`mm` ou `°C`) |
+| `ghcn.dataset` | Uma publicação | `snapshot_id`, `published_at` e `manifest` com parâmetros, URLs, tamanhos, SHA-256 e estatísticas |
+
+```mermaid
+erDiagram
+    STATIONS ||--|{ OBSERVATIONS : "registra"
+```
 
 Cada registro mensal de uma variável no `.dly` produz uma linha por dia civil daquele mês. `NULL` em `value_tenths` ou `value` representa a sentinela `-9999`. A tabela cobre os meses presentes no arquivo. Zero de precipitação permanece zero. Campos de sinalização em branco viram `NULL`. Para contar dias sem medição, inclua tanto as datas sem linha quanto as que têm valor nulo.
 
@@ -43,7 +48,7 @@ SNAPSHOT=$(.venv/bin/python -m real_data ghcn acquire)
 .venv/bin/python -m real_data ghcn validate
 ```
 
-`acquire` usa HTTPS. Os outros comandos leem o snapshot local e usam o PostgreSQL do Compose. Para reproduzir a versão aceita, use o identificador da [aceitação](ghcn-acceptance.md) com seus arquivos originais em `data/ghcn/snapshots/`. A NOAA atualiza os arquivos de distribuição, inclusive históricos.
+`acquire` usa HTTPS. Os outros comandos leem o snapshot local e usam o PostgreSQL do Compose. Para reproduzir a versão aceita, use o identificador da [aceitação](ghcn-acceptance.md) com seus arquivos originais em `data/ghcn/snapshots/`. O mesmo comando `prepare` atualiza uma instalação anterior e converte o cadastro do manifesto em uma relação vinculada às observações. A NOAA atualiza os arquivos de distribuição, inclusive históricos.
 
 ## Procedência e termos
 

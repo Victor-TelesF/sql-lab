@@ -4,11 +4,17 @@ O recorte reúne **7.919 perfis de 301 flutuadores** do Core Argo em 2024 entre 
 
 ## Catálogo PostgreSQL
 
-O schema `argo` contém `profiles`, com uma linha por perfil científico selecionado no NetCDF, e `dataset`, com o manifesto que associa suas referências à versão publicada. Um ciclo pode incluir perfis com amostragens diferentes. A chave é o par `netcdf_file` e `profile_index` no snapshot ativo. O índice do perfil começa em zero e corresponde à dimensão `N_PROF` do arquivo.
+O schema `argo` contém `profile_files`, com um NetCDF multiperfil por par de centro (`dac`) e flutuador (`wmo`). A chave é o caminho relativo `netcdf_file`. A relação `profiles` tem uma linha por perfil científico selecionado, com referência obrigatória ao arquivo. Seu identificador combina `netcdf_file` e `profile_index` no snapshot ativo. O índice começa em zero e corresponde à dimensão `N_PROF` do arquivo. Um ciclo pode incluir perfis com amostragens diferentes. A relação `dataset` conserva o manifesto da versão publicada.
 
-| Campos em `profiles` | Interpretação |
+```mermaid
+erDiagram
+    PROFILE_FILES ||--|{ PROFILES : "contém"
+```
+
+| Campos | Interpretação |
 |---|---|
-| `dac`, `wmo` (texto), `cycle` (inteiro), `direction` (texto) | Centro, identificador do flutuador, ciclo e direção ascendente (`A`) ou descendente (`D`). |
+| `dac`, `wmo` (texto) | Centro e identificador do flutuador em `profile_files`. |
+| `cycle` (inteiro), `direction` (texto) | Ciclo e direção ascendente (`A`) ou descendente (`D`) do perfil. |
 | `observed_at` (instante com fuso), `latitude` e `longitude` (reais) | Tempo UTC e posição em graus decimais. |
 | `data_mode`, `position_qc`, `time_qc` (texto) | Modo de processamento e flags de posição e tempo do provedor. |
 | `pressure_levels`, `temperature_levels`, `salinity_levels`, `adjusted_pressure_levels` (inteiros) | Níveis preenchidos para pressão bruta, pares de pressão bruta com temperatura ou salinidade, e pressão ajustada. Contagens de presença incluem os diferentes flags de qualidade. |
@@ -20,4 +26,4 @@ Os NetCDF multiciclo preservam as amostras nativas e podem conter perfis fora do
 
 Use `python3 lab.py sql` para abrir o catálogo. No ambiente Python, `real_data.argo.profile_file(snapshot_id, netcdf_file)` resolve o caminho local que pode ser aberto com `netCDF4.Dataset` ou Xarray. Os arquivos estão em `data/argo/snapshots/`.
 
-A manutenção usa `uv run --offline --no-sync python -m real_data argo validate`. `argo acquire --help` mostra como escolher ano e área. `prepare ID_DO_SNAPSHOT` publica metadados de um snapshot local.
+A manutenção usa `uv run --offline --no-sync python -m real_data argo validate`. `argo acquire --help` mostra como escolher ano e área. `prepare ID_DO_SNAPSHOT` publica metadados de um snapshot local. Use o identificador ativo para atualizar a estrutura anterior e preservar a publicação.

@@ -14,15 +14,20 @@ SOURCE = "argo"
 GDAC = "https://data-argo.ifremer.fr"
 INDEX = "ar_index_global_prof.txt.gz"
 PROFILE_NAME = re.compile(r"[RD](\d+)_(\d+)(D?)\.nc")
-COLUMNS = (
-    "dac", "wmo", "cycle", "direction", "profile_index", "observed_at", "latitude", "longitude",
+FILE_COLUMNS = ("netcdf_file", "dac", "wmo")
+PROFILE_COLUMNS = (
+    "cycle", "direction", "profile_index", "observed_at", "latitude", "longitude",
     "data_mode", "position_qc", "time_qc", "pressure_levels", "temperature_levels", "salinity_levels",
     "adjusted_pressure_levels", "netcdf_file", "source_profile", "source_updated_at",
 )
 STRUCTURE = """
+CREATE TABLE IF NOT EXISTS argo.profile_files (
+    netcdf_file text PRIMARY KEY CHECK (netcdf_file <> ''),
+    dac text NOT NULL CHECK (dac <> ''),
+    wmo text NOT NULL CHECK (wmo <> ''),
+    UNIQUE (dac, wmo)
+);
 CREATE TABLE IF NOT EXISTS argo.profiles (
-    dac text NOT NULL,
-    wmo text NOT NULL,
     cycle integer NOT NULL,
     direction text NOT NULL CHECK (direction IN ('A', 'D')),
     profile_index integer NOT NULL CHECK (profile_index >= 0),
@@ -36,12 +41,22 @@ CREATE TABLE IF NOT EXISTS argo.profiles (
     temperature_levels integer NOT NULL CHECK (temperature_levels BETWEEN 0 AND pressure_levels),
     salinity_levels integer NOT NULL CHECK (salinity_levels BETWEEN 0 AND pressure_levels),
     adjusted_pressure_levels integer NOT NULL CHECK (adjusted_pressure_levels >= 0),
-    netcdf_file text NOT NULL,
+    netcdf_file text NOT NULL REFERENCES argo.profile_files,
     source_profile text NOT NULL,
     source_updated_at timestamptz NOT NULL,
     PRIMARY KEY (netcdf_file, profile_index)
 );
-CREATE INDEX IF NOT EXISTS argo_profiles_float_cycle_idx ON argo.profiles (wmo, cycle, direction);
+DO $$ BEGIN
+    IF EXISTS (SELECT FROM pg_attribute WHERE attrelid='argo.profiles'::regclass
+               AND attname='dac' AND NOT attisdropped) THEN
+        INSERT INTO argo.profile_files
+        SELECT DISTINCT netcdf_file, dac, wmo FROM argo.profiles;
+        ALTER TABLE argo.profiles
+            ADD FOREIGN KEY (netcdf_file) REFERENCES argo.profile_files,
+            DROP COLUMN dac,
+            DROP COLUMN wmo;
+    END IF;
+END $$;
 """
 
 
@@ -129,7 +144,7 @@ def _profiles(path, dac, wmo, selected, parameters):
             pressure = ~np.ma.getmaskarray(nc["PRES"][i])
             temperature = pressure & ~np.ma.getmaskarray(nc["TEMP"][i])
             salinity = pressure & ~np.ma.getmaskarray(nc["PSAL"][i])
-            yield (dac, wmo, key[0], key[1], i, timestamp.isoformat(), latitude, longitude,
+            yield (key[0], key[1], i, timestamp.isoformat(), latitude, longitude,
                    _text(nc["DATA_MODE"][i]), _text(nc["POSITION_QC"][i]), _text(nc["JULD_QC"][i]),
                    int(pressure.sum()), int(temperature.sum()), int(salinity.sum()),
                    int(nc["PRES_ADJUSTED"][i].count()), _file(dac, wmo), record["file"],
@@ -166,27 +181,31 @@ def _rows(snapshot):
     selected = _selected(snapshot.directory / INDEX, snapshot.parameters)
     if set(file["name"] for file in snapshot.files) != {INDEX, *(_file(*key) for key in selected)}:
         raise ValueError("Os NetCDF do manifesto divergem dos flutuadores elegíveis no índice.")
-    rows = []
+    files, rows = [], []
     for (dac, wmo), selection in sorted(selected.items()):
-        rows.extend(_profiles(snapshot.directory / _file(dac, wmo), dac, wmo, selection, snapshot.parameters))
+        name = _file(dac, wmo)
+        files.append((name, dac, wmo))
+        rows.extend(_profiles(snapshot.directory / name, dac, wmo, selection, snapshot.parameters))
+    tables = {"profile_files": (FILE_COLUMNS, files), "profiles": (PROFILE_COLUMNS, rows)}
     statistics = dict(index_profiles=sum(map(len, selected.values())), profile_rows=len(rows),
-                      floats=len(selected), pressure_levels=sum(row[COLUMNS.index("pressure_levels")] for row in rows))
-    return rows, statistics
+                      floats=len(files),
+                      pressure_levels=sum(row[PROFILE_COLUMNS.index("pressure_levels")] for row in rows))
+    return tables, statistics
 
 
 def prepare(snapshot_id):
     snapshot = snapshots.read_snapshot(SOURCE, snapshot_id, verify=True)
-    rows, statistics = _rows(snapshot)
-    return postgres.publish(SOURCE, "profiles", STRUCTURE, COLUMNS, rows, snapshot, statistics)
+    tables, statistics = _rows(snapshot)
+    return postgres.publish_tables(SOURCE, STRUCTURE, tables, snapshot, statistics)
 
 
 def validate():
     manifest = postgres.published(SOURCE)
     snapshot = snapshots.read_snapshot(SOURCE, manifest["snapshot_id"], verify=True)
-    rows, statistics = _rows(snapshot)
+    tables, statistics = _rows(snapshot)
     if statistics != manifest["statistics"]:
         raise ValueError("A cobertura Argo diverge do manifesto publicado.")
-    postgres.verify_rows(SOURCE, "profiles", COLUMNS, rows)
+    postgres.verify_tables(SOURCE, tables)
     return dict(snapshot_id=snapshot.id, **statistics)
 
 

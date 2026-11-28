@@ -21,9 +21,37 @@ FILES = ("ghcnd-stations.txt", "ghcnd-inventory.txt", "ghcnd-countries.txt", "gh
          *(f"by_station/{station}.csv.gz" for station in STATIONS))
 COLUMNS = ("station_id", "observed_on", "element", "value_tenths",
            "measurement_flag", "quality_flag", "source_flag")
+STATION_COLUMNS = ("station_id", "name", "latitude", "longitude", "elevation_m", "wmo_id")
 STRUCTURE = f"""
+DO $$
+DECLARE
+    from_view boolean;
+BEGIN
+    SELECT EXISTS (SELECT FROM pg_class WHERE oid=to_regclass('ghcn.stations') AND relkind='v')
+    INTO from_view;
+    IF from_view THEN
+        DROP VIEW ghcn.stations;
+    END IF;
+    CREATE TABLE IF NOT EXISTS ghcn.stations (
+        station_id text PRIMARY KEY CHECK (station_id <> ''),
+        name text NOT NULL CHECK (name <> ''),
+        latitude numeric NOT NULL CHECK (latitude BETWEEN -90 AND 90),
+        longitude numeric NOT NULL CHECK (longitude BETWEEN -180 AND 180),
+        elevation_m numeric,
+        wmo_id text
+    );
+    IF from_view THEN
+        INSERT INTO ghcn.stations
+        SELECT s.* FROM ghcn.dataset d
+        CROSS JOIN LATERAL jsonb_to_recordset(d.manifest->'statistics'->'station_metadata')
+        AS s(station_id text, name text, latitude numeric, longitude numeric, elevation_m numeric, wmo_id text)
+        WHERE d.singleton;
+        ALTER TABLE ghcn.observations ADD FOREIGN KEY (station_id) REFERENCES ghcn.stations;
+        UPDATE ghcn.dataset SET manifest = manifest #- '{{statistics,station_metadata}}' WHERE singleton;
+    END IF;
+END $$;
 CREATE TABLE IF NOT EXISTS ghcn.observations (
-    station_id text NOT NULL,
+    station_id text NOT NULL REFERENCES ghcn.stations,
     observed_on date NOT NULL CHECK (observed_on BETWEEN '{PARAMETERS["start"]}' AND '{PARAMETERS["end"]}'),
     element text NOT NULL CHECK (element IN ('PRCP', 'TMAX', 'TMIN')),
     value_tenths integer CHECK (value_tenths <> -9999),
@@ -36,11 +64,6 @@ CREATE OR REPLACE VIEW ghcn.daily AS
 SELECT *, value_tenths / 10.0 AS value,
        CASE WHEN element = 'PRCP' THEN 'mm' ELSE '°C' END AS unit
 FROM ghcn.observations;
-CREATE OR REPLACE VIEW ghcn.stations AS
-SELECT s.* FROM ghcn.dataset d
-CROSS JOIN LATERAL jsonb_to_recordset(d.manifest->'statistics'->'station_metadata')
-AS s(station_id text, name text, latitude numeric, longitude numeric, elevation_m numeric, wmo_id text)
-WHERE d.singleton;
 """
 
 
@@ -127,25 +150,26 @@ def _candidate(snapshot):
     if len(usable) != len(STATIONS) * len(ELEMENTS):
         raise ValueError("Há séries sem observações utilizáveis no recorte GHCN-Daily.")
     statistics = dict(
-        rows=len(rows), stations=len(metadata), station_metadata=metadata,
+        rows=len(rows), stations=len(metadata),
         measured=sum(row[3] is not None for row in rows),
         flagged=sum(row[5] is not None for row in rows),
         usable=sum(usable.values()),
     )
-    return rows, statistics
+    stations = [tuple(station[column] for column in STATION_COLUMNS) for station in metadata]
+    return {"stations": (STATION_COLUMNS, stations), "observations": (COLUMNS, rows)}, statistics
 
 
 def prepare(snapshot_id):
     snapshot = snapshots.read_snapshot(SOURCE, snapshot_id, verify=True)
-    rows, statistics = _candidate(snapshot)
-    return postgres.publish(SOURCE, "observations", STRUCTURE, COLUMNS, rows, snapshot, statistics)
+    tables, statistics = _candidate(snapshot)
+    return postgres.publish_tables(SOURCE, STRUCTURE, tables, snapshot, statistics)
 
 
 def validate():
     manifest = postgres.published(SOURCE)
     snapshot = snapshots.read_snapshot(SOURCE, manifest["snapshot_id"], verify=True)
-    rows, statistics = _candidate(snapshot)
+    tables, statistics = _candidate(snapshot)
     if manifest != dict(snapshot.manifest, statistics=statistics):
         raise ValueError("Manifesto PostgreSQL divergente do snapshot GHCN-Daily.")
-    postgres.verify_rows(SOURCE, "observations", COLUMNS, rows)
+    postgres.verify_tables(SOURCE, tables)
     return dict(snapshot_id=snapshot.id, **statistics)

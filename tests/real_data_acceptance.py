@@ -83,13 +83,14 @@ def argo_population():
            AND count(*) FILTER (WHERE adjusted_pressure_levels>10)>0
            AND count(DISTINCT date_trunc('quarter', observed_at))
                FILTER (WHERE adjusted_pressure_levels>10)=4
-        FROM argo.profiles;
+        FROM argo.profiles JOIN argo.profile_files USING (netcdf_file);
     """)
     assert observed == "t"
+    assert postgres.query("SELECT count(*) FROM argo.profile_files;") == "301"
     current = postgres.published("argo")["snapshot_id"]
     samples = postgres.query("""
         SELECT DISTINCT ON (wmo) netcdf_file, profile_index
-        FROM argo.profiles
+        FROM argo.profiles JOIN argo.profile_files USING (netcdf_file)
         WHERE salinity_levels > 10 AND adjusted_pressure_levels > 10
         ORDER BY wmo, cycle, profile_index LIMIT 12;
     """)
@@ -649,6 +650,19 @@ def ris_reproduction(result):
 
 def ghcn_population(result):
     source = snapshots.read_snapshot("ghcn", result["snapshot_id"])
+    stations = {path.name.removesuffix(".csv.gz") for path in (source.directory / "by_station").glob("*.csv.gz")}
+    station_rows = []
+    for raw in (source.directory / "ghcnd-stations.txt").read_text(encoding="utf-8").splitlines():
+        code = raw[:11]
+        if code in stations:
+            altitude = Decimal(raw[31:37])
+            station_rows.append((code, raw[41:71].strip(), Decimal(raw[12:20]), Decimal(raw[21:30]),
+                                 altitude if altitude != Decimal("-999.9") else None, raw[80:85].strip() or None))
+    published_stations = postgres.query("""
+        SELECT json_build_array(station_id, name, latitude, longitude, elevation_m, wmo_id)
+        FROM ghcn.stations;
+    """)
+    assert {tuple(json.loads(row, parse_float=Decimal)) for row in published_stations.splitlines()} == set(station_rows)
     expected = Counter()
     for file in sorted((source.directory / "by_station").glob("*.csv.gz")):
         with gzip.open(file, "rt", encoding="ascii", newline="") as stream:
