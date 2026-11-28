@@ -6,17 +6,26 @@ O recorte acompanha três indicadores da Apple e da General Electric nos exercí
 
 | Relação | O que representa |
 |---|---|
-| `sec.facts` | Uma observação de um indicador anual por empresa, encerramento fiscal e entrega. A chave é `(cik, accession, concept, period_end)` neste recorte de unidade única por conceito. |
-| `sec.filings` | Uma linha por documento que contribuiu com pelo menos um fato selecionado. |
+| `sec.companies` | Uma empresa por CIK, com o nome publicado em Submissions. |
+| `sec.filings` | Um documento por `(cik, accession)) que contribuiu com pelo menos um fato selecionado. |
+| `sec.concepts` | Um conceito por `concept`, com a unidade selecionada no recorte. |
+| `sec.facts` | Um valor anual por documento, conceito e encerramento fiscal, com chave `(cik, accession, concept, period_end)`. Cada publicação do mesmo exercício tem seu próprio fato. |
 | `sec.dataset` | Snapshot ativo, instante de publicação e manifesto com parâmetros, arquivos, URLs canônicas, bytes, checksums e contagens. |
+
+```mermaid
+erDiagram
+    COMPANIES ||--|{ FILINGS : "entrega"
+    FILINGS ||--|{ FACTS : "publica"
+    CONCEPTS ||--|{ FACTS : "define medida e unidade"
+```
 
 | Campo | Significado |
 |---|---|
-| `cik`, `entity_name` | Identificador da empresa com dez dígitos e nome cadastrado em Submissions. |
-| `concept`, `unit` | Conceito da taxonomia `us-gaap` e unidade publicada. `Assets` e `NetIncomeLoss` usam `USD`. `EarningsPerShareDiluted` usa `USD/shares`. |
-| `period_start`, `period_end` | Datas inclusivas do exercício do fato. Ativos são um saldo no encerramento e têm início nulo. Lucro líquido e lucro diluído por ação cobrem o exercício inteiro. |
+| `cik`, `entity_name` | Identificador da empresa com dez dígitos e nome cadastrado em Submissions, em `companies`. |
+| `concept`, `unit` | Conceito da taxonomia `us-gaap` e unidade publicada, em `concepts`. `Assets` e `NetIncomeLoss` usam `USD`. `EarningsPerShareDiluted` usa `USD/shares`. |
+| `period_start`, `period_end` | Datas inclusivas do exercício em `facts`. Ativos são um saldo no encerramento e têm início nulo. Lucro líquido e lucro diluído por ação cobrem o exercício inteiro. O encerramento do fato pode coincidir com o do relatório ou ser anterior a ele. |
 | `value` | Valor publicado, em unidades originais. O tipo PostgreSQL `numeric` preserva as casas decimais e o sinal. |
-| `accession`, `form` | Identificador SEC da entrega e tipo do documento que publicou o valor. O filtro admite 10-K e 10-K/A. |
+| `accession`, `form` | Identificador SEC da entrega e tipo do documento em `filings`. O filtro admite 10-K e 10-K/A. |
 | `filed`, `report_date` | Data de entrega do documento à SEC e encerramento fiscal do relatório que trouxe o fato. O encerramento pode ser posterior ao exercício comparativo. |
 | `primary_document` | Nome do documento principal segundo Submissions. O snapshot contém seus metadados. A leitura do relatório integral requer obter o documento no EDGAR. |
 
@@ -34,4 +43,4 @@ snapshot=$(.venv/bin/python -m real_data sec acquire) &&
   .venv/bin/python -m real_data sec validate
 ```
 
-A aquisição copia os quatro arquivos para um snapshot identificado pelo conteúdo. A preparação e a validação usam apenas essa cópia e o PostgreSQL local. [Desafios](../../challenges/real/README.md#finanças--sec-edgarxbrl)
+A aquisição copia os quatro arquivos para um snapshot identificado pelo conteúdo. A preparação e a validação usam apenas essa cópia e o PostgreSQL local. Para atualizar o modelo de uma instalação anterior, rode `prepare` com o identificador já publicado. A conversão preserva o instante de publicação. [Desafios](../../challenges/real/README.md#finanças--sec-edgarxbrl)
