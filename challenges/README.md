@@ -2,6 +2,8 @@
 
 Escolha uma pergunta, explore o banco e registre sua investigação. Os identificadores são estáveis; a ordem não é um roteiro de técnicas. Todos os valores seguem o dicionário, salvo regra explícita no enunciado.
 
+Consulte os [desafios com dados reais](real/README.md) para investigar catálogos sísmicos, viagens de táxi e perfis oceânicos.
+
 ## Comércio
 
 O perfil indicado é o menor previsto para a investigação na carga de comércio v3. Nos desafios híbridos, a preparação em SQL alimenta uma segunda etapa de análise. Nos livres, escolha a ferramenta.

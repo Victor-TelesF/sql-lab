@@ -1,0 +1,192 @@
+
+Laboratório pessoal de SQL, Engenharia de Dados e Computação Científica: fontes públicas de alta qualidade
+Escopo, critérios e alcance da verificação
+A pesquisa foi verificada em 27 de novembro de 2026, priorizando documentação, catálogos, endpoints e diretórios mantidos pelos próprios produtores dos dados. “Verificado” abaixo significa que a página oficial, documentação ou diretório/endereço de acesso estava publicamente acessível nesta data; não significa que eu tenha transferido integralmente arquivos de dezenas de gigabytes ou terabytes. Quando uma API exige chave ou aceite de termos, isso é explicitado. Quando um número de registros ou tamanho não é publicado pelo produtor, ele aparece como não informado ou como estimativa, e não como dado oficial.
+
+O ponto central para o seu hardware é que 40 GB de PostgreSQL não equivalem a 40 GB de download. CSV, NetCDF, FITS e Parquet comprimidos frequentemente se expandem bastante quando normalizados em tabelas PostgreSQL; índices B-tree, chaves, TOAST, alinhamento de páginas e tabelas auxiliares acrescentam tipicamente dezenas de por cento e, em schemas com muitos índices, podem duplicar o footprint lógico. Portanto, na seleção inicial uso uma premissa conservadora: manter aproximadamente 20–25 GB de heap, 8–12 GB de índices e alguns gigabytes livres para manutenção, VACUUM, staging e operações temporárias. Os números de PostgreSQL apresentados são estimativas de planejamento, não propriedades oficiais dos datasets.
+
+A escala da matriz é de 1 a 5. Em “Matemática”, 5 representa riqueza excepcional para modelagem quantitativa; em “Relacional”, 5 indica múltiplas entidades e relações naturais; em “Documentação” e “Aquisição”, 5 é melhor; em “Escalabilidade”, 5 indica grande volume com possibilidade prática de particionamento/recortes; em “Preparação”, 5 significa maior dificuldade, portanto não é uma nota positiva; e em “Desafios”, 5 representa grande variedade de problemas possíveis sem transformar o dataset num exercício artificial.
+
+Catálogo de fontes avaliadas
+Astronomia e astrofísica
+
+Fonte	Acesso, formato e histórico	Volume	Estrutura e potencial	Restrições, preparação e qualidade
+Gaia DR3 — ESA/DPAC	Documentação: https://gea.esac.esa.int/archive/documentation/GDR3/. Gaia Archive/TAP e DataLink; tabelas astrométricas e fotométricas, espectros, variáveis, objetos do Sistema Solar e soluções de estrelas múltiplas. DR3 deriva de observações de julho/2014 a maio/2017; a release contém mais de 1,8 bilhão de fontes. 
+Catálogo completo é muito maior que o orçamento local. Recortes TAP por céu, magnitude, tipo de objeto ou tabela são essenciais.	Excelente para coordenadas esféricas, trigonometria, propagação de incertezas, regressão, álgebra linear, clustering, paralaxe, velocidades e séries de variáveis. O modelo possui gaia_source, parâmetros astrofísicos, variáveis, NSS, cross-matches etc. 
+Acesso público; produtos grandes via DataLink. Preparação alta devido a unidades, nulidades, flags de qualidade e correlações astrométricas. Paralaxe não deve ser ingenuamente invertida para estimar distância; a própria documentação aponta cuidados de análise. 
+SDSS DR19 — Sloan Digital Sky Survey	https://www.sdss.org/dr19/; download em https://dr19.sdss.org/sas/dr19/. FITS, interfaces CAS/SkyServer, Zora/Valis e arquivos SAS. DR19 inclui SDSS-V BHM/MWM e dados históricos SDSS-I–IV. 
+O spAll-v6_1_3.fits.gz é oficialmente ~985 MB; epoch summary ~891 MB; all-epoch ~95 MB. O specObj-dr17.fits histórico é ~6,7 GB e photoPosPlate ~16 GB. 
+Espectros, redshift, fotometria, abundâncias, estrelas, galáxias, quasars e observações repetidas. Muito forte em joins, vetores espectrais, PCA/SVD, regressões, classificação, processamento de sinais e cosmologia observacional.	Acesso por HTTPS/wget. FITS exige transformação para modelo tabular; espectros individuais devem preferencialmente ficar fora do PostgreSQL ou ser resumidos. Excelente documentação e versionamento de pipelines (v6_1_3, v5_13_2, etc.). 
+TESS — NASA/STScI MAST	https://archive.stsci.edu/missions-and-data/tess; bulk: https://archive.stsci.edu/tess/bulk_downloads.html. FITS, CSV e scripts cURL por setor para light curves, target pixel files, FFIs e data validation. Missão ativa desde 2018. 
+Potencialmente muitos TB se FFIs forem incluídas; o desenho adequado é selecionar setores e armazenar apenas metadados/light curves escolhidas.	Séries temporais fotométricas, periodicidade, FFT/Lomb–Scargle, transit fitting, ruído, outliers, detrending e joins com TIC/Gaia.	Aquisição em lote é reproduzível por setor. Preparação média/alta porque timestamps, quality bits e arrays FITS precisam ser tratados. Não há razão para materializar imagens completas no PostgreSQL. 
+NASA Exoplanet Archive	TAP recomendado: documentação em https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html; documentação programática em .../docs/program_interfaces.html. O arquivo mostrava 6.473 planetas confirmados em 19/11/2026. 
+Pequeno em planetas confirmados, mas muito mais rico quando KOIs/TCEs, estrelas e séries temporais são incorporados.	Sistemas planetários, hosts, parâmetros orbitais, métodos de descoberta e referências. Excelente para mecânica orbital, regressão, distribuições e joins com surveys.	TAP substituiu diversas tabelas antigas; isso é importante para automação futura. Não assumir que exemplos do API legado continuarão funcionando. 
+
+Meteorologia, climatologia e oceanografia
+
+Fonte	Acesso, formato e histórico	Volume	Estrutura e potencial	Restrições, preparação e qualidade
+GHCN-Daily v3 — NOAA/NCEI	https://www.ncei.noaa.gov/pub/data/ghcn/daily/; ASCII por estação, por ano e ghcnd_all.tar.gz. Cobertura desde o século XIX; NCEI lista mais de 90 mil estações, com mais de 25 mil atualizadas regularmente. 
+Em 24/11/2026, ghcnd_all.tar.gz tinha 3.826.500.781 bytes (~3,83 GB); inventário ~36,4 MB e estações ~11,4 MB. 
+Estação–data–elemento é um modelo relacional excelente. Temperatura, precipitação, neve, flags e localização. Séries temporais, extremos, sazonalidade, missingness e climatologia.	Sem autenticação para bulk HTTPS. QC é incorporado, mas cobertura é irregular por estação e variável. Preparação média. 
+ERA5 Single Levels — ECMWF/Copernicus CDS	Dataset reanalysis-era5-single-levels, 1940–presente, dados horários. API via cdsapi; requer conta e aceite manual dos termos do dataset. 
+Global completo é enorme; recortar variáveis, bounding box e anos. Um recorte Nordeste do Brasil ou Atlântico Sul é perfeitamente viável.	Campo espaço-temporal multivariado: temperatura, pressão, vento, radiação, precipitação etc. Excelente para derivadas, integrais, vetores, correlação espaço-temporal, PCA, regressões e eventos extremos.	NetCDF/GRIB dependendo da seleção. Licença indicada no CDS; a variante time-series publicada em 2025 aparece sob CC-BY. 
+ Preparação alta se grades forem normalizadas célula×tempo; melhor combinar PostgreSQL com arquivos colunares/NetCDF externos.
+Argo GDAC — Argo Program	GDACs oficiais via HTTP/FTP/rsync, snapshots DOI mensais, NetCDF. Índices permitem selecionar por data, região, float e parâmetro. 
+Acervo completo é grande, mas recorte regional/temporal é simples e reprodutível.	Entidades naturais: float, ciclo, perfil, nível de pressão, sensor, trajetória. Temperatura, salinidade, pressão e BGC. Excelente para perfis verticais, interpolação, cálculo numérico, gradientes e anomalias.	QC explícito e modos real-time/delayed. Dados delayed-mode podem surgir 1–2 anos depois para Core Argo; parâmetros BGC têm procedimentos próprios. 
+ Preparação média/alta por arrays NetCDF, níveis irregulares e flags.
+ICOADS Release 3 — NOAA	OPeNDAP/THREDDS e NetCDF; a página verificada mostrava histórico R3.0.0 (1800–2014), R3.0.2 (2015–2025-07) e R3.0.3 (2025-08–presente) para o produto gridded consultado. 
+Depende do produto; grades agregadas são muito menores que observações individuais.	SST, vento e outras observações marítimas históricas. Excelente para climatologia secular, heterogeneidade amostral, tendências e comparação com ERA5/Argo.	Preparação média. Mudanças de instrumentos, rotas de navios e densidade amostral introduzem vieses históricos; exige leitura cuidadosa dos metadados.
+
+Geologia, geofísica e observação da Terra
+
+Fonte	Acesso, formato e histórico	Volume	Estrutura e potencial	Restrições, preparação e qualidade
+USGS ComCat Earthquake Catalog	FDSN Event: https://earthquake.usgs.gov/fdsnws/event/1/query; CSV, GeoJSON, KML ou QuakeML. 
+Milhões de eventos ao longo do arquivo; downloads devem ser fatiados por janela temporal/geográfica.	Eventos, origens, magnitudes, produtos, mecanismos, coordenadas e profundidade. Ideal para Gutenberg–Richter, Poisson/processos pontuais, clustering espaço-temporal e extremos.	O serviço documenta restrições práticas de janela para queries grandes; recomenda quebrar buscas longas. Não exige autenticação documentada. Catálogos e magnitudes podem ser revisados após o evento. 
+EarthScope/IRIS FDSN	https://service.earthscope.org/fdsnws/; StationXML e séries sísmicas em miniSEED/SAC/GeoCSV. O domínio legado IRIS redireciona para EarthScope. 
+Potencialmente enorme; adquirir estações, canais e janelas específicas.	Rede→estação→canal→waveform. Um dos melhores datasets para processamento de sinais, convolução, filtros, espectros, correlação e detecção de eventos.	Preparação alta; forma de onda não deveria ser toda convertida em linhas SQL. Metadados e features podem ir para PostgreSQL, waveforms para arquivos.
+NOAA/NCEI Geomagnetism	Dados de observatórios com resoluções de 1 minuto, horária e anual; mais de 200 observatórios operados por mais de 70 países são descritos pelo NCEI. 
+Moderado; viável selecionar observatórios e anos.	Campo magnético vetorial, séries longas, variação secular, tempestades geomagnéticas e análise espectral.	Cobertura e instrumentos variam por estação/período. Licenciamento deve ser verificado por coleção/observatório; não há uma licença única explicitada na página consultada.
+Landsat Collection 2 — USGS	EarthExplorer, API e bulk download; Level-1/Level-2 globais. Política de dados Landsat sem custo permanece vigente. 
+Arquivo global gigantesco; download seletivo por cena, banda e AOI.	Sensoriamento remoto multiespectral, geologia, uso do solo, regressão espacial, álgebra linear e índices espectrais.	Autenticação EarthExplorer pode ser necessária para fluxos de download. PostgreSQL deve guardar metadados e derivados, não rasters completos, salvo PostGIS e recortes muito controlados.
+
+Economia, finanças, comércio, consumo e indústria
+
+Fonte	Acesso, formato e histórico	Volume	Estrutura e potencial	Restrições, preparação e qualidade
+FRED/ALFRED — Federal Reserve Bank of St. Louis	API v1 e v2; v2 é orientada a histórico completo por release. API key obrigatória. 
+Muitas centenas de milhares de séries; footprint tabular administrável com seleção temática.	Série, release, fonte, categoria, vintage e observação. ALFRED permite estudar revisões de dados, um excelente problema temporal/bitemporal.	JSON/XML; preparação baixa/média. Não é o melhor candidato se a prioridade absoluta for acesso sem autenticação.
+BLS Public Data + Productivity — U.S. Bureau of Labor Statistics	API HTTPS GET/POST; JSON/Excel. Arquivos texto completos também são oferecidos para produtividade. 
+Grande quantidade de séries, mas tipicamente pequena em armazenamento.	Trabalho, preços, produtividade, indústria, salários, emprego. Ótimo para índices, decomposições, regressões e séries temporais.	API v2 permite até 20 anos por requisição na assinatura documentada; registro melhora capacidades. 
+BEA Data API — Bureau of Economic Analysis	https://apps.bea.gov/api/data; JSON/XML; NIPA, GDP by Industry, Regional, Input-Output, comércio internacional, IIP etc. Chave/UserID é necessária. 
+Pequeno a moderado em bytes, enorme em dimensionalidade.	Particularmente forte para tabelas input-output, matrizes setoriais, álgebra linear, multiplicadores econômicos, contas nacionais e painel regional.	Preparação média por dimensões, códigos e revisões. A documentação 2026 confirma registro com e-mail e UserID de 36 caracteres. 
+World Bank Indicators API v2	https://api.worldbank.org/v2/; sem API key. Quase 16 mil indicadores, mais de 45 bases; muitas séries têm mais de 50 anos. 
+Pequeno/moderado.	País, indicador, período, metadados; painel global ideal para regressão, correlação, missing-data e econometria.	Preparação baixa. Heterogeneidade metodológica entre países e revisões de indicadores requer atenção.
+SEC EDGAR Submissions + XBRL Company Facts	https://data.sec.gov/; JSON sem chave. Bulk nightly: companyfacts.zip e submissions.zip. APIs atualizadas em tempo quase real. 
+Potencialmente milhões de fatos/filings; bulk adequado ao laboratório.	Empresa/CIK, filing, formulário, conceito XBRL, unidade, período, valor. Excelente para modelagem relacional, matemática financeira, painéis e detecção de inconsistências contábeis.	Preparação alta: taxonomias mudam, empresas usam extensões próprias, períodos fiscais variam. SEC recomenda bulk para grandes volumes. 
+U.S. Census Monthly Retail Trade and Food Services	API de Economic Indicators e arquivos ZIP históricos. O Census mantém APIs para MRTS e outros indicadores. 
+Arquivo MRTS-mf.zip estava em ~722 KB em 17/11/2026; muito pequeno para ser laboratório isolado, mas forte como dimensão econômica auxiliar. 
+Vendas por categoria e tempo, sazonalidade e correlação com inflação/emprego.	Preparação baixa. Útil para integração, não para volume.
+Census Manufacturers’ Shipments, Inventories & Orders (M3)	Série mensal desde 1957; ZIP M3-mf.zip ~2,51 MB em 03/11/2026. 
+Pequeno em bytes.	Shipments, new orders, unfilled orders, inventários, materiais, WIP e finished goods em categorias industriais. Excelente para ciclo industrial e lead/lag.	Preparação baixa/média; algumas revisões e mudanças classificatórias. Sozinho é pequeno, mas combina muito bem com BEA/BLS/FRED.
+CFPB Consumer Complaint Database	CSV ZIP completo, subconjuntos filtrados e API. Atualização geralmente diária. 
+Milhões de reclamações; tamanho exato não estava exposto no trecho oficial consultado.	Reclamação, produto, problema, empresa, localização, datas e resposta. Texto + categóricas + tempo. Muito bom para SQL, NLP complementar, qualidade e anomalias.	O CFPB adverte explicitamente que a base não é amostra estatística representativa dos consumidores. Isso limita inferência populacional ingênua. 
+CMS Open Payments	CSV completos e API por ano. 2022 General Payments tinha oficialmente 13.322.266 linhas e 91 colunas. 
+Dezenas de milhões de linhas acumuladas; bastante adequado para PostgreSQL particionado.	Pagamentos, médicos/profissionais, fabricantes, entidades, valores, categorias e anos. Forte em joins, distribuições heavy-tail, concentração e detecção de outliers.	Arquivos podem exceder limite do Excel; CMS recomenda ferramentas para grandes datasets. Dados anuais e dicionários versionados. 
+USPTO PatentsView / Bulk Data	PatentsView cobre cerca de 40 anos e oferece API/query builder/bulk. USPTO Bulk Data disponibiliza dados públicos de patentes e marcas; a documentação BDSS descreve REST para discovery/download. 
+Muito grande; deve ser recortado por anos/tabelas.	Patentes, inventores, assignees, tecnologias, citações e localidades formam um grafo relacional muito rico.	Preparação alta: desambiguação de nomes/entidades é parte essencial da qualidade. O BDSS histórico documentava acesso sem registro, enquanto o novo Open Data API também documenta endpoints que podem exigir chave; o agente deve verificar o produto específico antes da implementação. 
+NHTSA Vehicle Complaints / Recalls / Investigations	Bulk ZIP e APIs. Complaints cobrem 1949–presente, atualização diária. Em 27/11/2026, FLAT_CMPL.zip tinha 360 MB; há partições de cinco anos. 
+Centenas de MB comprimidos; materialização completa ainda é confortável localmente.	Veículo, make/model/year, componente, reclamação, investigação, recall. Excelente para qualidade, confiabilidade, survival/event rates e text analytics.	Dados de reclamações têm vieses de auto-seleção e não equivalem a taxa de falha populacional. Preparação média.
+BLS Detailed Industry Productivity	Arquivos texto completos e API BLS; labor productivity, total factor productivity e séries estaduais/industriais. 
+Moderado/pequeno.	Produção, horas, capital, trabalho, produtividade multifatorial. Forte para índices e decomposição econômica.	Preparação baixa/média; excelente como camada analítica de indústria, mas não como dataset de volume por si só.
+
+Logística e transportes
+
+Fonte	Acesso, formato e histórico	Volume	Estrutura e potencial	Restrições, preparação e qualidade
+BTS Airline On-Time Performance	TranStats, arquivos mensais/prezipped. Cobertura oficial indicada desde 1987, frequência mensal; dados disponíveis até setembro/2026 na verificação. 
+Centenas de milhões de voos no histórico são plausíveis, mas o portal consultado não publica um total consolidado; tratar como estimativa, não número oficial.	Voo, carrier, aeroporto, horários, distância, cancelamento, desvio e causas de atraso. Excelente para SQL analítico, probabilidades condicionais, regressão e redes de aeroportos.	CSV/ZIP. Mudanças de carriers/códigos e cobertura regulatória ao longo do tempo exigem dimensões historizadas; o próprio portal observa mudança do limiar de reporting em 2018. 
+NYC TLC Trip Record Data	Parquet mensal oficial para Yellow, Green, FHV e High Volume FHV. 
+Centenas de milhões/bilhões de viagens ao longo do histórico; volume completo pode exceder 40 GB materializado. Recorte Yellow 2019–2024 ou 2022–2025 é ideal.	Pickup/dropoff, zonas, duração, distância, tarifa, gorjeta, passageiros, fornecedor. Excelente para geoespacial, regressão, distribuições, sazonalidade e otimização.	Parquet favorece DuckDB/Polars para staging. Anomalias de timestamps/distâncias e mudanças regulatórias exigem limpeza.
+Freight Analysis Framework FAF5/FAF6 — FHWA/BTS	FAF integra fluxos origem–destino, commodity e modo. A página verificada informa que FAF6, baseado em dados de 2022, já estava disponível; a documentação FAF5 continua acessível. 
+FAF5 truck assignment tinha arquivos oficiais de ~529 MB (2017), ~530 MB (2022) e ~713 MB (2050 baseline); rede ~214 MB. 
+OD matrix, commodity, toneladas, valor, modo, regiões e cenários. Excelente para otimização, grafos, matrizes e logística.	Preparação média. O agente Codex deve preferir FAF6 quando a documentação técnica correspondente estiver estável; FAF5 é mais maduro/documentado no material encontrado.
+MarineCadastre / NOAA-BOEM vessel and marine layers	Catálogo/API OGC em https://hub.marinecadastre.gov/api/search/v1/; o portal oferece camadas de vessel counts, rotas, portos e infraestrutura marítima. 
+Dependente da camada; não foi encontrado no material consultado um único bulk AIS histórico com tamanho oficial atual.	Muito bom para joins espaciais com portos, rotas, AIS agregado, oceanografia e infraestrutura.	Candidato secundário, porque a disponibilidade/particionamento de raw AIS não ficou tão claramente verificável quanto TLC/BTS/FAF. Não presumir licença ou volume por camada sem consultar metadados do item específico.
+
+Energia, redes e infraestrutura computacional
+
+Fonte	Acesso, formato e histórico	Volume	Estrutura e potencial	Restrições, preparação e qualidade
+EIA-930 Hourly Electric Grid Monitor	Dados horários das balancing authorities; API e CSVs. Histórico via API desde 01/01/2019 e flat files anteriores até o início da coleta. 
+Milhões de linhas, mas administrável.	BA, região, hora, demanda, forecast, geração total/por combustível e interchange. Excelente para séries temporais, forecast error, correlação, redes e anomalias.	API EIA exige chave. Há complexidade real de timezone/DST: algumas BAs reportam zonas inesperadas e dias podem ter 23/25 horas. 
+EIA Open Data — electricity/petroleum/gas	API v2. O catálogo inclui centenas de milhares de séries: 408 mil séries de eletricidade, 115 mil petroleum, 11.989 natural gas etc. 
+Muito escalável e recortável.	Série/facet/time period e hierarquia de rotas. Bom para energia, preços, consumo e integração econômica.	Chave obrigatória e throttling existe; a documentação pública consultada menciona limites automáticos mas não apresenta, no trecho recuperado, números que eu possa afirmar com segurança. 
+Open Power System Data — Time Series	Release reproduzível 2020-10-06, DOI 10.25832/time_series/2020-10-06; CSV/XLSX, 15 min e 60 min; carga, geração e preços em 32 países europeus. ZIP oficial ~277 MB. 
+Centenas de MB; excelente fit local.	País/zona/hora, load, solar, wind, preço. Muito bom para séries temporais e energia.	A principal fraqueza é freshness: esse pacote específico é histórico e terminou em meados de 2020. Por outro lado, isso é uma vantagem para reprodutibilidade.
+DOE/LBNL Building Performance Database	Maior base pública dos EUA de características energéticas de edifícios segundo DOE; interface gráfica + API. Página atualizada em junho/2026. 
+Grande, mas tamanho/linhas atuais não foram publicados no material verificado.	Edifício, uso, área, idade, equipamento, energia e características operacionais. Bom para regressões, matching e eficiência energética.	Dados agregam múltiplas fontes e passam por limpeza/anonimização; isso melhora privacidade, mas implica heterogeneidade metodológica. API específica deve ser revalidada pelo implementador antes de automação.
+RIPE RIS BGP MRT	Raw MRT em https://data.ris.ripe.net/rrcXX/YYYY.MM/TYPE.YYYYMMDD.HHmm.gz; dumps a cada 8 h, updates a cada 5 min. 
+Muito grande em histórico completo; recorte por collector e mês funciona muito bem.	Prefixo, ASN, path, peer, timestamp, anúncio/withdrawal. Excelente para grafos, séries de eventos, detecção de leaks/hijacks e engenharia de dados.	Preparação alta: MRT precisa ser decodificado (bgpdump, pybgpstream etc.) e AS paths normalizados. Um dos melhores datasets para ETL não trivial.
+Measurement Lab NDT	Raw desde 2009–presente; BigQuery e arquivos raw em Google Cloud Storage. M-Lab informa aproximadamente 4 TB/mês. Licença CC0 1.0. 
+Enorme: jamais baixar tudo. Selecionar país/estado/dias/semanas ou extrair summaries no BigQuery.	Download/upload throughput, RTT, packet loss, cliente, servidor e localização aproximada. Excelente para distribuições heavy-tail, redes, regressão e anomalias.	Preparação média/alta. O custo pode aparecer no processamento BigQuery, mesmo quando o dataset é aberto; raw GCS é impraticável em escala total local.
+Cloudflare Radar API	API pública de tráfego, ataques, protocolos, DNS e tendências. Gratuita, mas requer token; dados da Radar API sob CC BY-NC 4.0. 
+Agregado; relativamente pequeno.	País/ASN/tempo/categoria; muito útil como dimensão de contexto de Internet.	Menor riqueza relacional que RIPE RIS. A licença não comercial é uma restrição importante se o laboratório migrar para finalidade comercial.
+CAIDA Anonymized Internet Traces	Traces 2008–jan/2019 em PCAP, mais coleções modernas restritas. Acesso principal exige autorização e AUA. 
+Algumas traces de eventos IPv6 têm oficialmente 121–198 GB cada. 
+Pacotes, fluxos, tempo, TCP/IP; excepcional para estatística de redes e processamento de sinais/eventos.	Não indicado para a primeira implantação: acesso restrito e volumes enormes. A documentação registra perda de pacotes relevante em parte do material de 2008. 
+
+Esse catálogo reúne 36 fontes/conjuntos ou famílias de dados de qualidade suficientemente alta para um laboratório sério. A seleção deliberadamente inclui algumas fontes que não deveriam entrar no primeiro ciclo — como CAIDA, Landsat e TESS FFIs — porque elas ampliam o horizonte científico, mas são operacionalmente ruins dentro de 40 GB.
+
+Matriz comparativa
+Legenda: M = riqueza matemática/científica; R = riqueza relacional; D = documentação; A = facilidade de aquisição; V = volume/escalabilidade; P = complexidade de preparação, onde 5 é mais difícil; C = potencial de desafios.
+
+Dataset	M	R	D	A	V	P	C
+Gaia DR3	5	5	5	4	5	4	5
+SDSS DR19	5	5	5	5	5	4	5
+TESS	5	4	5	4	5	5	5
+NASA Exoplanet Archive	4	4	5	5	2	2	4
+GHCN-Daily	5	4	5	5	5	3	5
+ERA5	5	3	5	3	5	5	5
+Argo	5	5	5	4	5	4	5
+ICOADS	5	3	4	4	5	4	5
+USGS ComCat	5	4	5	5	4	2	5
+EarthScope FDSN	5	5	5	4	5	5	5
+NCEI Geomagnetism	5	3	4	4	4	3	4
+Landsat C2	5	4	5	3	5	5	5
+FRED/ALFRED	5	5	5	3	4	2	5
+BLS Public Data	4	4	5	4	3	2	4
+BEA	5	5	5	3	3	3	5
+World Bank Indicators	4	4	5	5	3	2	4
+SEC EDGAR/XBRL	5	5	5	5	5	5	5
+Census MRTS	3	3	5	5	1	1	3
+Census M3	4	4	5	5	1	2	4
+CFPB Complaints	4	5	5	5	4	3	5
+CMS Open Payments	5	5	5	5	5	3	5
+USPTO PatentsView	4	5	5	4	5	5	5
+NHTSA Complaints	4	5	5	5	4	3	5
+BLS Industry Productivity	4	4	5	5	2	2	4
+BTS Airline On-Time	5	5	4	4	5	3	5
+NYC TLC Trips	5	5	5	5	5	3	5
+FAF5/FAF6	5	5	5	4	4	3	5
+MarineCadastre	4	4	4	3	4	4	4
+EIA-930	5	5	5	4	4	3	5
+EIA Open Data	5	4	5	3	5	2	5
+Open Power System Data	5	4	5	5	4	2	5
+Building Performance DB	4	4	4	3	4	3	4
+RIPE RIS	5	5	5	5	5	5	5
+M-Lab NDT	5	4	5	3	5	4	5
+Cloudflare Radar	4	3	5	3	3	2	4
+CAIDA traces	5	4	5	1	5	5	5
+
+Há uma distinção importante entre “melhor dataset científico” e “melhor dataset para o laboratório inicial”. ERA5, Gaia completo, Landsat e M-Lab integral são cientificamente extraordinários, mas tentar encaixá-los integralmente em PostgreSQL seria uma decisão ruim. O laboratório ganha mais ao usar recortes reproduzíveis e heterogêneos, com diferentes formatos, estruturas e problemas de qualidade.
+
+Seleção recomendada para a primeira implementação
+Eu começaria com 13 datasets, não 15. Mais que isso na primeira rodada tende a transformar o projeto em coleção de pipelines pela metade. O objetivo deve ser cobrir diferentes paradigmas — séries temporais, relações N:N, geoespacial, observações científicas, dados econômicos revisáveis, eventos e grafos — sem consumir o orçamento inteiro.
+
+Prioridade	Dataset e recorte proposto	Download / PostgreSQL estimado	Por que entra
+1	GHCN-Daily, preferencialmente estações do Brasil + países limítrofes, histórico completo; ou global 1980–2026	Download provavelmente centenas de MB a poucos GB; PostgreSQL ~2–5 GB dependendo da normalização	É quase perfeito para SQL + ciência: estação, data, variável, QC, séries longas, missingness, extremos e sazonalidade. Bulk oficial e reproduzível. 
+2	NYC TLC Yellow Taxi, 2022–2025	Alguns GB Parquet; ~6–10 GB materializados/indexados, dependendo das colunas e índices	Volume real, timestamps, geografia, tarifas e dimensões naturais. É o melhor “dataset de engenharia de dados” da lista sem exigir infraestrutura grande. 
+3	USGS ComCat, eventos globais M≥2,5 de 2000–2026 ou todos os eventos de uma região sísmica	<1–2 GB provável	Muito alto retorno matemático por byte: distribuições, processos pontuais, clustering e geometria esférica. API FDSN estável e bem documentada. 
+4	EIA-930, 2019–2026, todas as balancing authorities	Provavelmente centenas de MB; <2 GB PostgreSQL	Série horária multivariada com DST real, forecasts, geração e fluxos. Excelente união de SQL, estatística e engenharia temporal. 
+5	Argo, Atlântico Sul, por exemplo 60°W–20°E / 60°S–10°N, 2000–2026	~1–3 GB dependendo dos perfis e BGC	Introduz dados científicos hierárquicos, dimensões verticais e NetCDF sem virar um projeto de armazenamento massivo. 
+6	SDSS DR19, catálogos resumidos SDSS-V + subconjunto de espectros, não todos os pixels espectrais	~1–3 GB download; ~2–5 GB PG	Excelente domínio relacional e científico; os summary FITS oficiais já têm tamanho controlável. 
+7	SEC EDGAR submissions + XBRL, empresas S&P-like ou todos os filers 2018–2026 com fatos padronizados	~1–3 GB dependendo do recorte; ~3–6 GB PG	Talvez o melhor dataset econômico-relacional da pesquisa: fatos, filings, períodos, taxonomias e revisões. Bulk nightly reduz dependência de consultas contínuas. 
+8	BTS Airline On-Time, 2015–2026	Provavelmente vários GB descomprimidos; ~4–7 GB PG	Grande número de linhas e relações aeroporto–carrier–voo–tempo. Excelente para window functions, redes e atraso. 
+9	RIPE RIS, RRC00 + um segundo collector, um ano completo ou meses escolhidos de 2024–2026	~1–4 GB conforme updates	Introduz formato binário/MRT, streaming de eventos e grafos BGP. É o pipeline mais tecnicamente diferente dos demais. 
+10	CMS Open Payments, um ou dois anos, começando por 2022 ou 2024–2025	Um CSV anual tem >13 milhões de linhas em 2022; ~2–4 GB PG por ano é uma ordem de grandeza razoável, não oficial	Grande cardinalidade, 91 colunas no exemplo de 2022, relações entre fabricantes e profissionais e distribuições financeiras assimétricas. 
+11	FAF5/FAF6, OD flows + rede, um benchmark/base year	~1 GB download; ~1–3 GB PG	Acrescenta matrizes OD, commodities, modos e rede logística, cobrindo otimização/grafos sem volume absurdo. 
+12	Gaia DR3, cone/tiles ou amostra científica de 5–20 milhões de fontes, não catálogo inteiro	~1–4 GB conforme colunas; ~2–6 GB PG	É impossível justificar importar 1,8 bilhão de fontes num laboratório de 40 GB. Um recorte mantém geometria celeste, incerteza e astrometria sem destruir o orçamento. 
+13	FRED/ALFRED ou BEA, pacote temático de macroeconomia e vintages	<<1 GB	Fecha a lacuna de econometria e, sobretudo com ALFRED, introduz revisões históricas e modelagem temporal que datasets “valor final” não oferecem. 
+
+Esses números não devem ser somados pelo limite superior de cada estimativa, porque vários recortes são alternativas ajustáveis. Um alvo mais sensato é materializar inicialmente algo próximo de 25–28 GB de tabelas e índices, deixando 12–15 GB livres. PostgreSQL precisa de folga para COPY, índices temporários, vacuum, reindex, staging e experimentos. Operar permanentemente a 39,5 GB em um orçamento de 40 GB seria estruturalmente frágil.
+
+Para a primeira montagem eu reduziria deliberadamente NYC TLC para três anos, CMS para um ano e RIPE para 6–12 meses. Isso deve deixar algo como 20–25 GB materializados, permitindo depois aumentar um domínio conforme o interesse. ERA5 pode entrar posteriormente em substituição parcial, não como acréscimo indiscriminado.
+
+Implicações para aquisição, modelagem e reprodutibilidade
+Os datasets se dividem em quatro padrões operacionais que o agente de programação deveria preservar. Arquivos históricos versionados são os melhores para reprodutibilidade: SDSS (DR19, pipeline v6_1_3), OPSD (2020-10-06), snapshots mensais Argo DOI, releases Gaia e partições anuais/mensais TLC. Diretórios bulk mutáveis como GHCN exigem registrar Last-Modified, checksum local e versão do arquivo; o diretório verificado fornece inclusive ghcnd-version.txt. 
+ APIs revisionais como FRED/ALFRED, BEA e EIA exigem registrar data de extração e parâmetros. Feeds ou catálogos continuamente revisados, como ComCat e EDGAR, precisam preservar updated_at/filing accession e, idealmente, cópias raw para reconstrução. 
+
+Para PostgreSQL, os melhores candidatos a materialização integral são GHCN recortado, BTS, TLC recortado, EIA-930, CMS por ano, SEC estruturado, ComCat e indicadores macroeconômicos. FITS, NetCDF, miniSEED, PCAP/MRT e rasters não devem ser tratados dogmaticamente como “tudo vira linha SQL”. A arquitetura tecnicamente mais sólida é usar PostgreSQL para dimensões, fatos, metadados e features derivadas, e manter formatos científicos brutos em um diretório versionado, consultando-os com Python/Polars/DuckDB quando necessário. Isso preserva o valor pedagógico de Engenharia de Dados sem transformar PostgreSQL em um armazenamento ruim para arrays multidimensionais.
+
+Há também quatro fontes que parecem sedutoras, mas eu evitaria na primeira rodada. CAIDA é excelente cientificamente, mas acesso restrito e traces de centenas de GB violam a premissa operacional. 
+ M-Lab raw produz cerca de 4 TB por mês, então só faz sentido via queries seletivas. 
+ Landsat e TESS FFIs são extraordinários, mas seu dado primário é imagem/array, não relacional; devem entrar quando o laboratório já tiver uma estratégia clara de object/file storage. ERA5 global horário também deve ser recortado espacialmente e por variáveis, jamais “baixado porque cabe no SSD”.
+
+A combinação inicial proposta é deliberadamente heterogênea. GHCN e EIA trazem séries temporais densas; Argo e Gaia introduzem ciência observacional; SDSS traz espectroscopia e catálogos; ComCat fornece eventos espaço-temporais; TLC e BTS trazem transações operacionais; FAF introduz redes e matrizes origem–destino; RIPE acrescenta infraestrutura de Internet e formatos binários; SEC e CMS introduzem schemas complexos e entidades do mundo real; FRED/BEA cobrem econometria e revisões. Isso cria um laboratório no qual SQL, estatística, álgebra linear, séries temporais, geometria, sinais, otimização e qualidade de dados surgem naturalmente dos dados — não de exercícios artificiais.

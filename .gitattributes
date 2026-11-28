@@ -1,1 +1,2 @@
 * text=auto eol=lf
+docs/datasets/research.txt -text whitespace=cr-at-eol,-blank-at-eol

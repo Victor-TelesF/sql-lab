@@ -1,5 +1,7 @@
 # Dicionário de dados
 
+Para os recortes observacionais, consulte os dicionários no [catálogo de fontes reais](datasets/README.md).
+
 Todos os nomes e valores são sintéticos. Instantes usam UTC. Os valores monetários usam reais (BRL), com duas casas. Cada domínio documenta suas próprias convenções.
 
 ## Comércio

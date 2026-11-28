@@ -19,7 +19,11 @@ def catalog():
         r"^\| ([A-Z]\d+) \| ([^|]+?) \| ([^|]+?) \| (small|medium|large) "
         r"\| \[[^\]]+\]\(([^)]+)\) \|$", index, re.MULTILINE,
     )
-    files = {path.relative_to(root).as_posix() for path in root.glob("*/*/*.md")}
+    files = {
+        path.relative_to(root).as_posix()
+        for domain in lab.DOMAINS
+        for path in (root / domain).glob("*/*.md")
+    }
     assert len(rows) == len({row[0] for row in rows}) == len(files) == 150
     assert {row[-1] for row in rows} == files
     for challenge, _, _, _, file in rows:

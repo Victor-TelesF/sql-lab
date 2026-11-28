@@ -1,5 +1,7 @@
 # Operação e extensão
 
+Este guia cobre os domínios sintéticos. A [operação das fontes reais](datasets/operations.md) cobre o ambiente científico, snapshots e publicação.
+
 ## Organização
 
 ```text
