@@ -40,7 +40,7 @@ def published_rows():
         SELECT json_build_array(planet_name, host_name, discovery_year, discovery_method,
             discovery_facility, catalog_planet_count, distance_pc, distance_reference,
             orbital_period_days, orbital_period_reference, radius_earth, radius_reference)
-        FROM exoplanets.planets;
+        FROM exoplanets.planets JOIN exoplanets.hosts USING (host_name);
     """)
     records = {}
     for line in rows.splitlines():
@@ -57,7 +57,7 @@ def population():
                count(*) FILTER (WHERE distance_pc IS NULL),
                count(*) FILTER (WHERE orbital_period_days IS NULL),
                count(*) FILTER (WHERE radius_earth IS NULL)
-        FROM exoplanets.planets;
+        FROM exoplanets.planets JOIN exoplanets.hosts USING (host_name);
     """) == "10|11|3403|61|24|237|20"
     assert postgres.query("""
         SELECT count(*) FROM (
@@ -69,14 +69,12 @@ def population():
     """) == "2"
     assert postgres.query("""
         WITH per_host AS (
-            SELECT count(*) AS present, min(catalog_planet_count) AS reported_min,
-                   max(catalog_planet_count) AS reported_max
-            FROM exoplanets.planets GROUP BY host_name
+            SELECT host_name, count(*) AS present FROM exoplanets.planets GROUP BY host_name
         )
-        SELECT count(*) FILTER (WHERE reported_min = reported_max AND present = reported_max),
-               count(*) FILTER (WHERE reported_min = reported_max AND present < reported_max),
-               count(*) FILTER (WHERE reported_min <> reported_max OR present > reported_max)
-        FROM per_host;
+        SELECT count(*) FILTER (WHERE present = catalog_planet_count),
+               count(*) FILTER (WHERE present < catalog_planet_count),
+               count(*) FILTER (WHERE present > catalog_planet_count)
+        FROM per_host JOIN exoplanets.hosts USING (host_name);
     """) == "3234|169|0"
     assert postgres.query("""
         SELECT count(*), count(*) FILTER (WHERE newer.orbital_period_days < older.orbital_period_days)
@@ -86,7 +84,7 @@ def population():
     """) == "244|102"
 
 
-def invalid_snapshot(source):
+def invalid_snapshot(source, *, conflicting_host=False):
     def collect(directory):
         for file in source.files:
             name = file["name"]
@@ -95,7 +93,14 @@ def invalid_snapshot(source):
             if name == "planets.csv":
                 with target.open(encoding="utf-8", newline="") as stream:
                     rows = list(csv.reader(stream))
-                rows[1][rows[0].index("pl_rade")] = "-1"
+                if conflicting_host:
+                    host = rows[0].index("hostname")
+                    count = rows[0].index("sy_pnum")
+                    duplicates = Counter(row[host] for row in rows[1:])
+                    row = next(row for row in rows[1:] if duplicates[row[host]] > 1)
+                    row[count] = str(int(row[count]) + 1)
+                else:
+                    rows[1][rows[0].index("pl_rade")] = "-1"
                 with target.open("w", encoding="utf-8", newline="") as stream:
                     csv.writer(stream).writerows(rows)
             yield dict(file, bytes=target.stat().st_size, sha256=snapshots.sha256(target))
@@ -128,6 +133,12 @@ def reproduction(source, result, expected):
             assert "planets_radius_earth_check" in exc.stderr
         else:
             raise AssertionError("A preparação aceitou um raio negativo.")
+        try:
+            exoplanets.prepare(invalid_snapshot(source, conflicting_host=True))
+        except ValueError as exc:
+            assert "Atributos divergentes do hospedeiro" in str(exc)
+        else:
+            raise AssertionError("A preparação aceitou dois totais para o mesmo hospedeiro.")
         assert postgres.query("SELECT snapshot_id, published_at FROM exoplanets.dataset;") == publication
         assert exoplanets.validate() == result
         assert published_rows() == expected

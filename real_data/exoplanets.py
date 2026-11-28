@@ -2,6 +2,7 @@
 
 from collections import Counter
 import csv
+from decimal import Decimal, InvalidOperation
 from urllib.parse import urlencode
 
 from . import postgres, snapshots
@@ -24,21 +25,40 @@ FIELDS = {
     "pl_rade": "radius_earth",
     "pl_rade_reflink": "radius_reference",
 }
+HOST_COLUMNS = ("host_name", "catalog_planet_count", "distance_pc", "distance_reference")
+PLANET_COLUMNS = tuple(column for column in FIELDS.values() if column not in HOST_COLUMNS[1:])
 STRUCTURE = """
+CREATE TABLE IF NOT EXISTS exoplanets.hosts (
+    host_name text PRIMARY KEY CHECK (host_name <> ''),
+    catalog_planet_count integer NOT NULL CHECK (catalog_planet_count > 0),
+    distance_pc numeric CHECK (distance_pc > 0 AND distance_pc < 'Infinity'::numeric),
+    distance_reference text
+);
 CREATE TABLE IF NOT EXISTS exoplanets.planets (
     planet_name text PRIMARY KEY CHECK (planet_name <> ''),
-    host_name text NOT NULL CHECK (host_name <> ''),
+    host_name text NOT NULL REFERENCES exoplanets.hosts,
     discovery_year integer NOT NULL CHECK (discovery_year BETWEEN 1 AND 9999),
     discovery_method text NOT NULL CHECK (discovery_method <> ''),
     discovery_facility text,
-    catalog_planet_count integer NOT NULL CHECK (catalog_planet_count > 0),
-    distance_pc numeric CHECK (distance_pc > 0 AND distance_pc < 'Infinity'::numeric),
-    distance_reference text,
     orbital_period_days numeric CHECK (orbital_period_days > 0 AND orbital_period_days < 'Infinity'::numeric),
     orbital_period_reference text,
     radius_earth numeric CHECK (radius_earth > 0 AND radius_earth < 'Infinity'::numeric),
     radius_reference text
 );
+DO $$ BEGIN
+    IF EXISTS (SELECT FROM pg_attribute WHERE attrelid='exoplanets.planets'::regclass
+               AND attname='catalog_planet_count' AND NOT attisdropped) THEN
+        INSERT INTO exoplanets.hosts
+        SELECT DISTINCT host_name, catalog_planet_count, distance_pc, distance_reference
+        FROM exoplanets.planets;
+        ALTER TABLE exoplanets.planets
+            ADD FOREIGN KEY (host_name) REFERENCES exoplanets.hosts,
+            DROP CONSTRAINT planets_host_name_check,
+            DROP COLUMN catalog_planet_count,
+            DROP COLUMN distance_pc,
+            DROP COLUMN distance_reference;
+    END IF;
+END $$;
 """
 
 
@@ -89,34 +109,43 @@ def _read(snapshot):
             raise ValueError("Contagem anual inválida no TAP.")
         coverage[year] = count
 
-    rows = []
+    planets = []
     names = set()
-    hosts = set()
+    hosts = {}
     observed = Counter()
     for row in _read_csv(snapshot.directory / "planets.csv", FIELDS):
         name, host, year_value = row[:3]
         if name in names:
             raise ValueError(f"Planeta duplicado: {name}")
         names.add(name)
-        hosts.add(host)
         observed[int(year_value)] += 1
-        rows.append(tuple(value or None for value in row))
-    if not rows or observed != coverage:
+        values = dict(zip(FIELDS.values(), (value or None for value in row), strict=True))
+        if distance := values["distance_pc"]:
+            try:
+                values["distance_pc"] = Decimal(distance)
+            except InvalidOperation as exc:
+                raise ValueError(f"Distância inválida para {name}") from exc
+        host_data = tuple(values[column] for column in HOST_COLUMNS)
+        if hosts.setdefault(host, host_data) != host_data:
+            raise ValueError(f"Atributos divergentes do hospedeiro: {host}")
+        planets.append(tuple(values[column] for column in PLANET_COLUMNS))
+    if not planets or observed != coverage:
         raise ValueError("Os planetas devolvidos divergem da contagem anual do TAP.")
-    return rows, dict(planet_rows=len(rows), host_count=len(hosts), discovery_years=len(coverage))
+    tables = {"hosts": (HOST_COLUMNS, list(hosts.values())), "planets": (PLANET_COLUMNS, planets)}
+    return tables, dict(planet_rows=len(planets), host_count=len(hosts), discovery_years=len(coverage))
 
 
 def prepare(snapshot_id):
     snapshot = snapshots.read_snapshot(SOURCE, snapshot_id, verify=True)
-    rows, statistics = _read(snapshot)
-    return postgres.publish(SOURCE, "planets", STRUCTURE, FIELDS.values(), rows, snapshot, statistics)
+    tables, statistics = _read(snapshot)
+    return postgres.publish_tables(SOURCE, STRUCTURE, tables, snapshot, statistics)
 
 
 def validate():
     publication = postgres.published(SOURCE)
     snapshot = snapshots.read_snapshot(SOURCE, publication["snapshot_id"], verify=True)
-    rows, statistics = _read(snapshot)
+    tables, statistics = _read(snapshot)
     if publication != dict(snapshot.manifest, statistics=statistics):
         raise ValueError("O manifesto publicado diverge do snapshot local.")
-    postgres.verify_rows(SOURCE, "planets", FIELDS.values(), rows)
+    postgres.verify_tables(SOURCE, tables)
     return dict(snapshot_id=snapshot.id, **statistics)
