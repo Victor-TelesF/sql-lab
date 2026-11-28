@@ -516,17 +516,13 @@ SELECT pg_temp.assert_ok(count(*)=(SELECT count(*) FROM logistics.nodes) AND boo
     (src,dst) IN (('origin','hub'),('hub','destination'),('origin','relay'),('relay','destination'))),
     'Traçados da rede logística') FROM links;
 
--- A shipment has one complete, conserved load/unload pair on each of two trips.
+-- Each whole shipment has two assigned trips.
 CREATE TEMP VIEW logistic_stages AS
-SELECT e.shipment_id, e.stage, t.trip_id, l.origin_id, l.destination_id, t.departs_at, t.arrives_at,
-       count(*) AS events, bool_and(e.pallets=s.pallets) AS balanced,
-       bool_and(e.occurred_at=CASE e.kind WHEN 'load' THEN t.departs_at ELSE t.arrives_at END) AS timed
-FROM logistics.events e JOIN logistics.trips t USING (trip_id)
-JOIN logistics.legs l USING (leg_id) JOIN logistics.shipments s USING (shipment_id)
-GROUP BY e.shipment_id, e.stage, t.trip_id, l.origin_id, l.destination_id;
+SELECT a.shipment_id, a.stage, t.trip_id, l.origin_id, l.destination_id, t.departs_at, t.arrives_at
+FROM logistics.shipment_stages a JOIN logistics.trips t USING (trip_id)
+JOIN logistics.legs l USING (leg_id);
 
-SELECT pg_temp.assert_ok(count(*)=2*(SELECT count(*) FROM logistics.shipments)
-                         AND bool_and(events=2 AND balanced), 'Conservação dos paletes por etapa')
+SELECT pg_temp.assert_ok(count(*)=2*(SELECT count(*) FROM logistics.shipments), 'Cobertura das etapas de expedição')
 FROM logistic_stages;
 
 SELECT pg_temp.assert_ok(count(*)=(SELECT count(*) FROM logistics.shipments)
@@ -535,7 +531,7 @@ SELECT pg_temp.assert_ok(count(*)=(SELECT count(*) FROM logistics.shipments)
 FROM logistics.shipments s JOIN logistic_stages a USING (shipment_id)
 JOIN logistic_stages b USING (shipment_id) WHERE a.stage=1 AND b.stage=2;
 
-SELECT pg_temp.assert_ok(bool_and(a.timed AND b.timed AND a.departs_at>=s.ready_at
+SELECT pg_temp.assert_ok(bool_and(a.departs_at>=s.ready_at
     AND b.departs_at>=a.arrives_at+interval '20 min' AND b.arrives_at::date=s.ready_at::date),
     'Cronologia das expedições')
 FROM logistics.shipments s JOIN logistic_stages a USING (shipment_id)
@@ -554,7 +550,10 @@ CREATE TEMP VIEW logistic_loads AS
 SELECT t.*, n.network, n.role AS src, d.role AS dst, coalesce(used.pallets,0) AS used
 FROM logistics.trips t JOIN logistics.legs l USING (leg_id)
 JOIN logistics.nodes n ON n.node_id=l.origin_id JOIN logistics.nodes d ON d.node_id=l.destination_id
-LEFT JOIN (SELECT trip_id, sum(pallets) AS pallets FROM logistics.events WHERE kind='load' GROUP BY trip_id) used
+LEFT JOIN (
+    SELECT trip_id, sum(pallets) AS pallets
+    FROM logistics.shipment_stages JOIN logistics.shipments USING (shipment_id) GROUP BY trip_id
+) used
 USING (trip_id);
 
 SELECT pg_temp.assert_ok(bool_and(used<=capacity), 'Capacidade por partida') FROM logistic_loads;
@@ -577,9 +576,9 @@ WITH service_days AS (
     FROM logistic_loads GROUP BY network, departs_at::date
 ), demand AS (
     SELECT n.network, s.ready_at::date AS day, count(*) AS loads,
-           count(*) FILTER (WHERE e.occurred_at>s.due_at) AS late
+           count(*) FILTER (WHERE b.arrives_at>s.due_at) AS late
     FROM logistics.shipments s JOIN logistics.nodes n ON n.node_id=s.origin_id
-    JOIN logistics.events e USING (shipment_id) WHERE e.stage=2 AND e.kind='unload'
+    JOIN logistic_stages b USING (shipment_id) WHERE b.stage=2
     GROUP BY n.network, s.ready_at::date
 )
 SELECT pg_temp.assert_ok(count(*)=(SELECT count(*)*28 FROM logistics.nodes WHERE role='origin')

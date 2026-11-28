@@ -4,8 +4,8 @@ WITH journey AS (
            a.departs_at AS departed, a.arrives_at AS transferred, b.departs_at AS onward,
            b.arrives_at AS delivered, e1.trip_id AS first_trip, e2.trip_id AS second_trip
     FROM logistics.shipments s JOIN logistics.nodes n ON n.node_id=s.origin_id
-    JOIN logistics.events e1 ON e1.shipment_id=s.shipment_id AND e1.stage=1 AND e1.kind='load'
-    JOIN logistics.events e2 ON e2.shipment_id=s.shipment_id AND e2.stage=2 AND e2.kind='unload'
+    JOIN logistics.shipment_stages e1 ON e1.shipment_id=s.shipment_id AND e1.stage=1
+    JOIN logistics.shipment_stages e2 ON e2.shipment_id=s.shipment_id AND e2.stage=2
     JOIN logistics.trips a ON a.trip_id=e1.trip_id JOIN logistics.trips b ON b.trip_id=e2.trip_id
     JOIN logistics.legs l ON l.leg_id=a.leg_id JOIN logistics.nodes h ON h.node_id=l.destination_id
 ), daily AS (
@@ -32,7 +32,7 @@ WITH journey AS (
     ('L01',(SELECT count(*)=2*(SELECT count(*) FROM logistics.nodes WHERE role='origin') FROM distances)),
     ('L02',(SELECT bool_and(urgent>0 AND urgent<loads AND demand>0) FROM daily)),
     ('L03',EXISTS (SELECT FROM logistics.trips t WHERE departs_at::date='2024-01-01'
-                   AND NOT EXISTS (SELECT FROM logistics.events e WHERE e.trip_id=t.trip_id))),
+                   AND NOT EXISTS (SELECT FROM logistics.shipment_stages e WHERE e.trip_id=t.trip_id))),
     ('L04',(SELECT bool_and(late>0 AND late<loads) FROM peak)),
     ('L05',(SELECT bool_and(queue>0 AND corridors=2) FROM peak)),
     ('L06',(SELECT bool_and(at_transfer>0 AND moving>0 AND at_transfer+moving=loads) FROM daily)),

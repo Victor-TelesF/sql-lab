@@ -15,8 +15,8 @@ def evaluate(day, plan, deadlines=True):
 
 def check_dispatch(day):
     rows = query(f"""SELECT s.shipment_id, a.trip_id, b.trip_id FROM logistics.shipments s
-        JOIN logistics.events a ON a.shipment_id=s.shipment_id AND a.stage=1 AND a.kind='load'
-        JOIN logistics.events b ON b.shipment_id=s.shipment_id AND b.stage=2 AND b.kind='load'
+        JOIN logistics.shipment_stages a ON a.shipment_id=s.shipment_id AND a.stage=1
+        JOIN logistics.shipment_stages b ON b.shipment_id=s.shipment_id AND b.stage=2
         WHERE origin_id=1 AND ready_at::date=DATE '{day}' ORDER BY ready_at;""")
     plan = [dict(zip(('shipment_id', 'first_trip', 'second_trip'), map(int, row.split('|'))))
             for row in rows.splitlines()]
@@ -71,10 +71,10 @@ def check_time_boundaries():
         CREATE TEMP VIEW monday_plan AS
             SELECT jsonb_agg(jsonb_build_object('shipment_id',s.shipment_id,
                              'first_trip',a.trip_id,'second_trip',b.trip_id)) AS proposal
-            FROM logistics.shipments s JOIN logistics.events a USING (shipment_id)
-            JOIN logistics.events b USING (shipment_id)
+            FROM logistics.shipments s JOIN logistics.shipment_stages a USING (shipment_id)
+            JOIN logistics.shipment_stages b USING (shipment_id)
             WHERE s.origin_id=1 AND s.ready_at::date='2024-01-01'
-              AND a.stage=1 AND b.stage=2 AND a.kind='load' AND b.kind='load';
+              AND a.stage=1 AND b.stage=2;
         CREATE TEMP VIEW violations AS
             SELECT issue FROM monday_plan,
                 logistics.plan_violations(1,DATE '2024-01-01',proposal,true);
@@ -94,11 +94,12 @@ def check_mutations():
         assert message in run('validate', '--domain', 'logistics', succeeds=False).stderr
         query(restore)
 
-    event = "WHERE shipment_id=1 AND stage=1 AND kind='load'"
-    reject(f"UPDATE logistics.events SET pallets=pallets+1 {event}",
-           f"UPDATE logistics.events SET pallets=pallets-1 {event}", 'Conservação dos paletes')
-    reject(f"UPDATE logistics.events SET occurred_at=occurred_at+interval '1 min' {event}",
-           f"UPDATE logistics.events SET occurred_at=occurred_at-interval '1 min' {event}", 'Cronologia')
+    reject("DELETE FROM logistics.shipment_stages WHERE shipment_id=1 AND stage=1",
+           "INSERT INTO logistics.shipment_stages VALUES (1,1,1)", 'Cobertura das etapas')
+    original_release = query("SELECT ready_at FROM logistics.shipments WHERE shipment_id=1")
+    reject("UPDATE logistics.shipments SET ready_at='2024-01-01 07:01+00' WHERE shipment_id=1",
+           f"UPDATE logistics.shipments SET ready_at={lab.quote(original_release)} WHERE shipment_id=1",
+           'Cronologia')
     reject("UPDATE logistics.shipments SET destination_id=2 WHERE shipment_id=1",
            "UPDATE logistics.shipments SET destination_id=4 WHERE shipment_id=1", 'Continuidade')
     reject("UPDATE logistics.trips SET capacity=11 WHERE trip_id=32",
@@ -144,8 +145,8 @@ def main():
         check_mutations()
         measure('small', 2027, population)
         changed = facts('logistics')
-        assert all(changed[t] != original[t] for t in ('shipments','events','trips'))
-        assert all(changed[t] == original[t] for t in ('nodes','legs'))
+        assert all(changed[t] != original[t] for t in ('shipments','trips'))
+        assert all(changed[t] == original[t] for t in ('nodes','legs','shipment_stages'))
         measure('small', 2026, population)
         assert facts('logistics') == original
         for profile in ('medium', 'large'):

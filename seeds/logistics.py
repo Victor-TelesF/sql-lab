@@ -1,7 +1,7 @@
 """Two competing transfer routes, with a weekly surge at the main hub."""
 from .common import number, timestamp
 
-VERSION = 1
+VERSION = 2
 SCALES = {name: {"networks": n, "days": 28} for name, n in
           (("small", 1), ("medium", 16), ("large", 128))}
 ROLES = ("origin", "hub", "relay", "destination")
@@ -64,14 +64,11 @@ def shipments(seed, config):
             yield shipment
 
 
-def events(seed, config):
+def shipment_stages(seed, config):
     for n, day, base in operating_days(config):
-        services = list(departures(seed, n, day, base))
         for shipment, slots in consignments(seed, n, day, base):
             for stage, slot in enumerate(slots, 1):
-                trip, _, start, end, _ = services[slot]
-                yield shipment[0], stage, "load", trip, start, shipment[-1]
-                yield shipment[0], stage, "unload", trip, end, shipment[-1]
+                yield shipment[0], stage, base + slot
 
 
 TABLES = {
@@ -79,5 +76,5 @@ TABLES = {
     "legs": (legs, "leg_id, origin_id, destination_id, km"),
     "trips": (trips, "trip_id, leg_id, departs_at, arrives_at, capacity"),
     "shipments": (shipments, "shipment_id, origin_id, destination_id, ready_at, due_at, pallets"),
-    "events": (events, "shipment_id, stage, kind, trip_id, occurred_at, pallets"),
+    "shipment_stages": (shipment_stages, "shipment_id, stage, trip_id"),
 }
