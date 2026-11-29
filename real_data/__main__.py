@@ -9,7 +9,7 @@ import sys
 
 SOURCES = (
     "comcat", "tlc", "argo", "eia930", "sdss", "gaia", "sec", "ris",
-    "ghcn", "bts", "cms", "faf", "opsd", "bea", "exoplanets", "world_bank", "mrts", "m3", "icoads",
+    "ghcn", "bts", "cms", "faf", "opsd", "bea", "exoplanets", "world_bank", "mrts", "m3", "icoads", "bls_cpi",
 )
 
 

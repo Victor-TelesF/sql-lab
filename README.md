@@ -1,6 +1,6 @@
 # SQL Lab
 
-Laboratório privado de investigação com SQL, bancos de dados e computação científica. O ambiente combina **PostgreSQL 17**, **DuckDB**, **Parquet** e formatos científicos nativos (**NetCDF**, **FITS**, **VOTable**, **MRT**, **XLSX**, **JSON**, **XML** e **CSV**) em **226 desafios** distribuídos entre oito domínios sintéticos e 19 recortes de dados reais.
+Laboratório privado de investigação com SQL, bancos de dados e computação científica. O ambiente combina **PostgreSQL 17**, **DuckDB**, **Parquet** e formatos científicos nativos (**NetCDF**, **FITS**, **VOTable**, **MRT**, **XLSX**, **JSON**, **XML** e **CSV**) em **230 desafios** distribuídos entre oito domínios sintéticos e 20 recortes de dados reais.
 
 [Desafios sintéticos](challenges/README.md) · [Desafios com dados reais](challenges/real/README.md) · [Dicionário sintético](docs/data-dictionary.md) · [Catálogo de fontes reais](docs/datasets/README.md) · [Operação das fontes reais](docs/datasets/operations.md) · [Ponto de retomada](docs/proximas-etapas.md)
 
@@ -57,9 +57,9 @@ uv run --offline --no-sync python -m real_data comcat prepare "$SNAPSHOT"
 uv run --offline --no-sync python -m real_data comcat validate
 ```
 
-Consulte [Operação das fontes reais](docs/datasets/operations.md) para detalhes de manutenção e particularidades de aquisição offline (como `sec`, `mrts`, `m3`, `icoads`).
+Consulte [Operação das fontes reais](docs/datasets/operations.md) para detalhes de manutenção e particularidades de aquisição offline (como `sec`, `mrts`, `m3`, `icoads`, `bls_cpi`).
 
-### Fontes reais disponíveis (19 recortes · 76 desafios)
+### Fontes reais disponíveis (20 recortes · 80 desafios)
 
 #### PostgreSQL
 
@@ -74,6 +74,7 @@ Consulte [Operação das fontes reais](docs/datasets/operations.md) para detalhe
 | `exoplanets` · NASA Exoplanet Archive | Astronomia | 4.061 planetas confirmados de 3.403 hospedeiros (2015–2024, estudo local) | [exoplanets.md](docs/datasets/exoplanets.md) |
 | `world_bank` · WDI | Economia e demografia | População, expectativa de vida e PIB per capita em 6 países latino-americanos (2000–2024) | [world-bank.md](docs/datasets/world-bank.md) |
 | `mrts` · U.S. Census MRTS | Vendas no varejo | Estimativas mensais dos EUA por subsetor, com e sem ajuste sazonal (2018–2024) | [mrts.md](docs/datasets/mrts.md) |
+| `bls_cpi` · BLS CPI-U | Preços ao consumidor | Índice geral mensal dos consumidores urbanos dos EUA, sem ajuste sazonal (2015–2024) | [bls-cpi.md](docs/datasets/bls-cpi.md) |
 | `m3` · U.S. Census M3 | Indústria de transformação | Pedidos, embarques e estoques mensais dos EUA em oito categorias (2018–2025) | [m3.md](docs/datasets/m3.md) |
 
 #### Parquet, DuckDB e formatos científicos
@@ -141,7 +142,7 @@ python3 lab.py validate --domain commerce
 
 ## Validação e estrutura do repositório
 
-Testes unitários dos geradores sintéticos e suíte integrada offline (PostgreSQL sintético + conferência dos 19 recortes reais em ambiente sem rede externa no Linux/WSL):
+Testes unitários dos geradores sintéticos e suíte integrada offline (PostgreSQL sintético + conferência dos 20 recortes reais em ambiente sem rede externa no Linux/WSL):
 
 ```bash
 python3 -m unittest tests/test_seed.py
@@ -150,8 +151,8 @@ unshare -Urn .venv/bin/python tests/real_data_acceptance.py
 
 Organização principal:
 - `lab.py`, `compose.yaml`, `migrations/`, `domains/`, `seeds/`: CLI, banco PostgreSQL, schemas e geradores dos domínios sintéticos.
-- `real_data/`: módulos de aquisição, preparação, publicação e validação dos 19 recortes reais.
-- `challenges/`: 150 desafios sintéticos e 76 desafios com dados reais.
+- `real_data/`: módulos de aquisição, preparação, publicação e validação dos 20 recortes reais.
+- `challenges/`: 150 desafios sintéticos e 80 desafios com dados reais.
 - `docs/`: dicionários, catálogo, operação, manutenção e registros de aceitação.
 - `tests/` e `validation/`: checagens de integridade SQL, testes unitários e suítes de aceitação.
 - `data/`, `workspace/` e `solutions/`: diretórios locais ignorados pelo Git.

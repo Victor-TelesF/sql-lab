@@ -208,3 +208,14 @@ Temperatura mensal da superfície do mar e amostragem em células de 2° do Atl�
 | IC02 | Fundamentos | Livre | [Onde a temperatura foi registrada de forma contínua?](icoads/ic02.md) |
 | IC03 | Investigação | Livre | [Onde julho foi mais quente que janeiro do mesmo ano?](icoads/ic03.md) |
 | IC04 | Avançado | Livre | [Uma única observação muda os extremos mensais de temperatura?](icoads/ic04.md) |
+
+## Preços ao consumidor — BLS CPI-U
+
+Índice mensal dos consumidores urbanos dos EUA, de 2015 a 2024. [Dicionário e acesso](../../docs/datasets/bls-cpi.md)
+
+| ID | Dificuldade | Modalidade | Pergunta |
+|---|---|---|---|
+| CP01 | Fundamentos | Só SQL | [Em que meses os preços atingiram os extremos de cada ano?](bls_cpi/cp01.md) |
+| CP02 | Fundamentos | Só SQL | [Em quais anos dezembro encerrou abaixo do pico anual?](bls_cpi/cp02.md) |
+| CP03 | Investigação | Só SQL | [Quando a inflação em doze meses ultrapassou 5%?](bls_cpi/cp03.md) |
+| CP04 | Avançado | Só SQL | [Quanto tempo os preços ficaram abaixo de um pico anterior?](bls_cpi/cp04.md) |

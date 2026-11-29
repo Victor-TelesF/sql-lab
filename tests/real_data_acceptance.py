@@ -17,6 +17,7 @@ from zipfile import ZipFile
 
 from integration import ROOT, database, lab
 import bea_acceptance
+import bls_cpi_acceptance
 import cms_acceptance
 import exoplanets_acceptance
 import faf_acceptance
@@ -31,7 +32,7 @@ from real_data import argo, bts, comcat, eia930, gaia, ghcn, postgres, ris, sdss
 def catalog():
     root = ROOT / "challenges" / "real"
     rows = re.findall(r"^\| ([A-Z]+\d+) .*\]\(([^)]+)\) \|$", (root / "README.md").read_text(), re.M)
-    assert len(rows) == len({challenge for challenge, _ in rows}) == 76
+    assert len(rows) == len({challenge for challenge, _ in rows}) == 80
     assert {path for _, path in rows} == {p.relative_to(root).as_posix() for p in root.glob("*/*.md")}
     for challenge, path in rows:
         assert (root / path).read_text().startswith(f"# {challenge} ")
@@ -928,6 +929,7 @@ def main():
     mrts_result = mrts_acceptance.run()
     m3_result = m3_acceptance.run()
     icoads_result = icoads_acceptance.run()
+    bls_cpi_result = bls_cpi_acceptance.run()
     postgres_failure()
     tlc_failure()
     eia930_failure(eia930_result["snapshot_id"])
@@ -951,6 +953,7 @@ def main():
     print(mrts_result)
     print(m3_result)
     print(icoads_result)
+    print(bls_cpi_result)
 
 
 if __name__ == "__main__":

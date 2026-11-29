@@ -9,7 +9,7 @@ python3 lab.py sql
 
 O PostgreSQL usa `localhost:5502`, banco `sql_lab` e as credenciais locais do README. As configurações do `.env` têm precedência no Compose. Neste checkout, esse arquivo seleciona o projeto `sql-lab-study`. O volume anterior, `sql-lab-investigative_lab_data`, guarda a versão legada.
 
-Para abrir o ambiente científico, execute `.venv/bin/jupyter lab` na raiz e salve notebooks de estudo em [investigation/](../../investigation/). Cada recorte tem comandos de acesso no dicionário. [ComCat](comcat.md) · [NYC TLC](tlc.md) · [Argo](argo.md) · [EIA-930](eia930.md) · [SDSS DR19](sdss.md) · [Gaia DR3](gaia.md) · [SEC EDGAR/XBRL](sec.md) · [RIPE RIS](ris.md) · [GHCN-Daily](ghcn.md) · [BTS Airline On-Time](bts.md) · [CMS Open Payments](cms.md) · [FAF6](faf.md) · [OPSD](opsd.md) · [BEA](bea.md) · [NASA Exoplanet Archive](exoplanets.md) · [World Development Indicators](world-bank.md) · [MRTS](mrts.md) · [M3](m3.md) · [ICOADS](icoads.md) · [Desafios](../../challenges/real/README.md)
+Para abrir o ambiente científico, execute `.venv/bin/jupyter lab` na raiz e salve notebooks de estudo em [investigation/](../../investigation/). Cada recorte tem comandos de acesso no dicionário. [ComCat](comcat.md) · [NYC TLC](tlc.md) · [Argo](argo.md) · [EIA-930](eia930.md) · [SDSS DR19](sdss.md) · [Gaia DR3](gaia.md) · [SEC EDGAR/XBRL](sec.md) · [RIPE RIS](ris.md) · [GHCN-Daily](ghcn.md) · [BTS Airline On-Time](bts.md) · [CMS Open Payments](cms.md) · [FAF6](faf.md) · [OPSD](opsd.md) · [BEA](bea.md) · [NASA Exoplanet Archive](exoplanets.md) · [World Development Indicators](world-bank.md) · [MRTS](mrts.md) · [M3](m3.md) · [ICOADS](icoads.md) · [CPI-U](bls-cpi.md) · [Desafios](../../challenges/real/README.md)
 
 ## Preparar ou atualizar um recorte
 
@@ -31,6 +31,8 @@ Para o M3, `acquire --from-directory PASTA` importa o ZIP de 03/11/2026 e os tr�
 
 Para o ICOADS, importe os seis arquivos do piloto com `acquire --from-directory PASTA`. A preparação publica os dois NetCDF nativos para leitura direta. [Instalação e leitura das unidades](icoads.md)
 
+Para o CPI-U, `acquire --from-directory PASTA` importa o JSON da API e o CSV extraído do suplemento de dezembro de 2024. [Dicionário do CPI-U](bls-cpi.md)
+
 As cargas PostgreSQL são verificadas e publicadas em transação. NYC TLC, SDSS, Gaia, RIPE RIS, BTS, CMS, FAF e OPSD publicam um ponteiro local após validar os arquivos usados pelas views DuckDB. Dados anteriores ficam disponíveis para recuperação com seu identificador. `SQL_LAB_DATA_ROOT` muda o diretório de snapshots para um local com espaço suficiente. Por padrão os arquivos ficam em `data/`, ignorado pelo Git. Conserve os arquivos referenciados pelas cargas ativas.
 
 ## Atualizar o modelo relacional de uma carga existente
@@ -47,4 +49,4 @@ A validação integrada confere o PostgreSQL sintético, os checksums, os dados 
 unshare -Urn .venv/bin/python tests/real_data_acceptance.py
 ```
 
-Os registros de aceitação reúnem recortes, volumes, versões, testes e limitações. [Primeira rodada](first-round.md) · [EIA-930](eia930-acceptance.md) · [SDSS DR19](sdss-acceptance.md) · [Gaia DR3](gaia-acceptance.md) · [SEC EDGAR/XBRL](sec-acceptance.md) · [RIPE RIS](ris-acceptance.md) · [GHCN-Daily](ghcn-acceptance.md) · [BTS Airline On-Time](bts-acceptance.md) · [CMS Open Payments](cms-acceptance.md) · [FAF6](faf-acceptance.md) · [OPSD](opsd-acceptance.md) · [BEA](bea-acceptance.md) · [NASA Exoplanet Archive](exoplanets-acceptance.md) · [World Development Indicators](world-bank-acceptance.md) · [MRTS](mrts-acceptance.md) · [M3](m3-acceptance.md) · [ICOADS](icoads-acceptance.md)
+Os registros de aceitação reúnem recortes, volumes, versões, testes e limitações. [Primeira rodada](first-round.md) · [EIA-930](eia930-acceptance.md) · [SDSS DR19](sdss-acceptance.md) · [Gaia DR3](gaia-acceptance.md) · [SEC EDGAR/XBRL](sec-acceptance.md) · [RIPE RIS](ris-acceptance.md) · [GHCN-Daily](ghcn-acceptance.md) · [BTS Airline On-Time](bts-acceptance.md) · [CMS Open Payments](cms-acceptance.md) · [FAF6](faf-acceptance.md) · [OPSD](opsd-acceptance.md) · [BEA](bea-acceptance.md) · [NASA Exoplanet Archive](exoplanets-acceptance.md) · [World Development Indicators](world-bank-acceptance.md) · [MRTS](mrts-acceptance.md) · [M3](m3-acceptance.md) · [ICOADS](icoads-acceptance.md) · [CPI-U](bls-cpi-acceptance.md)

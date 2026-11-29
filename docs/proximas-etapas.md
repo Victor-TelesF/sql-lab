@@ -51,9 +51,13 @@
 
 - **ICOADS aceito em 29/11/2026.** Os dois NetCDF do Atlântico Sul estão disponíveis offline. A conferência com OPeNDAP verificou os três eixos, as 10.771 posições com temperatura e contagem e as 3.749 lacunas. A reprodução descartável preservou a publicação e rejeitou divergências. A instalação acrescentou 413.696 bytes e quatro enunciados. A suíte integrada offline passou com 19 recortes reais e oito domínios sintéticos. O catálogo reúne 226 desafios. [Dicionário e acesso](datasets/icoads.md) · [Evidência de aceitação](datasets/icoads-acceptance.md)
 
+- **CPI-U avaliado.** Os 120 meses de 2015 a 2024 da API do BLS coincidiram com a tabela histórica de dezembro de 2024. A avaliação aprovou a instalação em PostgreSQL. [Parâmetros, arquivos e licença](datasets/bls-cpi-avaliacao.md)
+
+- **CPI-U instalado e aceito em 29/11/2026.** O PostgreSQL de estudo contém os 120 níveis mensais do índice de preços dos consumidores urbanos dos EUA de 2015 a 2024. Cada valor coincidiu com a tabela histórica do BLS. A reprodução descartável preservou o instante de publicação e confirmou a reversão da carga em caso de falha. A suíte integrada offline passou com 20 fontes reais e oito domínios sintéticos. Os quatro desafios de preços levam o catálogo a 230. [Dicionário](datasets/bls-cpi.md) · [Aceitação e espaço](datasets/bls-cpi-acceptance.md)
+
 ## Próximo lote
 
-Avaliar o recorte mensal do CPI-U dos Estados Unidos.
+Selecionar outra fonte do catálogo e avaliar a aquisição.
 
 ## Atualização do banco de estudo quando a migração for solicitada
 
