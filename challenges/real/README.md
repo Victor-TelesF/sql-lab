@@ -219,3 +219,14 @@ Temperatura mensal da superfície do mar e amostragem em células de 2° do Atl�
 | CP02 | Fundamentos | Só SQL | [Em quais anos dezembro encerrou abaixo do pico anual?](bls_cpi/cp02.md) |
 | CP03 | Investigação | Só SQL | [Quando a inflação em doze meses ultrapassou 5%?](bls_cpi/cp03.md) |
 | CP04 | Avançado | Só SQL | [Quanto tempo os preços ficaram abaixo de um pico anterior?](bls_cpi/cp04.md) |
+
+## Segurança veicular — Recalls da NHTSA
+
+Campanhas de recall recebidas em 2024 nos Estados Unidos, na edição de 29/11/2026 do DOT. [Dicionário e acesso](../../docs/datasets/nhtsa.md)
+
+| ID | Dificuldade | Modalidade | Pergunta |
+|---|---|---|---|
+| NR01 | Fundamentos | Só SQL | [Como os recalls se distribuíram ao longo de 2024?](nhtsa/nr01.md) |
+| NR02 | Investigação | Só SQL | [Os componentes com mais recalls também envolveram mais unidades?](nhtsa/nr02.md) |
+| NR03 | Avançado | Só SQL | [Que componentes tiveram campanhas em meses consecutivos?](nhtsa/nr03.md) |
+| NR04 | Avançado | Só SQL | [Em quantos fabricantes se concentrou metade das unidades de cada tipo?](nhtsa/nr04.md) |

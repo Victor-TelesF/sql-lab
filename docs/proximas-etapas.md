@@ -55,14 +55,18 @@
 
 - **CPI-U instalado e aceito em 29/11/2026.** O PostgreSQL de estudo contém os 120 níveis mensais do índice de preços dos consumidores urbanos dos EUA de 2015 a 2024. Cada valor coincidiu com a tabela histórica do BLS. A reprodução descartável preservou o instante de publicação e confirmou a reversão da carga em caso de falha. A suíte integrada offline passou com 20 fontes reais e oito domínios sintéticos. Os quatro desafios de preços levam o catálogo a 230. [Dicionário](datasets/bls-cpi.md) · [Aceitação e espaço](datasets/bls-cpi-acceptance.md)
 
-## Próximo lote
+- **Recalls da NHTSA avaliados.** A exportação do DOT e o ZIP da NHTSA concordaram nas 1.073 campanhas de 2024, nos tipos e nas contagens de unidades potencialmente afetadas. A comparação registrou diferenças em 12 datas e 41 nomes de fabricantes. O piloto aprovou a instalação em PostgreSQL com a data e a grafia da exportação do DOT. O catálogo segue com 20 fontes instaladas e 230 desafios. [Procedência, licença e evidência](datasets/nhtsa-avaliacao.md)
 
-Selecionar outra fonte do catálogo e avaliar a aquisição.
+- **Recalls da NHTSA aceitos em 29/11/2026.** As 1.073 campanhas de 2024 estão disponíveis offline em PostgreSQL. A conferência independente e a reprodução em banco descartável passaram. A suíte integrada offline passou com 21 fontes reais e oito domínios sintéticos. A publicação acrescentou 15.470.592 bytes de persistência e quatro enunciados, com 234 desafios no total. [Dicionário e acesso](datasets/nhtsa.md) · [Evidência de aceitação](datasets/nhtsa-acceptance.md)
 
-## Atualização do banco de estudo quando a migração for solicitada
+## Ponto de pausa após os recalls
 
-O banco `sql-lab-study` foi consultado em modo de leitura. A atualização operacional deve usar a migration de Logística e os identificadores já publicados das fontes reais. [Comandos](datasets/operations.md#atualizar-o-modelo-relacional-de-uma-carga-existente)
+Na próxima ampliação, a ação é obter a planilha oficial de produtividade por indústria do BLS ou outra publicação oficial com os níveis das séries. O download da planilha retornou HTTP 403. Se a referência seguir indisponível, o catálogo reúne outros candidatos. [Avaliação de acesso](datasets/nhtsa-avaliacao.md#arquivos-e-decisão) · [Catálogo](datasets/README.md)
+
+## Estado da normalização no banco de estudo
+
+Em 29/11/2026, as consultas somente leitura confirmaram que `sql-lab-study` já tem o modelo normalizado de Logística, com a relação de etapas e a view de eventos, e os modelos normalizados de EIA-930, Exoplanetas, BEA, SEC, Argo e GHCN-Daily. O roteiro de atualização fica disponível para instalações que ainda usam o modelo anterior. [Comandos](datasets/operations.md#atualizar-o-modelo-relacional-de-uma-carga-existente)
 
 ## Pendências de termos
 
-A instalação do ALFRED depende de consentimento escrito para a incorporação em base. A redistribuição das séries selecionadas do OPSD depende da confirmação das condições aplicáveis. [Piloto do ALFRED](datasets/alfred-piloto.md) · [Aceitação do OPSD](datasets/opsd-acceptance.md)
+A releitura dos termos em 29/11/2026 confirmou a exigência de consentimento escrito para incorporar conteúdo do ALFRED em uma base. Para o OPSD, o manifesto da edição horária atribui parte das séries a cálculos próprios sobre dados da ENTSO-E e veio sem licença explícita. A redistribuição do recorte aguarda confirmação das condições aplicáveis a essas séries. [Piloto do ALFRED](datasets/alfred-piloto.md) · [Termos do FRED](https://fred.stlouisfed.org/legal/terms/#prohibitions-for-fred-services-and-fred-content) · [Aceitação do OPSD](datasets/opsd-acceptance.md) · [Termos da ENTSO-E](https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961-Legal-Terms-and-Conditions)
