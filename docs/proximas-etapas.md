@@ -47,9 +47,13 @@
 
 - **M3 aceito.** As 4.608 estimativas mensais de 2018 a 2025 estão disponíveis offline no PostgreSQL de estudo. A comparação independente conferiu todas as chaves e valores com os três XLSX. A reprodução descartável preservou o instante de publicação, rejeitou um checksum divergente e reverteu uma falha de inserção. A suíte integrada offline passou com 18 fontes reais e oito domínios sintéticos. O recorte acrescentou 4.997.120 bytes de persistência e quatro enunciados, com 222 desafios no catálogo. [Evidência, procedência e espaço](datasets/m3-acceptance.md)
 
+- **ICOADS avaliado para aquisição.** O recorte do Atlântico Sul reúne 120 meses em 121 células de 2°, de 2005 a 2014. A conferência offline com OPeNDAP confirmou temperaturas e contagens em 10.771 posições e lacunas nas outras 3.749. Os seis downloads somam 377.064 bytes. O piloto encerrou com 18 fontes instaladas e 222 desafios. [Evidência, termos e limites de leitura](datasets/icoads-avaliacao.md)
+
+- **ICOADS aceito em 29/11/2026.** Os dois NetCDF do Atlântico Sul estão disponíveis offline. A conferência com OPeNDAP verificou os três eixos, as 10.771 posições com temperatura e contagem e as 3.749 lacunas. A reprodução descartável preservou a publicação e rejeitou divergências. A instalação acrescentou 413.696 bytes e quatro enunciados. A suíte integrada offline passou com 19 recortes reais e oito domínios sintéticos. O catálogo reúne 226 desafios. [Dicionário e acesso](datasets/icoads.md) · [Evidência de aceitação](datasets/icoads-acceptance.md)
+
 ## Próximo lote
 
-Avaliar o recorte de temperatura e cobertura amostral do ICOADS no Atlântico Sul.
+Avaliar o recorte mensal do CPI-U dos Estados Unidos.
 
 ## Atualização do banco de estudo quando a migração for solicitada
 

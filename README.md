@@ -1,6 +1,6 @@
 # SQL Lab
 
-Laboratório privado de investigação com SQL, bancos de dados e computação científica. O ambiente combina **PostgreSQL 17**, **DuckDB**, **Parquet** e formatos científicos nativos (**NetCDF**, **FITS**, **VOTable**, **MRT**, **XLSX**, **JSON**, **XML** e **CSV**) em **222 desafios** distribuídos entre oito domínios sintéticos e 18 recortes de dados reais.
+Laboratório privado de investigação com SQL, bancos de dados e computação científica. O ambiente combina **PostgreSQL 17**, **DuckDB**, **Parquet** e formatos científicos nativos (**NetCDF**, **FITS**, **VOTable**, **MRT**, **XLSX**, **JSON**, **XML** e **CSV**) em **226 desafios** distribuídos entre oito domínios sintéticos e 19 recortes de dados reais.
 
 [Desafios sintéticos](challenges/README.md) · [Desafios com dados reais](challenges/real/README.md) · [Dicionário sintético](docs/data-dictionary.md) · [Catálogo de fontes reais](docs/datasets/README.md) · [Operação das fontes reais](docs/datasets/operations.md) · [Ponto de retomada](docs/proximas-etapas.md)
 
@@ -57,9 +57,9 @@ uv run --offline --no-sync python -m real_data comcat prepare "$SNAPSHOT"
 uv run --offline --no-sync python -m real_data comcat validate
 ```
 
-Consulte [Operação das fontes reais](docs/datasets/operations.md) para detalhes de manutenção e particularidades de aquisição offline (como `sec`, `mrts`, `m3`).
+Consulte [Operação das fontes reais](docs/datasets/operations.md) para detalhes de manutenção e particularidades de aquisição offline (como `sec`, `mrts`, `m3`, `icoads`).
 
-### Fontes reais disponíveis (18 recortes · 72 desafios)
+### Fontes reais disponíveis (19 recortes · 76 desafios)
 
 #### PostgreSQL
 
@@ -88,6 +88,7 @@ Consulte [Operação das fontes reais](docs/datasets/operations.md) para detalhe
 | `cms` · CMS Open Payments | Saúde | Pagamentos gerais em Vermont em 2024 (Parquet/DuckDB) | [cms.md](docs/datasets/cms.md) |
 | `faf` · Freight Analysis Framework | Logística de cargas | FAF6.0 regional de 2022 na região de Detroit (Parquet/DuckDB) | [faf.md](docs/datasets/faf.md) |
 | `opsd` · Open Power System Data | Energia elétrica | Séries horárias de carga, solar, eólica e preço em 2019 (Parquet/DuckDB, estudo local) | [opsd.md](docs/datasets/opsd.md) |
+| `icoads` · ICOADS R3.0.0 | Oceanografia | Temperatura mensal do mar e número de observações em 121 células do Atlântico Sul (2005–2014, NetCDF) | [icoads.md](docs/datasets/icoads.md) |
 
 O [catálogo de fontes reais](docs/datasets/README.md) lista todas as 36 fontes mapeadas para o laboratório, incluindo o piloto do [ALFRED](docs/datasets/alfred-piloto.md) e as fontes ainda apenas catalogadas. Os enunciados ficam em [desafios com dados reais](challenges/real/README.md).
 
@@ -140,7 +141,7 @@ python3 lab.py validate --domain commerce
 
 ## Validação e estrutura do repositório
 
-Testes unitários dos geradores sintéticos e suíte integrada offline (PostgreSQL sintético + conferência dos 18 recortes reais em ambiente sem rede externa no Linux/WSL):
+Testes unitários dos geradores sintéticos e suíte integrada offline (PostgreSQL sintético + conferência dos 19 recortes reais em ambiente sem rede externa no Linux/WSL):
 
 ```bash
 python3 -m unittest tests/test_seed.py
@@ -149,8 +150,8 @@ unshare -Urn .venv/bin/python tests/real_data_acceptance.py
 
 Organização principal:
 - `lab.py`, `compose.yaml`, `migrations/`, `domains/`, `seeds/`: CLI, banco PostgreSQL, schemas e geradores dos domínios sintéticos.
-- `real_data/`: módulos de aquisição, preparação, publicação e validação dos 18 recortes reais.
-- `challenges/`: 150 desafios sintéticos e 72 desafios com dados reais.
+- `real_data/`: módulos de aquisição, preparação, publicação e validação dos 19 recortes reais.
+- `challenges/`: 150 desafios sintéticos e 76 desafios com dados reais.
 - `docs/`: dicionários, catálogo, operação, manutenção e registros de aceitação.
 - `tests/` e `validation/`: checagens de integridade SQL, testes unitários e suítes de aceitação.
 - `data/`, `workspace/` e `solutions/`: diretórios locais ignorados pelo Git.

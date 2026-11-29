@@ -197,3 +197,14 @@ Os dados nacionais cobrem novos pedidos, embarques e estoques de janeiro de 2018
 | MF02 | Investigação | Só SQL | [Quando o ajuste sazonal inverteu a posição de pedidos e embarques?](m3/mf02.md) |
 | MF03 | Investigação | Só SQL | [Quando os estoques subiram enquanto os embarques caíram?](m3/mf03.md) |
 | MF04 | Avançado | Só SQL | [Qual foi a sequência mais longa de novos pedidos abaixo dos embarques?](m3/mf04.md) |
+
+## Oceanografia — ICOADS
+
+Temperatura mensal da superfície do mar e amostragem em células de 2° do Atlântico Sul, de 2005 a 2014. [Dicionário e acesso](../../docs/datasets/icoads.md)
+
+| ID | Dificuldade | Modalidade | Pergunta |
+|---|---|---|---|
+| IC01 | Fundamentos | Livre | [Em quais meses o recorte teve maior e menor cobertura?](icoads/ic01.md) |
+| IC02 | Fundamentos | Livre | [Onde a temperatura foi registrada de forma contínua?](icoads/ic02.md) |
+| IC03 | Investigação | Livre | [Onde julho foi mais quente que janeiro do mesmo ano?](icoads/ic03.md) |
+| IC04 | Avançado | Livre | [Uma única observação muda os extremos mensais de temperatura?](icoads/ic04.md) |
