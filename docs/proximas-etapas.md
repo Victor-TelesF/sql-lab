@@ -43,12 +43,18 @@
 
 - **Regressão integrada da normalização aceita.** A suíte offline usou um projeto descartável com as 17 fontes reais e os oito domínios sintéticos. A população dos 150 desafios sintéticos passou nos três perfis e o catálogo totaliza 218 desafios. [Equivalência, granularidades e medições](normalizacao-relacional.md)
 
-## Próxima ação — atualizar o banco de estudo quando a migração for solicitada
+- **M3 avaliado para aquisição.** O painel mensal de 2018 a 2025 reúne 4.608 estimativas de novos pedidos, embarques e estoques em oito categorias, com e sem ajuste sazonal. A conferência offline comparou todas as chaves e valores entre o ZIP e os XLSX. As 48 revisões de março de 2025 coincidiram com o relatório publicado em junho. Os seis downloads públicos somam 8.861.343 bytes. O piloto encerrou com 17 fontes instaladas e 218 desafios. [Evidência, procedência e espaço](datasets/m3-avaliacao.md)
+
+- **M3 aceito.** As 4.608 estimativas mensais de 2018 a 2025 estão disponíveis offline no PostgreSQL de estudo. A comparação independente conferiu todas as chaves e valores com os três XLSX. A reprodução descartável preservou o instante de publicação, rejeitou um checksum divergente e reverteu uma falha de inserção. A suíte integrada offline passou com 18 fontes reais e oito domínios sintéticos. O recorte acrescentou 4.997.120 bytes de persistência e quatro enunciados, com 222 desafios no catálogo. [Evidência, procedência e espaço](datasets/m3-acceptance.md)
+
+## Próximo lote
+
+Avaliar o recorte de temperatura e cobertura amostral do ICOADS no Atlântico Sul.
+
+## Atualização do banco de estudo quando a migração for solicitada
 
 O banco `sql-lab-study` foi consultado em modo de leitura. A atualização operacional deve usar a migration de Logística e os identificadores já publicados das fontes reais. [Comandos](datasets/operations.md#atualizar-o-modelo-relacional-de-uma-carga-existente)
 
-## Aquisição pendente — avaliar o M3
-
-Avaliar um painel mensal de novos pedidos, embarques e estoques da indústria dos Estados Unidos no Manufacturers’ Shipments, Inventories, and Orders Survey. Verificar acesso, edição, condições de reuso, unidades e cobertura por categoria e ajuste sazonal. Definir um recorte que permita estudar a evolução de pedidos e estoques e conferir o piloto com outra publicação oficial quando houver sobreposição. Registrar parâmetros, contagens, hashes, espaço e limites para decidir sobre a instalação em um lote posterior. [Catálogo](datasets/README.md#economia-finanças-e-indústria)
+## Pendências de termos
 
 A instalação do ALFRED depende de consentimento escrito para a incorporação em base. A redistribuição das séries selecionadas do OPSD depende da confirmação das condições aplicáveis. [Piloto do ALFRED](datasets/alfred-piloto.md) · [Aceitação do OPSD](datasets/opsd-acceptance.md)

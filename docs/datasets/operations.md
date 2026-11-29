@@ -9,11 +9,11 @@ python3 lab.py sql
 
 O PostgreSQL usa `localhost:5502`, banco `sql_lab` e as credenciais locais do README. As configurações do `.env` têm precedência no Compose. Neste checkout, esse arquivo seleciona o projeto `sql-lab-study`. O volume anterior, `sql-lab-investigative_lab_data`, guarda a versão legada.
 
-Para abrir o ambiente científico, execute `.venv/bin/jupyter lab` na raiz e salve notebooks de estudo em [investigation/](../../investigation/). Cada recorte tem comandos de acesso no dicionário. [ComCat](comcat.md) · [NYC TLC](tlc.md) · [Argo](argo.md) · [EIA-930](eia930.md) · [SDSS DR19](sdss.md) · [Gaia DR3](gaia.md) · [SEC EDGAR/XBRL](sec.md) · [RIPE RIS](ris.md) · [GHCN-Daily](ghcn.md) · [BTS Airline On-Time](bts.md) · [CMS Open Payments](cms.md) · [FAF6](faf.md) · [OPSD](opsd.md) · [BEA](bea.md) · [NASA Exoplanet Archive](exoplanets.md) · [World Development Indicators](world-bank.md) · [MRTS](mrts.md) · [Desafios](../../challenges/real/README.md)
+Para abrir o ambiente científico, execute `.venv/bin/jupyter lab` na raiz e salve notebooks de estudo em [investigation/](../../investigation/). Cada recorte tem comandos de acesso no dicionário. [ComCat](comcat.md) · [NYC TLC](tlc.md) · [Argo](argo.md) · [EIA-930](eia930.md) · [SDSS DR19](sdss.md) · [Gaia DR3](gaia.md) · [SEC EDGAR/XBRL](sec.md) · [RIPE RIS](ris.md) · [GHCN-Daily](ghcn.md) · [BTS Airline On-Time](bts.md) · [CMS Open Payments](cms.md) · [FAF6](faf.md) · [OPSD](opsd.md) · [BEA](bea.md) · [NASA Exoplanet Archive](exoplanets.md) · [World Development Indicators](world-bank.md) · [MRTS](mrts.md) · [M3](m3.md) · [Desafios](../../challenges/real/README.md)
 
 ## Preparar ou atualizar um recorte
 
-A manutenção de uma instalação nova usa Python 3.13 e `uv sync --locked --extra argo --extra sdss --extra ris --extra bea`. O ambiente comum declara NumPy, SciPy, pandas, Polars, DuckDB, Statsmodels, Matplotlib, JupyterLab e psycopg. O extra Argo instala netCDF4 e Xarray. O extra SDSS instala Astropy para os FITS. O extra RIS instala o leitor de arquivos MRT. O extra BEA instala o leitor das planilhas XLSX do BEA e do MRTS.
+A manutenção de uma instalação nova usa Python 3.13 e `uv sync --locked --extra argo --extra sdss --extra ris --extra bea`. O ambiente comum declara NumPy, SciPy, pandas, Polars, DuckDB, Statsmodels, Matplotlib, JupyterLab e psycopg. O extra Argo instala netCDF4 e Xarray. O extra SDSS instala Astropy para os FITS. O extra RIS instala o leitor de arquivos MRT. O extra BEA instala o leitor das planilhas XLSX do BEA e do MRTS, usado também na conferência do M3.
 
 ```bash
 SNAPSHOT=$(uv run --no-sync python -m real_data comcat acquire)
@@ -26,6 +26,8 @@ Use a mesma sequência com `tlc`, `argo`, `eia930`, `sdss`, `gaia`, `ris`, `ghcn
 Para a SEC, `acquire` importa os quatro JSON já baixados para a inbox local. Os comandos e a organização das pastas estão no [dicionário SEC](sec.md#acesso-e-reprodução).
 
 Para o MRTS, `acquire` verifica os checksums do XLSX da revisão de 2026 e do ZIP de 17/11/2026. Como o endereço do ZIP acompanha as publicações mensais, use `acquire --from-directory PASTA` para importar a edição preservada localmente. [Comandos e dicionário do MRTS](mrts.md#acesso-e-reprodução)
+
+Para o M3, `acquire --from-directory PASTA` importa o ZIP de 03/11/2026 e os três XLSX históricos com os hashes da edição avaliada. A carga lê o ZIP e a conferência independente lê os XLSX. [Comandos e dicionário do M3](m3.md#acesso-e-reprodução)
 
 As cargas PostgreSQL são verificadas e publicadas em transação. NYC TLC, SDSS, Gaia, RIPE RIS, BTS, CMS, FAF e OPSD publicam um ponteiro local após validar os arquivos usados pelas views DuckDB. Dados anteriores ficam disponíveis para recuperação com seu identificador. `SQL_LAB_DATA_ROOT` muda o diretório de snapshots para um local com espaço suficiente. Por padrão os arquivos ficam em `data/`, ignorado pelo Git. Conserve os arquivos referenciados pelas cargas ativas.
 
@@ -43,4 +45,4 @@ A validação integrada confere o PostgreSQL sintético, os checksums, os dados 
 unshare -Urn .venv/bin/python tests/real_data_acceptance.py
 ```
 
-Os registros de aceitação reúnem recortes, volumes, versões, testes e limitações. [Primeira rodada](first-round.md) · [EIA-930](eia930-acceptance.md) · [SDSS DR19](sdss-acceptance.md) · [Gaia DR3](gaia-acceptance.md) · [SEC EDGAR/XBRL](sec-acceptance.md) · [RIPE RIS](ris-acceptance.md) · [GHCN-Daily](ghcn-acceptance.md) · [BTS Airline On-Time](bts-acceptance.md) · [CMS Open Payments](cms-acceptance.md) · [FAF6](faf-acceptance.md) · [OPSD](opsd-acceptance.md) · [BEA](bea-acceptance.md) · [NASA Exoplanet Archive](exoplanets-acceptance.md) · [World Development Indicators](world-bank-acceptance.md) · [MRTS](mrts-acceptance.md)
+Os registros de aceitação reúnem recortes, volumes, versões, testes e limitações. [Primeira rodada](first-round.md) · [EIA-930](eia930-acceptance.md) · [SDSS DR19](sdss-acceptance.md) · [Gaia DR3](gaia-acceptance.md) · [SEC EDGAR/XBRL](sec-acceptance.md) · [RIPE RIS](ris-acceptance.md) · [GHCN-Daily](ghcn-acceptance.md) · [BTS Airline On-Time](bts-acceptance.md) · [CMS Open Payments](cms-acceptance.md) · [FAF6](faf-acceptance.md) · [OPSD](opsd-acceptance.md) · [BEA](bea-acceptance.md) · [NASA Exoplanet Archive](exoplanets-acceptance.md) · [World Development Indicators](world-bank-acceptance.md) · [MRTS](mrts-acceptance.md) · [M3](m3-acceptance.md)

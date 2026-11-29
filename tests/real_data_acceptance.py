@@ -20,6 +20,7 @@ import bea_acceptance
 import cms_acceptance
 import exoplanets_acceptance
 import faf_acceptance
+import m3_acceptance
 import mrts_acceptance
 import opsd_acceptance
 import world_bank_acceptance
@@ -29,7 +30,7 @@ from real_data import argo, bts, comcat, eia930, gaia, ghcn, postgres, ris, sdss
 def catalog():
     root = ROOT / "challenges" / "real"
     rows = re.findall(r"^\| ([A-Z]+\d+) .*\]\(([^)]+)\) \|$", (root / "README.md").read_text(), re.M)
-    assert len(rows) == len({challenge for challenge, _ in rows}) == 68
+    assert len(rows) == len({challenge for challenge, _ in rows}) == 72
     assert {path for _, path in rows} == {p.relative_to(root).as_posix() for p in root.glob("*/*.md")}
     for challenge, path in rows:
         assert (root / path).read_text().startswith(f"# {challenge} ")
@@ -924,6 +925,7 @@ def main():
     exoplanets_result = exoplanets_acceptance.run()
     world_bank_result = world_bank_acceptance.run()
     mrts_result = mrts_acceptance.run()
+    m3_result = m3_acceptance.run()
     postgres_failure()
     tlc_failure()
     eia930_failure(eia930_result["snapshot_id"])
@@ -945,6 +947,7 @@ def main():
     print(exoplanets_result)
     print(world_bank_result)
     print(mrts_result)
+    print(m3_result)
 
 
 if __name__ == "__main__":

@@ -186,3 +186,14 @@ As estimativas mensais cobrem os Estados Unidos de 2018 a 2024, com e sem ajuste
 | MR04 | Avançado | Só SQL | [Qual foi a sequência mais longa de vendas abaixo do ano anterior?](mrts/mr04.md) |
 
 [Dicionário do Banco Mundial](../../docs/datasets/world-bank.md)
+
+## Indústria de transformação — M3
+
+Os dados nacionais cobrem novos pedidos, embarques e estoques de janeiro de 2018 a dezembro de 2025. [Dicionário e acesso](../../docs/datasets/m3.md)
+
+| ID | Dificuldade | Modalidade | Pergunta |
+|---|---|---|---|
+| MF01 | Fundamentos | Só SQL | [Em quais categorias os novos pedidos superaram os embarques em dezembro de 2025?](m3/mf01.md) |
+| MF02 | Investigação | Só SQL | [Quando o ajuste sazonal inverteu a posição de pedidos e embarques?](m3/mf02.md) |
+| MF03 | Investigação | Só SQL | [Quando os estoques subiram enquanto os embarques caíram?](m3/mf03.md) |
+| MF04 | Avançado | Só SQL | [Qual foi a sequência mais longa de novos pedidos abaixo dos embarques?](m3/mf04.md) |
