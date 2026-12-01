@@ -1,24 +1,25 @@
 # SQL Lab
 
-Laboratório privado de investigação com SQL, bancos de dados e computação científica. O ambiente combina **PostgreSQL 17**, **DuckDB**, **Parquet** e formatos científicos nativos (**NetCDF**, **FITS**, **VOTable**, **MRT**, **XLSX**, **JSON**, **XML** e **CSV**) em **234 desafios** distribuídos entre oito domínios sintéticos e 21 recortes de dados reais.
+Laboratório privado de investigação com SQL, bancos de dados e computação científica. O ambiente combina **PostgreSQL 17**, **DuckDB**, **Parquet** e formatos científicos nativos (**NetCDF**, **FITS**, **VOTable**, **MRT**, **XLSX**, **JSON**, **XML** e **CSV**) em **234 desafios** distribuídos entre oito domínios sintéticos e 21 recortes de dados reais. Há mais 30 exercícios de pré-cálculo na [trilha de matemática aplicada](challenges/applied_math/README.md).
 
 [Desafios sintéticos](challenges/README.md) · [Desafios com dados reais](challenges/real/README.md) · [Dicionário sintético](docs/data-dictionary.md) · [Catálogo de fontes reais](docs/datasets/README.md) · [Operação das fontes reais](docs/datasets/operations.md) · [Ponto de retomada](docs/proximas-etapas.md)
 
 ## Começar
 
-Requisitos:
-- **Docker com Compose v2** ou superior;
-- **Python 3.10+** (apenas biblioteca padrão) para a CLI dos domínios sintéticos (`lab.py`);
-- **[uv](https://docs.astral.sh/uv/) e Python 3.13** (`>=3.13,<3.14`) para o ambiente científico, a CLI de dados reais (`real_data`) e o JupyterLab.
+Com o **Docker Compose v2** e os snapshots locais em `data/`, execute o comando na raiz do repositório.
 
-Execute na raiz do repositório, no terminal do Linux/WSL/macOS (no Windows, use `python` no lugar de `python3`):
+```bash
+docker compose up -d --build
+```
+
+O serviço `bootstrap` carrega os oito domínios sintéticos no perfil `large` com semente `2026` e publica os 12 recortes reais do PostgreSQL que estiverem faltando. Para aguardar o fim da carga, use `docker compose wait bootstrap`. [Operação e recuperação](docs/datasets/operations.md#abrir-o-laboratório-preparado)
+
+Para usar a CLI sintética, basta ter Python 3.10+ no host e o Docker. O perfil padrão da CLI é `small`.
 
 ```bash
 python3 lab.py up
 python3 lab.py sql
 ```
-
-`up` sobe o PostgreSQL 17 em contêiner, aplica as migrations, popula os oito domínios no perfil `small` (`seed=2026`) e valida o ambiente. `sql` abre o terminal `psql`.
 
 Para conectar uma extensão ou cliente SQL (como no VS Code):
 - **Servidor:** `localhost`
@@ -37,7 +38,7 @@ python3 lab.py run workspace/minha_consulta.sql
 
 ## Ambiente científico e dados reais
 
-Em um checkout novo, sincronize o ambiente Python (NumPy, SciPy, pandas, Polars, DuckDB, Statsmodels, Matplotlib, JupyterLab, psycopg e leitores de NetCDF, FITS, MRT e XLSX):
+Com [uv](https://docs.astral.sh/uv/) e Python 3.13, sincronize o ambiente local para usar o JupyterLab e a CLI de dados reais.
 
 ```bash
 uv sync --locked --extra argo --extra sdss --extra ris --extra bea

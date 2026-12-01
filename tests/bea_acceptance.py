@@ -157,7 +157,7 @@ def population():
 
 def reproduction(source, result, records):
     with database(), TemporaryDirectory() as directory, patch.dict("os.environ", SQL_LAB_DATA_ROOT=directory):
-        lab.compose("up", "-d", "--wait", "--wait-timeout", "90")
+        lab.start_postgres()
         target = snapshots.dataset_root("bea") / "snapshots" / source.id
         copytree(source.directory, target)
         assert bea.prepare(source.id) == result

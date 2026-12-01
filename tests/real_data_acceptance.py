@@ -408,7 +408,7 @@ def eia930_failure(snapshot_id):
             yield dict(file, bytes=path.stat().st_size, sha256=snapshots.sha256(path))
 
     with database(), TemporaryDirectory() as directory, patch.dict("os.environ", SQL_LAB_DATA_ROOT=directory):
-        lab.compose("up", "-d", "--wait", "--wait-timeout", "90")
+        lab.start_postgres()
         parameters = dict(year=2024, semesters=[1])
         initial = snapshots.acquire("eia930", parameters, lambda root: collect(root, 420))
         replacement = snapshots.acquire("eia930", parameters, lambda root: collect(root, 421))
@@ -438,7 +438,7 @@ def postgres_failure():
     initial = snapshots.Snapshot(Path("."), {"snapshot_id": "initial"})
     broken = snapshots.Snapshot(Path("."), {"snapshot_id": "broken"})
     with database():
-        lab.compose("up", "-d", "--wait", "--wait-timeout", "90")
+        lab.start_postgres()
         postgres.publish("publication_test", "rows", structure, columns, [(1, "original")], initial, {})
         try:
             postgres.publish("publication_test", "rows", structure, columns, [(2, "new"), (2, "duplicate")], broken, {})
@@ -541,7 +541,7 @@ def sec_population(result):
 def sec_reproduction(result):
     source = snapshots.read_snapshot("sec", result["snapshot_id"], verify=True)
     with database(), TemporaryDirectory() as directory, patch.dict("os.environ", SQL_LAB_DATA_ROOT=directory):
-        lab.compose("up", "-d", "--wait", "--wait-timeout", "90")
+        lab.start_postgres()
         assert sec.acquire(Namespace(inbox=source.directory)) == source.id
         assert sec.prepare(source.id) == result
         assert unchanged_postgres(sec) == result
@@ -730,7 +730,7 @@ def ghcn_population(result):
 def ghcn_reproduction(result):
     source = snapshots.read_snapshot("ghcn", result["snapshot_id"], verify=True)
     with database(), TemporaryDirectory() as directory, patch.dict("os.environ", SQL_LAB_DATA_ROOT=directory):
-        lab.compose("up", "-d", "--wait", "--wait-timeout", "90")
+        lab.start_postgres()
         root = snapshots.dataset_root("ghcn") / "snapshots"
         copytree(source.directory, root / source.id)
         assert ghcn.prepare(source.id) == result

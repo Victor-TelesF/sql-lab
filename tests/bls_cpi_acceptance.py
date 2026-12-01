@@ -57,7 +57,7 @@ def verify_snapshot(snapshot_id):
     check = TestCase()
     with database(), TemporaryDirectory(prefix="bls-cpi-") as tmp, patch.dict("os.environ", SQL_LAB_DATA_ROOT=tmp):
         assert bls_cpi.acquire(Namespace(from_directory=source.directory)) == source.id
-        lab.compose("up", "-d", "--wait", "--wait-timeout", "90")
+        lab.start_postgres()
         result = bls_cpi.prepare(source.id)
         assert result == {"snapshot_id": source.id, "observation_rows": 120}
         assert bls_cpi.validate() == result and published_rows() == sorted(expected.items())

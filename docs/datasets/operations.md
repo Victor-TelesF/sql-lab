@@ -3,11 +3,14 @@
 ## Abrir o laboratório preparado
 
 ```bash
-python3 lab.py up
-python3 lab.py sql
+docker compose up -d --build
 ```
 
-O PostgreSQL usa `localhost:5502`, banco `sql_lab` e as credenciais locais do README. As configurações do `.env` têm precedência no Compose. Neste checkout, esse arquivo seleciona o projeto `sql-lab-study`. O volume anterior, `sql-lab-investigative_lab_data`, guarda a versão legada.
+O serviço `bootstrap` aguarda o PostgreSQL, aplica as migrations e preenche os domínios sintéticos ausentes com o perfil `large` e a semente `2026`. Em seguida publica os recortes reais PostgreSQL ausentes a partir dos snapshots fixados em [bootstrap.py](../../bootstrap.py). As cargas já publicadas conservam o perfil, a semente, o snapshot e os dados. O recorte automático da EIA-930 cobre os dois semestres de 2024.
+
+`docker compose wait bootstrap` aguarda a conclusão da carga. Use `docker compose logs bootstrap` para consultar o progresso ou identificar um snapshot ausente ou inválido. Depois de recuperar os arquivos indicados pelo log, repita o comando de subida. As fontes já carregadas permanecem no volume. O serviço lê os snapshots em `data/` ou no caminho de `SQL_LAB_DATA_ROOT` e o primeiro build baixa a imagem base e as dependências. DuckDB, Parquet e os formatos científicos usados fora do banco continuam acessíveis pelos arquivos locais.
+
+O PostgreSQL usa `localhost:5502`, banco `sql_lab` e as credenciais locais do README. Neste checkout, o `.env` seleciona o projeto `sql-lab-study`. O volume anterior, `sql-lab-investigative_lab_data`, guarda a versão legada. Para subir somente o banco e escolher o perfil e os domínios sintéticos, use `python3 lab.py up --help`. Para abrir o `psql`, use `python3 lab.py sql`.
 
 Para abrir o ambiente científico, execute `.venv/bin/jupyter lab` na raiz e salve notebooks de estudo em [investigation/](../../investigation/). Cada recorte tem comandos de acesso no dicionário. [ComCat](comcat.md) · [NYC TLC](tlc.md) · [Argo](argo.md) · [EIA-930](eia930.md) · [SDSS DR19](sdss.md) · [Gaia DR3](gaia.md) · [SEC EDGAR/XBRL](sec.md) · [RIPE RIS](ris.md) · [GHCN-Daily](ghcn.md) · [BTS Airline On-Time](bts.md) · [CMS Open Payments](cms.md) · [FAF6](faf.md) · [OPSD](opsd.md) · [BEA](bea.md) · [NASA Exoplanet Archive](exoplanets.md) · [World Development Indicators](world-bank.md) · [MRTS](mrts.md) · [M3](m3.md) · [ICOADS](icoads.md) · [CPI-U](bls-cpi.md) · [NHTSA](nhtsa.md) · [Desafios](../../challenges/real/README.md)
 

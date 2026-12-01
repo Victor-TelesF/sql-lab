@@ -84,7 +84,7 @@ def verify_snapshot(snapshot_id):
     source = snapshots.read_snapshot("world_bank", snapshot_id, verify=True)
     expected, updated = reference(source)
     with database(), TemporaryDirectory(prefix="wdi-") as directory, patch.dict("os.environ", SQL_LAB_DATA_ROOT=directory):
-        lab.compose("up", "-d", "--wait", "--wait-timeout", "90")
+        lab.start_postgres()
         target = snapshots.dataset_root("world_bank") / "snapshots" / source.id
         copytree(source.directory, target)
         result = world_bank.prepare(source.id)

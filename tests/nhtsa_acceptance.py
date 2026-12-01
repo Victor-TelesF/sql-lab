@@ -107,7 +107,7 @@ def verify_snapshot(snapshot_id):
 
     with database(), TemporaryDirectory(prefix="nhtsa-") as directory, patch.dict("os.environ", SQL_LAB_DATA_ROOT=directory):
         assert nhtsa.acquire(Namespace(from_directory=source.directory)) == snapshot_id
-        lab.compose("up", "-d", "--wait", "--wait-timeout", "90")
+        lab.start_postgres()
         result = nhtsa.prepare(snapshot_id)
         assert result == {"snapshot_id": snapshot_id, "campaign_rows": 1073}
         assert nhtsa.validate() == result and published_rows() == expected

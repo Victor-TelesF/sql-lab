@@ -58,7 +58,7 @@ def census():
 
 def measure(profile):
     with database():
-        lab.compose("up", "-d", "--wait", "--wait-timeout", "90")
+        lab.start_postgres()
         baseline_temp = int(query("SELECT temp_bytes FROM pg_stat_database WHERE datname=current_database();"))
         samples = [sample_storage()]
         done = threading.Event()

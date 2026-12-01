@@ -97,7 +97,7 @@ def verify_snapshot(snapshot_id):
     population(expected)
     with database(), TemporaryDirectory(prefix="m3-") as directory, patch.dict("os.environ", SQL_LAB_DATA_ROOT=directory):
         assert m3.acquire(Namespace(from_directory=source.directory)) == source.id
-        lab.compose("up", "-d", "--wait", "--wait-timeout", "90")
+        lab.start_postgres()
         result = m3.prepare(source.id)
         assert result == dict(snapshot_id=source.id, observation_rows=4_608, month_count=96,
                               category_count=8, measure_count=3, adjustment_count=2)

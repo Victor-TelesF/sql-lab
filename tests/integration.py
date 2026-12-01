@@ -221,6 +221,7 @@ def main():
         telemetry_meta = metadata("telemetry")
         with patch.object(lab, "write_domain", side_effect=AssertionError("Repeated seed generated data")):
             lab.seed_data(list(lab.DOMAINS), "small", 2026)
+            lab.seed_data(list(lab.DOMAINS), "large", 2027, preserve_existing=True)
         assert metadata("telemetry") == telemetry_meta and metadata("commerce") == commerce_meta
         assert "--replace" in run("seed", "--seed", "2027", succeeds=False).stderr
         assert metadata("commerce") == commerce_meta and facts("commerce") == commerce

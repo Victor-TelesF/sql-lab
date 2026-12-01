@@ -107,7 +107,7 @@ def verify_snapshot(snapshot_id):
     with database(), TemporaryDirectory(prefix="mrts-") as directory, patch.dict("os.environ", SQL_LAB_DATA_ROOT=directory):
         target = snapshots.dataset_root("mrts") / "snapshots" / source.id
         copytree(source.directory, target)
-        lab.compose("up", "-d", "--wait", "--wait-timeout", "90")
+        lab.start_postgres()
         result = mrts.prepare(source.id)
         assert result == dict(snapshot_id=source.id, observation_rows=1_344,
                               month_count=84, category_count=8, adjustment_count=2)

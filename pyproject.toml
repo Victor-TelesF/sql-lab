@@ -22,6 +22,13 @@ bea = [
     "python-calamine>=0.10.0",
 ]
 
+[dependency-groups]
+bootstrap = [
+    "netcdf4",
+    "numpy",
+    "python-calamine>=0.10.0",
+]
+
 [build-system]
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"

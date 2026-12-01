@@ -110,7 +110,7 @@ def invalid_snapshot(source, *, conflicting_host=False):
 
 def reproduction(source, result, expected):
     with database(), TemporaryDirectory() as directory, patch.dict("os.environ", SQL_LAB_DATA_ROOT=directory):
-        lab.compose("up", "-d", "--wait", "--wait-timeout", "90")
+        lab.start_postgres()
         target = snapshots.dataset_root("exoplanets") / "snapshots" / source.id
         copytree(source.directory, target)
         assert exoplanets.prepare(source.id) == result

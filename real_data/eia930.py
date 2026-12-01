@@ -392,6 +392,14 @@ def _load(snapshot, *, publish):
         if publish:
             script.write(f"SELECT pg_advisory_xact_lock(hashtextextended('sql-lab:{SOURCE}', 0));\n".encode())
             script.write(PUBLICATION.encode())
+            script.write(postgres.skip_existing_publication(SOURCE).encode())
+            script.write(rf"""
+\if :skip_publication
+SELECT jsonb_build_object('snapshot_id', snapshot_id) || (manifest -> 'statistics')
+FROM {SOURCE}.dataset WHERE singleton;
+\quit
+\endif
+""".encode())
         script.write(_staging().encode())
         for product, semester, path in _partitions(snapshot):
             _copy_partition(script, product, semester, path)
@@ -404,7 +412,7 @@ SELECT jsonb_build_object('snapshot_id', snapshot_id) || (manifest -> 'statistic
 {end}
 """.encode())
         script.seek(0)
-        result = lab.compose(*lab.psql_args(), stdin=script, capture_output=True, text=True, encoding="utf-8")
+        result = lab.psql(stdin=script, capture=True)
     return json.loads(result.stdout)
 
 

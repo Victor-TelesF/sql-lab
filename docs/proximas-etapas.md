@@ -1,5 +1,13 @@
 # Próximas etapas do SQL Lab
 
+## Matemática aplicada · lote de 01/12/2026
+
+A trilha de pré-cálculo reúne AM01 a AM30 em seis temas, com 12 exercícios de Fundamentos, 12 de nível Intermediário e 6 de nível Avançado. São 30 exercícios adicionais aos 234 desafios de domínio. Os catálogos temáticos e o geral apontam para os mesmos enunciados. [Catálogo de matemática aplicada](../challenges/applied_math/README.md)
+
+A conferência de viabilidade usou os arquivos locais de 11 recortes reais e linhas dos geradores de seis domínios sintéticos no perfil `small`, com as sementes 2026 e 2027. Cálculos descartáveis verificaram condições dos 30 problemas, entre elas a inversão por trechos no Argo, a previsão de uma hora reservada no OPSD, as fases de maré e a compatibilidade de sistemas com totais observados. A conferência editorial verificou os 121 links internos da trilha, os títulos e as contagens por tema e nível. Os 234 enunciados anteriores conservaram os mesmos hashes SHA-256. O serviço Docker e o PostgreSQL de estudo estavam inacessíveis na sessão. A evidência do lote cobre os snapshots, os arquivos preparados e a reprodução sintética em memória.
+
+Para iniciar o estudo, abra o AM01 e guarde a tentativa em `workspace/applied_math/`. A próxima ampliação das fontes segue o ponto de pausa registrado após os recalls. [Primeiro exercício](../challenges/applied_math/01_functions/am01.md) · [Retomada das fontes reais](#ponto-de-pausa-após-os-recalls)
+
 ## Ponto de retomada
 
 - **Fase 1 encerrada.** O commit local `3704225` registra a aceitação dos oito domínios sintéticos e os pré-requisitos dos 150 desafios nos três perfis. [Evidências do lote 10](verification.md#lote-10--aceitação-do-conjunto-completo)
@@ -58,6 +66,8 @@
 - **Recalls da NHTSA avaliados.** A exportação do DOT e o ZIP da NHTSA concordaram nas 1.073 campanhas de 2024, nos tipos e nas contagens de unidades potencialmente afetadas. A comparação registrou diferenças em 12 datas e 41 nomes de fabricantes. O piloto aprovou a instalação em PostgreSQL com a data e a grafia da exportação do DOT. O catálogo segue com 20 fontes instaladas e 230 desafios. [Procedência, licença e evidência](datasets/nhtsa-avaliacao.md)
 
 - **Recalls da NHTSA aceitos em 29/11/2026.** As 1.073 campanhas de 2024 estão disponíveis offline em PostgreSQL. A conferência independente e a reprodução em banco descartável passaram. A suíte integrada offline passou com 21 fontes reais e oito domínios sintéticos. A publicação acrescentou 15.470.592 bytes de persistência e quatro enunciados, com 234 desafios no total. [Dicionário e acesso](datasets/nhtsa.md) · [Evidência de aceitação](datasets/nhtsa-acceptance.md)
+
+- **Carga automática no Compose validada em 30/11/2026.** Em um projeto descartável com PostgreSQL 17.12, `docker compose up -d --build` e `docker compose wait bootstrap` carregaram oito domínios `large` com semente `2026` e 12 snapshots reais. A conferência SQL verificou os manifestos e sete contagens, incluindo os 2.591.280 fluxos da EIA-930. A validação local da EIA-930 também passou pela CLI. Com o snapshot do CPI-U indisponível, a carga saiu com erro e preservou os dados existentes. A repetição com os snapshots disponíveis restaurou as 120 observações do CPI-U e preservou os demais manifestos, um domínio sintético em outro perfil e uma edição de estudo em dados reais. Os quatro testes unitários e a integração da CLI passaram. O volume de estudo ficou fora dos testes. [Operação e recuperação](datasets/operations.md#abrir-o-laboratório-preparado)
 
 ## Ponto de pausa após os recalls
 

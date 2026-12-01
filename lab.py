@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -18,16 +19,24 @@ def compose(*args, **kwargs):
     return subprocess.run(["docker", "compose", *args], cwd=ROOT, check=True, **kwargs)
 
 
-def psql_args(interactive=False):
-    args = ["exec"] + ([] if interactive else ["-T"])
-    args += ["postgres", "sh", "-c", PSQL_SHELL, "psql"]
+def start_postgres():
+    compose("up", "-d", "--wait", "--wait-timeout", "90", "postgres")
+
+
+def psql_command(interactive=False):
+    if os.environ.get("SQL_LAB_PSQL_DIRECT") == "1":
+        args = ["psql", "-X", "-v", "ON_ERROR_STOP=1"]
+    else:
+        args = ["docker", "compose", "exec"] + ([] if interactive else ["-T"])
+        args += ["postgres", "sh", "-c", PSQL_SHELL, "psql"]
     if not interactive:
         args += ["-q", "-t", "-A"]
     return args
 
 
-def psql(sql=None, *, capture=False, interactive=False):
-    return compose(*psql_args(interactive), input=sql, text=True, encoding="utf-8", capture_output=capture)
+def psql(sql=None, *, capture=False, interactive=False, stdin=None):
+    return subprocess.run(psql_command(interactive), cwd=ROOT, check=True,
+                          input=sql, stdin=stdin, text=True, encoding="utf-8", capture_output=capture)
 
 
 def quote(value):
@@ -102,9 +111,9 @@ def write_domain(stream, domain, seed, scale, payload, replace):
         stream.write(f"ANALYZE {name};\n")
 
 
-def seed_data(domains, scale, seed, replace=False):
+def seed_data(domains, scale, seed, replace=False, *, preserve_existing=False):
     payloads = {d: quote(json.dumps(manifest(d, scale, seed))) for d in domains}
-    command = ["docker", "compose", *psql_args()]
+    command = psql_command()
     # Keep a single PostgreSQL session from the manifest decision through COMMIT.
     # psql reports missing domains before Python starts any of their generators.
     with subprocess.Popen(command, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -115,8 +124,9 @@ def seed_data(domains, scale, seed, replace=False):
             if replace:
                 needed = domains
             else:
-                for d, payload in payloads.items():
-                    stream.write(manifest_guard(d, payload) + "\n")
+                if not preserve_existing:
+                    for d, payload in payloads.items():
+                        stream.write(manifest_guard(d, payload) + "\n")
                 candidates = ", ".join(f"({quote(d)}, {i})" for i, d in enumerate(domains))
                 stream.write(f"""SELECT COALESCE(json_agg(domain ORDER BY position), '[]')
                     FROM (VALUES {candidates}) selected(domain, position)
@@ -167,7 +177,7 @@ def main():
     if args.command in ("up", "seed", "migrate", "validate", "status"):
         domains = [args.domain] if args.domain else list(DOMAINS)
     if args.command == "up":
-        compose("up", "-d", "--wait", "--wait-timeout", "90")
+        start_postgres()
     if args.command in ("up", "migrate", "seed"):
         migrate(domains)
     if args.command in ("up", "seed"):

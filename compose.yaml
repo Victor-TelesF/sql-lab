@@ -11,10 +11,28 @@ services:
     volumes:
       - lab_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 2s
       timeout: 5s
       retries: 30
     command: ["postgres", "-c", "timezone=UTC"]
+  bootstrap:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-lab}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-sql_lab_local_only}
+      PGDATABASE: ${POSTGRES_DB:-sql_lab}
+      PGOPTIONS: "-c sql_lab.preserve_published=on"
+      SQL_LAB_PSQL_DIRECT: "1"
+      SQL_LAB_DATA_ROOT: /data
+    volumes:
+      - type: bind
+        source: ${SQL_LAB_DATA_ROOT:-./data}
+        target: /data
+        read_only: true
 volumes:
   lab_data:

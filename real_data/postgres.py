@@ -13,6 +13,14 @@ def published(schema):
     return json.loads(query(f"SELECT manifest::text FROM {schema}.dataset WHERE singleton;"))
 
 
+def skip_existing_publication(schema):
+    # Check after acquiring the publication lock and creating the manifest table.
+    return rf"""
+SELECT current_setting('sql_lab.preserve_published', true) IS NOT DISTINCT FROM 'on'
+    AND EXISTS (SELECT FROM {schema}.dataset WHERE singleton) AS skip_publication \gset
+"""
+
+
 def _candidate(schema, table, columns, rows):
     column_list = ", ".join(columns)
     payload = "\n".join("\t".join(lab.copy_value(value) for value in row) for row in rows)
@@ -79,6 +87,10 @@ CREATE TABLE IF NOT EXISTS {schema}.dataset (
     manifest jsonb NOT NULL,
     published_at timestamptz NOT NULL DEFAULT now()
 );
+{skip_existing_publication(schema)}
+\if :skip_publication
+\quit
+\endif
 {structure}
 {staging}
 SELECT EXISTS (SELECT FROM {schema}.dataset WHERE snapshot_id={snapshot_id}) AS unchanged \gset

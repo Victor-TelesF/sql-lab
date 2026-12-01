@@ -96,7 +96,7 @@ def check_loss_and_conflict():
 def main():
     population = (ROOT / "tests/telemetry_population.sql").read_text(encoding="utf-8")
     with database():
-        lab.compose("up", "-d", "--wait", "--wait-timeout", "90")
+        lab.start_postgres()
         print(query("SHOW server_version;"), flush=True)
         for profile, seed in (("small", 2026), ("small", 2027), ("medium", 2026), ("large", 2026)):
             measure(profile, seed)
