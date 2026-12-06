@@ -19,6 +19,12 @@
 | TX02 | Investigação | Só SQL | [Embarques e desembarques se equilibram?](tlc/tx02.md) |
 | TX03 | Investigação | Só SQL | [O que os registros atípicos mudam?](tlc/tx03.md) |
 | TX04 | Avançado | Híbrido | [Quando trajetos comparáveis levam mais tempo?](tlc/tx04.md) |
+| TX05 | Fundamentos | Só SQL | [Quanto custa olhar um único dia?](tlc/tx05.md) |
+| TX06 | Investigação | Só SQL | [Qual é a série diária de uma zona?](tlc/tx06.md) |
+| TX07 | Investigação | Só SQL | [Quais zonas dominam cada hora do dia?](tlc/tx07.md) |
+| TX08 | Avançado | Só SQL | [Quais trajetos rendem as maiores gorjetas?](tlc/tx08.md) |
+| TX09 | Avançado | Só SQL | [Como evolui a demanda semanal por distrito?](tlc/tx09.md) |
+| TX10 | Especialista | Só SQL | [Como manter um painel diário sem recalcular o ano?](tlc/tx10.md) |
 
 [Dicionário NYC TLC](../../docs/datasets/tlc.md)
 

@@ -28,3 +28,16 @@ db.sql("SHOW TABLES").show()
 ```
 
 Execute o código no Python do ambiente do laboratório. Para fechar a sessão, use `db.close()`. A manutenção roda `uv run --offline --no-sync python -m real_data tlc validate` para conferir arquivos, cobertura mensal e vínculos com zonas. Aquisições são selecionáveis por ano e lista de meses com `tlc acquire --help`; `prepare ID_DO_SNAPSHOT` publica o conjunto aprovado.
+
+## Cópias materializadas · 06/12/2026
+
+Além das views sobre os Parquet, o snapshot `e92493315373…` foi materializado em duas cópias independentes para treino de consultas e otimização. A carga usa `workspace/tlc/load_tlc.py`, arquivo local, e recusa sobrescrever destinos existentes.
+
+| Destino | Objetos | Tamanho |
+|---|---|---|
+| PostgreSQL `sql_lab`, schema `tlc` | `yellow_trips` (41.169.720 linhas, 20 colunas), `taxi_zones` (265, chave primária em `locationid`), `dataset` (manifesto) | 7.021 MB na tabela principal, sem índices |
+| DuckDB `data/tlc/duckdb/tlc_e92493315373.duckdb` | as mesmas três tabelas | 1,1 GB |
+
+Os nomes das colunas ficam em minúsculas (`pulocationid`, `airport_fee`) e `source_month` substitui `filename`. Os tipos preservam os do Parquet, com `double precision` para valores. O PostgreSQL não tem índices além da chave de zonas, para que sua criação e o efeito no plano sejam parte do estudo.
+
+**Validação.** Parquet, DuckDB e PostgreSQL coincidem em 41.169.720 linhas, 4.091.232 nulos em `passenger_count` e em `airport_fee`, soma de `pulocationid` (6.761.829.530) e contagem por mês. Somas em ponto flutuante (`total_amount`, `fare_amount`, `tip_amount`) diferem na quarta casa decimal por ordem de adição. A carga PostgreSQL ocorre em uma transação e levou 101 s para as duas cópias.
