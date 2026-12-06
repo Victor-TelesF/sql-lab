@@ -25,6 +25,7 @@ Todas têm snapshot em `data/` com checksums e podem ser recriadas por `real_dat
 |---|---|---|---|---|---|
 | `eia930` | 9,84 M | 1,32 GB | 4 | Série horária grande | Manter. Alternativa: Parquet e DuckDB, decisão sua |
 | `ghcn` | 0,18 M | 16 MB | 4 | Relacional, estações e medições diárias | Manter e ampliar |
+| `ghcn_br` | 8,74 M | 836 MB | 0 | Todas as estações brasileiras do GHCN, 1991–2020, mesma estrutura do `ghcn` | Manter. Próximo passo: histórico completo |
 | `comcat` | 0,04 M | 11 MB | 4 | Eventos com chave | Manter |
 | `exoplanets` | 7 mil | 2,5 MB | 4 | Relacional | Manter |
 | `argo` | 5,64 M | 1,08 GB | 4 | Catálogo de perfis e, desde 06/12/2026, `argo.levels` com 5.628.567 níveis validados contra os NetCDF | Manter. Os NetCDF seguem como fonte de verdade |

@@ -105,6 +105,19 @@
 
 [Dicionário GHCN-Daily](../../docs/datasets/ghcn.md)
 
+## Meteorologia · GHCN-Daily Brasil
+
+| ID | Dificuldade | Modalidade | Pergunta |
+|---|---|---|---|
+| GB01 | Fundamentos | Só SQL | [Quando a rede brasileira existiu de fato?](ghcn_br/gb01.md) |
+| GB02 | Fundamentos | Só SQL | [Quanto choveu por ano nas estações completas?](ghcn_br/gb02.md) |
+| GB03 | Investigação | Só SQL | [Onde choveu mais no dia mais chuvoso da rede?](ghcn_br/gb03.md) |
+| GB04 | Investigação | Só SQL | [Quem são as vizinhas mais próximas de cada estação original?](ghcn_br/gb04.md) |
+| GB05 | Avançado | Só SQL | [Qual foi a maior sequência de dias secos de cada estação?](ghcn_br/gb05.md) |
+| GB06 | Avançado | Só SQL | [Quais estações destoam de suas vizinhas?](ghcn_br/gb06.md) |
+
+[Painel brasileiro ampliado](../../docs/datasets/ghcn.md#painel-brasileiro-ampliado--ghcn_br-06122026)
+
 ## Aviação · BTS Airline On-Time Performance
 
 | ID | Dificuldade | Modalidade | Pergunta |

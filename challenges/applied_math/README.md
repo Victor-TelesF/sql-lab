@@ -1,6 +1,6 @@
 # Matemática aplicada · Pré-cálculo no SQL Lab
 
-Que deslocamento sugere o movimento próprio de uma fonte Gaia? Quantas partidas de cada porte explicam a capacidade de transporte de um dia? Estes 30 exercícios partem das medições e dos registros já disponíveis no SQL Lab. O trabalho consiste em formular uma relação matemática, investigá-la e dizer até onde os dados sustentam a resposta.
+Que deslocamento sugere o movimento próprio de uma fonte Gaia? Quantas partidas de cada porte explicam a capacidade de transporte de um dia? Estes 36 exercícios partem das medições e dos registros já disponíveis no SQL Lab. O trabalho consiste em formular uma relação matemática, investigá-la e dizer até onde os dados sustentam a resposta.
 
 ## Como estudar
 
@@ -10,7 +10,7 @@ Guarde tentativas, consultas, gráficos e soluções pessoais em `workspace/appl
 
 ## Percurso de estudo
 
-Para uma primeira passagem, faça os **12 de Fundamentos** na ordem do catálogo. Retome os temas nos **12 de nível Intermediário**, que combinam representações e leituras independentes. Nos **6 de nível Avançado**, justifique as hipóteses do modelo e investigue se os dados permitem uma resposta única. Também é possível seguir um tema por vez.
+Para uma primeira passagem, faça os **14 de Fundamentos** na ordem do catálogo. Retome os temas nos **14 de nível Intermediário**, que combinam representações e leituras independentes. Nos **8 de nível Avançado**, justifique as hipóteses do modelo e investigue se os dados permitem uma resposta única. Também é possível seguir um tema por vez.
 
 | Tema | Faixa | Exercícios |
 |---|---|---:|
@@ -20,6 +20,7 @@ Para uma primeira passagem, faça os **12 de Fundamentos** na ordem do catálogo
 | [Geometria e relações métricas](04_geometry/README.md) | AM14–AM16 | 3 |
 | [Trigonometria e funções periódicas](05_trigonometry/README.md) | AM17–AM24 | 8 |
 | [Sistemas lineares, matrizes e determinantes](06_linear_algebra/README.md) | AM25–AM30 | 6 |
+| [Cálculo, estatística e ajuste de modelos](07_calculus_statistics/README.md) | AM31–AM36 | 6 |
 
 ## Catálogo
 
@@ -55,6 +56,12 @@ Para uma primeira passagem, faça os **12 de Fundamentos** na ordem do catálogo
 | AM28 | [Duas reservas revelam quantas réplicas existem?](06_linear_algebra/am28.md) | Infraestrutura sintética | Sistemas indeterminados e impossíveis | Intermediário |
 | AM29 | [O que três saldos revelam sobre uma rede?](06_linear_algebra/am29.md) | Energia elétrica · EIA-930 | Dependência linear e circulação em um ciclo | Avançado |
 | AM30 | [Dá para reconstituir as quantidades pelo comprovante?](06_linear_algebra/am30.md) | Comércio sintético | Problema inverso e determinante de ordem três | Avançado |
+| AM31 | [Em que dia a chuva acumulada de Belém chegou à metade do ano?](07_calculus_statistics/am31.md) | Meteorologia · GHCN-Daily | Função acumulada e inversão | Fundamentos |
+| AM32 | [Que reta resume a chuva anual de Belém?](07_calculus_statistics/am32.md) | Meteorologia · GHCN-Daily | Mínimos quadrados e extrapolação | Fundamentos |
+| AM33 | [Quando a chuva mensal de Belém muda mais depressa?](07_calculus_statistics/am33.md) | Meteorologia · GHCN-Daily | Curva periódica e taxa de variação | Intermediário |
+| AM34 | [Quanto dura uma sequência seca em Teresina?](07_calculus_statistics/am34.md) | Meteorologia · GHCN-Daily | Decaimento geométrico e logaritmos | Intermediário |
+| AM35 | [Que chuva de um dia se espera uma vez por século?](07_calculus_statistics/am35.md) | Meteorologia · GHCN-Daily | Período de retorno e extremos | Avançado |
+| AM36 | [A que distância duas estações deixam de compartilhar a chuva?](07_calculus_statistics/am36.md) | Meteorologia · GHCN-Daily Brasil | Correlação, distância e decaimento exponencial | Avançado |
 
 ## Dicionários de dados
 

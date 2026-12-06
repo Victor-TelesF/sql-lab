@@ -57,3 +57,21 @@ Para citar o recorte, use Menne et al. (2012), *Global Historical Climatology Ne
 O catálogo federal informa CC0 para o produto. A documentação de dados diários do NCEI ressalva possíveis restrições para dados internacionais trocados sob a Resolução 40 da OMM e indica uso de pesquisa e ensino. O SQL Lab mantém os arquivos e a carga brasileiros localmente para estudo. [Registro Data.gov](https://catalog.data.gov/dataset/global-historical-climatology-network-daily-ghcn-daily-version-3) · [Condições de uso do NCEI](https://www.ncei.noaa.gov/pub/data/cdo/documentation/GHCND_documentation.pdf)
 
 [Desafios GHCN-Daily](../../challenges/real/README.md#meteorologia--ghcn-daily) · [Evidência de aceitação](ghcn-acceptance.md)
+
+## Painel brasileiro ampliado · `ghcn_br`, 06/12/2026
+
+O schema `ghcn_br` reúne **todas as 3.219 estações brasileiras** do GHCN-Daily com `PRCP`, `TMAX` ou `TMIN` registradas entre 1991 e 2020. A seleção usa o inventário da NOAA e fica no manifesto. O schema `ghcn` de seis estações permanece como estava e é um subconjunto exato do novo: as 177.382 linhas das seis estações coincidem nos dois.
+
+| Medida | Resultado |
+|---|---|
+| Linhas | 8.735.509 em `ghcn_br.observations`, com medição em 8.317.224 e flag de qualidade em 3.728 |
+| Séries estação-variável | 3.521, das quais 2 não têm nenhum valor medido no período |
+| Aquisição | 3.219 arquivos `.dly` e 6 de metadados, 369 MB, 11 min 33 s |
+| Carga | 83 s em uma transação. `validate` leva cerca de 60 s |
+| PostgreSQL | 836 MB com índice na tabela de observações |
+
+As tabelas e a view `daily` têm os mesmos campos do `ghcn`. As séries vazias vêm de uma lacuna do inventário, que só informa o primeiro e o último ano. A `BR001943012` aparece com `TMAX` e `TMIN` de 1974 a 2026, mas tem 13 e 21 meses nessas séries, sem valores entre 1991 e 2020. A carga registra essas séries em `empty_series` e recusa medições que não estejam no inventário.
+
+A conferência independente comparou 47 estações, entre elas as seis originais e a `BR001943012`, com os CSVs por estação da NOAA e encontrou 188.000 linhas com conteúdo idênticas, incluindo flags. A amostra tem seleção aleatória fixa, e as outras 3.172 estações passaram apenas pela validação do módulo contra os `.dly` e o inventário. Comandos: `real_data ghcn_br acquire --start-year 1991 --end-year 2020`, `prepare` e `validate`.
+
+**Cobertura no tempo.** A rede brasileira do GHCN-Daily é densa só no início do período. Com pelo menos 300 dias de chuva utilizável em um ano, há 2.522 estações em 1991, 2.798 em 1994, 1.286 em 1998 e 407 em 2000. Entre 2001 e 2017 nenhum ano tem mais de uma estação nessa condição, e em 2020 há oito. Das 3.219 estações, 554 têm nove anos completos (pelo menos 330 dias utilizáveis) antes de 2000 e nenhuma tem 25 anos. Temperatura é rara: só 150 estações têm `TMAX`, e as seis estações originais têm poucos meses com 20 dias medidos. Análises de tendência de longo prazo devem usar o recorte original de Belém (24 anos com 250 dias ou mais), e análises espaciais, o período de 1991 a 1997.

@@ -79,12 +79,12 @@ def acquire(args):
     return snapshots.acquire(SOURCE, PARAMETERS, collect)
 
 
-def _station_metadata(directory):
+def _station_metadata(directory, stations=STATIONS):
     metadata = {}
     with (directory / "ghcnd-stations.txt").open(encoding="utf-8") as stream:
         for line in stream:
             station = line[:11]
-            if station not in STATIONS:
+            if station not in stations:
                 continue
             if station in metadata or len(line.rstrip("\r\n")) != 85:
                 raise ValueError(f"Metadado inválido ou duplicado: {station}.")
@@ -97,9 +97,9 @@ def _station_metadata(directory):
                 elevation_m=None if elevation == Decimal("-999.9") else str(elevation),
                 wmo_id=line[80:85].strip() or None,
             )
-    if metadata.keys() != set(STATIONS):
+    if metadata.keys() != set(stations):
         raise ValueError("Há estações do recorte ausentes no cadastro da NOAA.")
-    return [metadata[station] for station in STATIONS]
+    return [metadata[station] for station in stations]
 
 
 def _check_inventory(directory):
@@ -116,7 +116,7 @@ def _check_inventory(directory):
         raise ValueError("Inventário incompleto para o recorte brasileiro.")
 
 
-def _station_rows(directory, station):
+def _station_rows(directory, station, start=START_YEAR, end=END_YEAR):
     months = set()
     with (directory / "all" / f"{station}.dly").open(encoding="ascii") as stream:
         for record in stream:
@@ -124,7 +124,7 @@ def _station_rows(directory, station):
             if len(line) != 269 or line[:11] != station:
                 raise ValueError(f"Registro diário inválido: {station}.")
             year, month, element = int(line[11:15]), int(line[15:17]), line[17:21]
-            if not START_YEAR <= year <= END_YEAR or element not in ELEMENTS:
+            if not start <= year <= end or element not in ELEMENTS:
                 continue
             key = (year, month, element)
             if key in months:
