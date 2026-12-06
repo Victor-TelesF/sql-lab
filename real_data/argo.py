@@ -20,6 +20,13 @@ PROFILE_COLUMNS = (
     "data_mode", "position_qc", "time_qc", "pressure_levels", "temperature_levels", "salinity_levels",
     "adjusted_pressure_levels", "netcdf_file", "source_profile", "source_updated_at",
 )
+# Measured variables in the order of LEVEL_COLUMNS after the three key columns. Quality flags are text.
+LEVEL_VARIABLES = (
+    "PRES", "PRES_QC", "PRES_ADJUSTED", "PRES_ADJUSTED_QC", "PRES_ADJUSTED_ERROR",
+    "TEMP", "TEMP_QC", "TEMP_ADJUSTED", "TEMP_ADJUSTED_QC", "TEMP_ADJUSTED_ERROR",
+    "PSAL", "PSAL_QC", "PSAL_ADJUSTED", "PSAL_ADJUSTED_QC", "PSAL_ADJUSTED_ERROR",
+)
+LEVEL_COLUMNS = ("netcdf_file", "profile_index", "level_index", *(name.lower() for name in LEVEL_VARIABLES))
 STRUCTURE = """
 CREATE TABLE IF NOT EXISTS argo.profile_files (
     netcdf_file text PRIMARY KEY CHECK (netcdf_file <> ''),
@@ -45,6 +52,21 @@ CREATE TABLE IF NOT EXISTS argo.profiles (
     source_profile text NOT NULL,
     source_updated_at timestamptz NOT NULL,
     PRIMARY KEY (netcdf_file, profile_index)
+);
+CREATE TABLE IF NOT EXISTS argo.levels (
+    netcdf_file text NOT NULL,
+    profile_index integer NOT NULL,
+    level_index integer NOT NULL CHECK (level_index >= 0),
+    pres real, pres_qc text CHECK (pres_qc ~ '^[0-9]$'),
+    pres_adjusted real, pres_adjusted_qc text CHECK (pres_adjusted_qc ~ '^[0-9]$'), pres_adjusted_error real,
+    temp real, temp_qc text CHECK (temp_qc ~ '^[0-9]$'),
+    temp_adjusted real, temp_adjusted_qc text CHECK (temp_adjusted_qc ~ '^[0-9]$'), temp_adjusted_error real,
+    psal real, psal_qc text CHECK (psal_qc ~ '^[0-9]$'),
+    psal_adjusted real, psal_adjusted_qc text CHECK (psal_adjusted_qc ~ '^[0-9]$'), psal_adjusted_error real,
+    PRIMARY KEY (netcdf_file, profile_index, level_index),
+    FOREIGN KEY (netcdf_file, profile_index) REFERENCES argo.profiles (netcdf_file, profile_index),
+    CHECK (num_nonnulls(pres, pres_adjusted, pres_adjusted_error, temp, temp_adjusted, temp_adjusted_error,
+                        psal, psal_adjusted, psal_adjusted_error) > 0)
 );
 DO $$ BEGIN
     IF EXISTS (SELECT FROM pg_attribute WHERE attrelid='argo.profiles'::regclass
@@ -153,6 +175,34 @@ def _profiles(path, dac, wmo, selected, parameters):
         raise ValueError(f"Perfis do índice ausentes no NetCDF de {wmo}: {sorted(missing)[:8]}")
 
 
+def _levels(path, relative, indexes):
+    """Yield one row per level of the given profiles that has at least one measured value.
+
+    Arrays are read unmasked: only the declared fill value marks a missing number, and a blank flag is
+    missing. netCDF4's automatic mask would also hide values outside valid_min/valid_max, which are real
+    measurements whose quality is carried by the *_QC variables.
+    """
+    import numpy as np
+    from netCDF4 import Dataset
+
+    with Dataset(path) as nc:
+        nc.set_auto_maskandscale(False)
+        for i in indexes:
+            columns, present = [], None
+            for name in LEVEL_VARIABLES:
+                values = nc[name][i]
+                if name.endswith("_QC"):
+                    flags = [bytes(flag).decode("ascii", "ignore").strip("\x00 ") or None for flag in values]
+                    columns.append(flags)
+                else:
+                    values = np.asarray(values, dtype=np.float32)
+                    valid = values != np.float32(nc[name]._FillValue)
+                    present = valid if present is None else present | valid
+                    columns.append([str(v) if ok else None for v, ok in zip(values, valid, strict=True)])
+            for level in np.flatnonzero(present):
+                yield (relative, i, int(level), *(column[level] for column in columns))
+
+
 def acquire(args):
     south, north, west, east = args.bounds
     if not (1990 <= args.year <= 9998 and -90 <= south < north <= 90 and -180 <= west < east <= 180):
@@ -181,15 +231,19 @@ def _rows(snapshot):
     selected = _selected(snapshot.directory / INDEX, snapshot.parameters)
     if set(file["name"] for file in snapshot.files) != {INDEX, *(_file(*key) for key in selected)}:
         raise ValueError("Os NetCDF do manifesto divergem dos flutuadores elegíveis no índice.")
-    files, rows = [], []
+    files, rows, levels = [], [], []
     for (dac, wmo), selection in sorted(selected.items()):
         name = _file(dac, wmo)
         files.append((name, dac, wmo))
-        rows.extend(_profiles(snapshot.directory / name, dac, wmo, selection, snapshot.parameters))
-    tables = {"profile_files": (FILE_COLUMNS, files), "profiles": (PROFILE_COLUMNS, rows)}
+        found = list(_profiles(snapshot.directory / name, dac, wmo, selection, snapshot.parameters))
+        rows.extend(found)
+        levels.extend(_levels(snapshot.directory / name, name, sorted(row[PROFILE_COLUMNS.index("profile_index")] for row in found)))
+    tables = {"profile_files": (FILE_COLUMNS, files), "profiles": (PROFILE_COLUMNS, rows),
+              "levels": (LEVEL_COLUMNS, levels)}
     statistics = dict(index_profiles=sum(map(len, selected.values())), profile_rows=len(rows),
                       floats=len(files),
-                      pressure_levels=sum(row[PROFILE_COLUMNS.index("pressure_levels")] for row in rows))
+                      pressure_levels=sum(row[PROFILE_COLUMNS.index("pressure_levels")] for row in rows),
+                      levels=len(levels))
     return tables, statistics
 
 
