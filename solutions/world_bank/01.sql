@@ -1,1 +1,0 @@
-SELECT * FROM world_bank.observations;

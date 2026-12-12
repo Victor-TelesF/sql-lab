@@ -4,9 +4,14 @@ __pycache__/
 *.pyc
 *.egg-info/
 .work/
-workspace/
+workspace/acceptance
+workspace/benchmark
+workspace/desafios/*
+!workspace/desafios/README.md
+workspace/exploracao
 /data/
 .ipynb_checkpoints/
 *.dump
 *.log
 .DS_Store
+/sql_lab_backup.sql

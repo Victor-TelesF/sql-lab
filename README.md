@@ -1,6 +1,6 @@
 # SQL Lab
 
-Laboratório privado de investigação com SQL, bancos de dados e computação científica. O ambiente combina **PostgreSQL 17**, **DuckDB**, **Parquet** e formatos científicos nativos (**NetCDF**, **FITS**, **VOTable**, **MRT**, **XLSX**, **JSON**, **XML** e **CSV**) em **234 desafios** distribuídos entre oito domínios sintéticos e 21 recortes de dados reais. Há mais 30 exercícios de pré-cálculo na [trilha de matemática aplicada](challenges/applied_math/README.md).
+Laboratório privado de investigação com SQL, bancos de dados e computação científica. O ambiente combina **PostgreSQL 17**, **DuckDB**, **Parquet** e formatos científicos nativos (**NetCDF**, **FITS**, **VOTable**, **MRT**, **XLSX**, **JSON**, **XML** e **CSV**) em **234 desafios** distribuídos entre oito domínios sintéticos e 21 recortes de dados reais. Há mais 36 exercícios na [trilha de matemática aplicada](challenges/applied_math/README.md).
 
 [Desafios sintéticos](challenges/README.md) · [Desafios com dados reais](challenges/real/README.md) · [Dicionário sintético](docs/data-dictionary.md) · [Catálogo de fontes reais](docs/datasets/README.md) · [Operação das fontes reais](docs/datasets/operations.md) · [Ponto de retomada](docs/proximas-etapas.md)
 
@@ -30,10 +30,10 @@ Para conectar uma extensão ou cliente SQL (como no VS Code):
 
 Essas credenciais são exclusivas do laboratório local. Opcionalmente copie `.env.example` para `.env` antes da primeira execução para alterar porta, projeto Compose ou credenciais.
 
-Salve suas tentativas em `workspace/` e, se quiser, suas soluções em `solutions/`: ambas são locais e ignoradas pelo Git (crie as pastas quando precisar). Para executar um arquivo SQL no PostgreSQL:
+Salve suas tentativas em `workspace/desafios/<domínio>/<id>/`, por exemplo `workspace/desafios/commerce/c08/c08.sql`, e consultas soltas em `workspace/exploracao/`. Essas pastas são locais e ignoradas pelo Git (crie-as quando precisar). Soluções que você considerar boas vão para `solutions/<id>.sql`, que é versionada. Para executar um arquivo SQL no PostgreSQL:
 
 ```bash
-python3 lab.py run workspace/minha_consulta.sql
+python3 lab.py run workspace/desafios/commerce/c08/c08.sql
 ```
 
 ## Ambiente científico e dados reais
@@ -49,6 +49,8 @@ Para explorar os arquivos colunares, espectros, perfis oceânicos e notebooks em
 ```bash
 .venv/bin/jupyter lab
 ```
+
+Para desenhar séries, distribuições, funções, campos vetoriais e superfícies em scripts ou notebooks, use `ChartBuilder` e `ChartStyle` do pacote `sql_lab_tools.visualization`. [Guia e exemplos de visualização](docs/visualization.md)
 
 Para baixar, preparar e validar localmente uma fonte real (armazenada em `data/`, ignorado pelo Git, ou no caminho definido em `SQL_LAB_DATA_ROOT`):
 
@@ -157,4 +159,5 @@ Organização principal:
 - `challenges/`: 150 desafios sintéticos e 84 desafios com dados reais.
 - `docs/`: dicionários, catálogo, operação, manutenção e registros de aceitação.
 - `tests/` e `validation/`: checagens de integridade SQL, testes unitários e suítes de aceitação.
-- `data/`, `workspace/` e `solutions/`: diretórios locais ignorados pelo Git.
+- `workspace/desafios/` e `workspace/exploracao/`: suas tentativas e consultas soltas, ignoradas pelo Git. Scripts de carga e checagem por fonte ficam em `workspace/<fonte>/`.
+- `solutions/`: soluções de referência versionadas. `data/`: dados locais ignorados pelo Git.
