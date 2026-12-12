@@ -1,7 +1,10 @@
 name: sql-lab-investigative
 services:
   postgres:
-    image: postgres:17-bookworm
+    image: sql-lab-postgres:17-postgis
+    build:
+      context: .
+      dockerfile: Dockerfile.postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-lab}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sql_lab_local_only}
