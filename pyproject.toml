@@ -5,7 +5,7 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "duckdb",
     "jupyterlab",
-    "matplotlib",
+    "matplotlib>=3.11",
     "numpy",
     "pandas",
     "polars",
@@ -37,4 +37,4 @@ build-backend = "setuptools.build_meta"
 py-modules = ["lab"]
 
 [tool.setuptools.packages.find]
-include = ["real_data", "seeds"]
+include = ["real_data", "seeds", "sql_lab_tools", "sql_lab_tools.*"]

@@ -1592,7 +1592,7 @@ requires-dist = [
     { name = "astropy", marker = "extra == 'sdss'" },
     { name = "duckdb" },
     { name = "jupyterlab" },
-    { name = "matplotlib" },
+    { name = "matplotlib", specifier = ">=3.11" },
     { name = "netcdf4", marker = "extra == 'argo'" },
     { name = "numpy" },
     { name = "pandas" },
