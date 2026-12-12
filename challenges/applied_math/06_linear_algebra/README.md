@@ -4,7 +4,7 @@ Descubra o que se pode recuperar de um relatório agregado. A independência das
 
 | Enunciado | Dificuldade |
 |---|---|
-| [AM25 · Um intervalo basta para atender o lote?](am25.md) | Fundamentos |
+| [AM25 · Como dividir um lote entre duas réplicas?](am25.md) | Fundamentos |
 | [AM26 · Um quadro de geração para duas horas](am26.md) | Fundamentos |
 | [AM27 · Quantas partidas eram de cada porte?](am27.md) | Intermediário |
 | [AM28 · Duas reservas revelam quantas réplicas existem?](am28.md) | Intermediário |

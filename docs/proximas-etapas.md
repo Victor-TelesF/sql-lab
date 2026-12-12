@@ -1,5 +1,23 @@
 # Próximas etapas do SQL Lab
 
+## Matemática aplicada · reestruturação de 12/12/2026
+
+Os 36 enunciados da trilha, AM01 a AM36 em sete temas, passaram a seguir três etapas. Em Dados, a consulta extrai os valores de entrada e um ponto de controle indica quantos valores esperar. Em Matemática, as contas são feitas no caderno ou com funções próprias, sem rotinas prontas de ajuste, interpolação, busca de raízes ou resolução de sistemas. Em Conferência, o resultado é confrontado com um valor reservado ou recalculado por consulta. Cada enunciado declara o modo: 28 são de Caderno e 8 são de Caderno e função própria. As contagens por nível continuam em 14 de Fundamentos, 14 Intermediários e 8 Avançados. [Catálogo de matemática aplicada](../challenges/applied_math/README.md)
+
+Cinco exercícios mudaram de conteúdo, porque o trabalho principal deles era a consulta e não a matemática. O AM01 ganhou pré-imagens, restrição injetiva e composição. No AM21, a consulta entrega as cristas e o período sai de uma reta ajustada no caderno. O AM25 virou a divisão de um lote entre duas réplicas, resolvida por um sistema 2×2. No AM31, o acumulado mensal é aproximado por uma função linear por trechos e invertido. No AM36, o ajuste é feito sobre médias por faixa de distância. Nos demais, as perguntas passaram a pedir o desenvolvimento, e a interpretação dos dados ficou limitada à conferência.
+
+Uma conferência automática verificou as três etapas, o ponto de controle e o modo em cada arquivo, a concordância de título, nível e modo com o catálogo geral e com os catálogos dos temas, e os links internos e âncoras da trilha. Nenhum outro desafio foi alterado. Os números não foram recalculados nesta rodada: os pontos de controle descrevem contagens estruturais, e os resultados esperados ainda não têm validação separada.
+
+Próxima ação: escrever a validação separada da trilha, com as consultas de referência e os valores esperados de cada ponto de controle, quando o banco de estudo estiver acessível.
+
+## Visualização científica · lote de 01/12/2026
+
+O pacote instalável `sql_lab_tools.visualization` oferece `ChartStyle` e `ChartBuilder` com 38 métodos analíticos, estatísticos, matemáticos e científicos, incluindo os 11 de 3D. A instalação editável com `uv` usa as versões já travadas e explicita Matplotlib 3.11 como requisito mínimo para escalas não lineares em 3D. O guia documenta entradas, opções, métodos, lacunas, composição e exportação. [Guia de visualização](visualization.md)
+
+No Linux do WSL2, os 27 testes unitários passaram com Agg, sendo 23 de visualização e quatro dos geradores. Os 45 blocos Python do guia foram renderizados em script e em um notebook descartável dentro de `workspace/`. O kernel usou a `.venv` do projeto, e a saída inline incluiu uma figura cartesiana, polar e 3D. Foram conferidos PNG, SVG, fechamento de figuras em caso de falha, a composição em eixos existentes, o empacotamento e o conteúdo dos caminhos protegidos. A compatibilidade com resultados de consultas foi exercitada com DuckDB em memória e linhas de exemplo no formato de retorno do PostgreSQL. O socket do Docker estava indisponível; os testes de integração do banco ficaram fora desta rodada. A interface do VS Code e os backends interativos, incluindo `ipympl`, seguem sem verificação direta.
+
+Para retomar o estudo, selecione a `.venv` como kernel, execute um exemplo do guia em `workspace/` e siga o ponto de estudo de matemática aplicada abaixo.
+
 ## Matemática aplicada · lote de 01/12/2026
 
 A trilha de pré-cálculo reúne AM01 a AM30 em seis temas, com 12 exercícios de Fundamentos, 12 de nível Intermediário e 6 de nível Avançado. São 30 exercícios adicionais aos 234 desafios de domínio. Os catálogos temáticos e o geral apontam para os mesmos enunciados. [Catálogo de matemática aplicada](../challenges/applied_math/README.md)

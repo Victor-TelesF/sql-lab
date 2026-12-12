@@ -1,10 +1,16 @@
 # Matemática aplicada · Pré-cálculo no SQL Lab
 
-Que deslocamento sugere o movimento próprio de uma fonte Gaia? Quantas partidas de cada porte explicam a capacidade de transporte de um dia? Estes 36 exercícios partem das medições e dos registros já disponíveis no SQL Lab. O trabalho consiste em formular uma relação matemática, investigá-la e dizer até onde os dados sustentam a resposta.
+Que deslocamento sugere o movimento próprio de uma fonte Gaia? Quantas partidas de cada porte explicam a capacidade de transporte de um dia? Estes 36 exercícios partem das medições e dos registros já disponíveis no SQL Lab. Em cada um, uma consulta separa os números de entrada e a matemática é feita com eles, no caderno ou com funções próprias.
 
 ## Como estudar
 
-Abra um enunciado e use o dicionário indicado para localizar as grandezas. Alguns problemas cabem em uma consulta curta. Outros pedem um desenho, uma curva ou a reconstrução de valores conhecidos. Escolha entre PostgreSQL, DuckDB, Python puro, Pandas, Polars, NumPy, SciPy, Matplotlib ou Jupyter, conforme a investigação. Uma folha de papel também serve para formular o modelo antes de calcular.
+Cada enunciado tem três etapas.
+
+1. **Dados** · Escreva a consulta que extrai os valores de entrada segundo as regras do enunciado. O ponto de controle diz quantos valores esperar e em que unidade. Guarde a consulta e a tabela de entrada.
+2. **Matemática** · Resolva as questões a partir dessa tabela e mostre o desenvolvimento. No modo **Caderno**, faça as contas no papel, com calculadora científica. No modo **Caderno e função própria**, escreva funções suas para os passos repetitivos e confira cada uma com um caso resolvido à mão. Não use rotinas prontas de ajuste, interpolação, busca de raízes ou resolução de sistemas.
+3. **Conferência** · Confronte o resultado com um valor reservado, recalcule-o com uma consulta ou refaça a conta por outro caminho.
+
+Na etapa de dados, use PostgreSQL, DuckDB ou os arquivos científicos do recorte. Os gráficos podem ser feitos à mão ou em código.
 
 Guarde tentativas, consultas, gráficos e soluções pessoais em `workspace/applied_math/`, na raiz do repositório. Em um checkout novo, crie a pasta ao salvar sua primeira tentativa. Para localizar o banco e os arquivos científicos, consulte o [guia do SQL Lab](../../README.md) e as [instruções de acesso aos recortes](../../docs/datasets/operations.md).
 
@@ -24,44 +30,44 @@ Para uma primeira passagem, faça os **14 de Fundamentos** na ordem do catálogo
 
 ## Catálogo
 
-| ID | Enunciado | Domínio | Assunto | Dificuldade |
-|---|---|---|---|---|
-| AM01 | [Em quais dias a chuva foi medida em Belém?](01_functions/am01.md) | Meteorologia · GHCN-Daily | Domínio observado e imagem discreta | Fundamentos |
-| AM02 | [O mesmo orçamento em três datas](01_functions/am02.md) | Preços · CPI-U | Composição e reversibilidade | Fundamentos |
-| AM03 | [A que pressão a água tinha essa temperatura?](01_functions/am03.md) | Oceanografia · Argo | Inversão local de um perfil | Intermediário |
-| AM04 | [Quanto do percurso ainda falta?](02_polynomials/am04.md) | Logística sintética | Reta, coeficientes e zero | Fundamentos |
-| AM05 | [Quantas unidades pagam a abertura da banca?](02_polynomials/am05.md) | Comércio sintético | Ponto de equilíbrio e domínio inteiro | Fundamentos |
-| AM06 | [O pico solar caiu entre duas leituras?](02_polynomials/am06.md) | Energia elétrica · OPSD | Vértice e interpolação quadrática | Intermediário |
-| AM07 | [Uma camada da mesma espessura em dois mundos](02_polynomials/am07.md) | Astronomia · Exoplanetas | Escala cúbica e diferenças de volumes | Intermediário |
-| AM08 | [Qual desconto está embutido na oferta?](02_polynomials/am08.md) | Finanças sintéticas | Polinômio de desconto e raiz admissível | Avançado |
-| AM09 | [Uma taxa para vinte anos de população](03_exponential_logarithmic/am09.md) | Demografia · WDI | Crescimento por fator anual constante | Fundamentos |
-| AM10 | [O espaçamento entre as cores de um espectro](03_exponential_logarithmic/am10.md) | Astronomia · SDSS | Escala logarítmica e razão entre comprimentos | Fundamentos |
-| AM11 | [O que uma diferença de magnitudes representa?](03_exponential_logarithmic/am11.md) | Sismologia · ComCat | Diferenças de logaritmos e razões físicas | Intermediário |
-| AM12 | [Quanto vale receber mais tarde?](03_exponential_logarithmic/am12.md) | Finanças sintéticas | Decaimento e horizonte de desconto | Intermediário |
-| AM13 | [Que patamar a queda da carga sugere?](03_exponential_logarithmic/am13.md) | Energia elétrica · OPSD | Decaimento até um patamar desconhecido | Avançado |
-| AM14 | [Quanto uma fonte Gaia se desloca no plano do céu?](04_geometry/am14.md) | Astronomia · Gaia | Triângulo retângulo e deslocamento angular | Fundamentos |
-| AM15 | [O ponto mais próximo do epicentro](04_geometry/am15.md) | Sismologia · ComCat | Altura e projeções na hipotenusa | Intermediário |
-| AM16 | [Duas células de dois graus têm a mesma largura?](04_geometry/am16.md) | Oceanografia · ICOADS | Arcos de paralelo e de meridiano | Intermediário |
-| AM17 | [Em que parte da órbita estamos?](05_trigonometry/am17.md) | Astronomia · Exoplanetas | Voltas, graus, radianos e frequência | Fundamentos |
-| AM18 | [Que rumo tem a corrente?](05_trigonometry/am18.md) | Oceanografia sintética | Funções trigonométricas inversas e quadrantes | Fundamentos |
-| AM19 | [Quando ocorre a mínima do dia?](05_trigonometry/am19.md) | Meteorologia sintética | Amplitude, linha média e fase diária | Fundamentos |
-| AM20 | [Quanta deriva produz um metro de avanço?](05_trigonometry/am20.md) | Oceanografia sintética | Tangente, secante, cossecante e cotangente | Intermediário |
-| AM21 | [Quanto a maré se atrasa rio adentro?](05_trigonometry/am21.md) | Oceanografia sintética | Período, frequência e defasagem | Intermediário |
-| AM22 | [Uma separação no céu muda com o meridiano?](05_trigonometry/am22.md) | Astronomia · SDSS | Seno, cosseno e identidades na esfera | Intermediário |
-| AM23 | [Em que parte do ano a superfície supera o limiar?](05_trigonometry/am23.md) | Oceanografia · ICOADS | Modelo sazonal, fase e cruzamentos inversos | Avançado |
-| AM24 | [Quando dois planetas voltam à mesma direção?](05_trigonometry/am24.md) | Astronomia · Exoplanetas | Fase relativa e janelas de alinhamento | Avançado |
-| AM25 | [Um intervalo basta para atender o lote?](06_linear_algebra/am25.md) | Infraestrutura sintética | Uma incógnita e determinante de ordem um | Fundamentos |
-| AM26 | [Um quadro de geração para duas horas](06_linear_algebra/am26.md) | Energia elétrica · OPSD | Soma de matrizes e totais por zona e fonte | Fundamentos |
-| AM27 | [Quantas partidas eram de cada porte?](06_linear_algebra/am27.md) | Logística sintética | Sistema de duas incógnitas e determinante | Intermediário |
-| AM28 | [Duas reservas revelam quantas réplicas existem?](06_linear_algebra/am28.md) | Infraestrutura sintética | Sistemas indeterminados e impossíveis | Intermediário |
-| AM29 | [O que três saldos revelam sobre uma rede?](06_linear_algebra/am29.md) | Energia elétrica · EIA-930 | Dependência linear e circulação em um ciclo | Avançado |
-| AM30 | [Dá para reconstituir as quantidades pelo comprovante?](06_linear_algebra/am30.md) | Comércio sintético | Problema inverso e determinante de ordem três | Avançado |
-| AM31 | [Em que dia a chuva acumulada de Belém chegou à metade do ano?](07_calculus_statistics/am31.md) | Meteorologia · GHCN-Daily | Função acumulada e inversão | Fundamentos |
-| AM32 | [Que reta resume a chuva anual de Belém?](07_calculus_statistics/am32.md) | Meteorologia · GHCN-Daily | Mínimos quadrados e extrapolação | Fundamentos |
-| AM33 | [Quando a chuva mensal de Belém muda mais depressa?](07_calculus_statistics/am33.md) | Meteorologia · GHCN-Daily | Curva periódica e taxa de variação | Intermediário |
-| AM34 | [Quanto dura uma sequência seca em Teresina?](07_calculus_statistics/am34.md) | Meteorologia · GHCN-Daily | Decaimento geométrico e logaritmos | Intermediário |
-| AM35 | [Que chuva de um dia se espera uma vez por século?](07_calculus_statistics/am35.md) | Meteorologia · GHCN-Daily | Período de retorno e extremos | Avançado |
-| AM36 | [A que distância duas estações deixam de compartilhar a chuva?](07_calculus_statistics/am36.md) | Meteorologia · GHCN-Daily Brasil | Correlação, distância e decaimento exponencial | Avançado |
+| ID | Enunciado | Domínio | Assunto | Dificuldade | Modo |
+|---|---|---|---|---|---|
+| AM01 | [Em quais dias a chuva foi medida em Belém?](01_functions/am01.md) | Meteorologia · GHCN-Daily | Domínio observado e imagem discreta | Fundamentos | Caderno |
+| AM02 | [O mesmo orçamento em três datas](01_functions/am02.md) | Preços · CPI-U | Composição e reversibilidade | Fundamentos | Caderno |
+| AM03 | [A que pressão a água tinha essa temperatura?](01_functions/am03.md) | Oceanografia · Argo | Inversão local de um perfil | Intermediário | Caderno e função própria |
+| AM04 | [Quanto do percurso ainda falta?](02_polynomials/am04.md) | Logística sintética | Reta, coeficientes e zero | Fundamentos | Caderno |
+| AM05 | [Quantas unidades pagam a abertura da banca?](02_polynomials/am05.md) | Comércio sintético | Ponto de equilíbrio e domínio inteiro | Fundamentos | Caderno |
+| AM06 | [O pico solar caiu entre duas leituras?](02_polynomials/am06.md) | Energia elétrica · OPSD | Vértice e interpolação quadrática | Intermediário | Caderno |
+| AM07 | [Uma camada da mesma espessura em dois mundos](02_polynomials/am07.md) | Astronomia · Exoplanetas | Escala cúbica e diferenças de volumes | Intermediário | Caderno |
+| AM08 | [Qual desconto está embutido na oferta?](02_polynomials/am08.md) | Finanças sintéticas | Polinômio de desconto e raiz admissível | Avançado | Caderno e função própria |
+| AM09 | [Uma taxa para vinte anos de população](03_exponential_logarithmic/am09.md) | Demografia · WDI | Crescimento por fator anual constante | Fundamentos | Caderno |
+| AM10 | [O espaçamento entre as cores de um espectro](03_exponential_logarithmic/am10.md) | Astronomia · SDSS | Escala logarítmica e razão entre comprimentos | Fundamentos | Caderno |
+| AM11 | [O que uma diferença de magnitudes representa?](03_exponential_logarithmic/am11.md) | Sismologia · ComCat | Diferenças de logaritmos e razões físicas | Intermediário | Caderno |
+| AM12 | [Quanto vale receber mais tarde?](03_exponential_logarithmic/am12.md) | Finanças sintéticas | Decaimento e horizonte de desconto | Intermediário | Caderno |
+| AM13 | [Que patamar a queda da carga sugere?](03_exponential_logarithmic/am13.md) | Energia elétrica · OPSD | Decaimento até um patamar desconhecido | Avançado | Caderno |
+| AM14 | [Quanto uma fonte Gaia se desloca no plano do céu?](04_geometry/am14.md) | Astronomia · Gaia | Triângulo retângulo e deslocamento angular | Fundamentos | Caderno |
+| AM15 | [O ponto mais próximo do epicentro](04_geometry/am15.md) | Sismologia · ComCat | Altura e projeções na hipotenusa | Intermediário | Caderno |
+| AM16 | [Duas células de dois graus têm a mesma largura?](04_geometry/am16.md) | Oceanografia · ICOADS | Arcos de paralelo e de meridiano | Intermediário | Caderno |
+| AM17 | [Em que parte da órbita estamos?](05_trigonometry/am17.md) | Astronomia · Exoplanetas | Voltas, graus, radianos e frequência | Fundamentos | Caderno |
+| AM18 | [Que rumo tem a corrente?](05_trigonometry/am18.md) | Oceanografia sintética | Funções trigonométricas inversas e quadrantes | Fundamentos | Caderno |
+| AM19 | [Quando ocorre a mínima do dia?](05_trigonometry/am19.md) | Meteorologia sintética | Amplitude, linha média e fase diária | Fundamentos | Caderno |
+| AM20 | [Quanta deriva produz um metro de avanço?](05_trigonometry/am20.md) | Oceanografia sintética | Tangente, secante, cossecante e cotangente | Intermediário | Caderno |
+| AM21 | [Quanto a maré se atrasa rio adentro?](05_trigonometry/am21.md) | Oceanografia sintética | Período, frequência e defasagem | Intermediário | Caderno e função própria |
+| AM22 | [Uma separação no céu muda com o meridiano?](05_trigonometry/am22.md) | Astronomia · SDSS | Seno, cosseno e identidades na esfera | Intermediário | Caderno |
+| AM23 | [Em que parte do ano a superfície supera o limiar?](05_trigonometry/am23.md) | Oceanografia · ICOADS | Modelo sazonal, fase e cruzamentos inversos | Avançado | Caderno |
+| AM24 | [Quando dois planetas voltam à mesma direção?](05_trigonometry/am24.md) | Astronomia · Exoplanetas | Fase relativa e janelas de alinhamento | Avançado | Caderno |
+| AM25 | [Como dividir um lote entre duas réplicas?](06_linear_algebra/am25.md) | Infraestrutura sintética | Taxas somadas, sistema 2×2 e determinante | Fundamentos | Caderno |
+| AM26 | [Um quadro de geração para duas horas](06_linear_algebra/am26.md) | Energia elétrica · OPSD | Soma de matrizes e totais por zona e fonte | Fundamentos | Caderno |
+| AM27 | [Quantas partidas eram de cada porte?](06_linear_algebra/am27.md) | Logística sintética | Sistema de duas incógnitas e determinante | Intermediário | Caderno |
+| AM28 | [Duas reservas revelam quantas réplicas existem?](06_linear_algebra/am28.md) | Infraestrutura sintética | Sistemas indeterminados e impossíveis | Intermediário | Caderno |
+| AM29 | [O que três saldos revelam sobre uma rede?](06_linear_algebra/am29.md) | Energia elétrica · EIA-930 | Dependência linear e circulação em um ciclo | Avançado | Caderno |
+| AM30 | [Dá para reconstituir as quantidades pelo comprovante?](06_linear_algebra/am30.md) | Comércio sintético | Problema inverso e determinante de ordem três | Avançado | Caderno |
+| AM31 | [Em que dia a chuva acumulada de Belém chegou à metade do ano?](07_calculus_statistics/am31.md) | Meteorologia · GHCN-Daily | Função acumulada e inversão | Fundamentos | Caderno |
+| AM32 | [Que reta resume a chuva anual de Belém?](07_calculus_statistics/am32.md) | Meteorologia · GHCN-Daily | Mínimos quadrados e extrapolação | Fundamentos | Caderno e função própria |
+| AM33 | [Quando a chuva mensal de Belém muda mais depressa?](07_calculus_statistics/am33.md) | Meteorologia · GHCN-Daily | Curva periódica e taxa de variação | Intermediário | Caderno e função própria |
+| AM34 | [Quanto dura uma sequência seca em Teresina?](07_calculus_statistics/am34.md) | Meteorologia · GHCN-Daily | Decaimento geométrico e logaritmos | Intermediário | Caderno e função própria |
+| AM35 | [Que chuva de um dia se espera uma vez por século?](07_calculus_statistics/am35.md) | Meteorologia · GHCN-Daily | Período de retorno e extremos | Avançado | Caderno e função própria |
+| AM36 | [A que distância duas estações deixam de compartilhar a chuva?](07_calculus_statistics/am36.md) | Meteorologia · GHCN-Daily Brasil | Correlação, distância e decaimento exponencial | Avançado | Caderno e função própria |
 
 ## Dicionários de dados
 
