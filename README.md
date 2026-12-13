@@ -199,3 +199,7 @@ unshare -Urn .venv/bin/python tests/real_data_acceptance.py
 ```
 
 O histórico de lotes, validações e pendências está em [Próximas etapas](docs/proximas-etapas.md).
+
+## Licença
+
+O código, os enunciados e a documentação estão sob a [licença MIT](LICENSE). Os dados das fontes reais não fazem parte do repositório e seguem os termos de cada origem, registrados no dicionário correspondente.
