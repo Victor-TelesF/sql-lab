@@ -4,6 +4,8 @@ Escolha uma pergunta, explore o banco e registre sua investigação. Os identifi
 
 Consulte os [desafios com dados reais](real/README.md) para investigar catálogos sísmicos, viagens de táxi e perfis oceânicos.
 
+Para praticar painéis sobre os mesmos dados, siga a [trilha de Power BI](powerbi/README.md).
+
 ## Comércio
 
 O perfil indicado é o menor previsto para a investigação na carga de comércio v3. Nos desafios híbridos, a preparação em SQL alimenta uma segunda etapa de análise. Nos livres, escolha a ferramenta.

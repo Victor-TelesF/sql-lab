@@ -16,4 +16,6 @@ Em infraestrutura, o SQL confere reservas, grade das sondas, cobertura das métr
 
 Em benchmark, o SQL confere a grade por minuto, a concentração nas contas mais ativas, a cobertura das contas raras em cada intervalo de dez minutos e a população de falhas. O protocolo também verifica igualdade entre os resultados das duas configurações medidas. [Protocolo de benchmark](../docs/benchmark.md)
 
+Na trilha de Power BI, `powerbi.sql` recalcula os pontos de controle dos enunciados PB01 a PB12 em consultas somente leitura. [Guia de conexão](../docs/powerbi.md)
+
 Registre hipóteses, unidades, conferências e limitações em [investigation/](../investigation/). Resultados numéricos não são exibidos automaticamente. Guarde suas resoluções em [solutions/](../solutions/).

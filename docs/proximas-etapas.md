@@ -1,5 +1,13 @@
 # Próximas etapas do SQL Lab
 
+## Power BI · lote de 13/12/2026
+
+A trilha de Power BI reúne PB01 a PB12 sobre dados já carregados: quatro de Fundamentos (CPI-U, World Bank, MRTS e NHTSA), três de Investigação (comércio sintético e ComCat) e cinco Avançados (controle de acesso por região, GHCN Brasil, EIA-930 e duas sobre as 41 milhões de corridas do TLC). Cada enunciado traz a pergunta, as regras, a entrega e um ponto de controle estrutural. O guia de conexão indica as tabelas de cada desafio e os passos no Power BI Desktop. [Catálogo da trilha](../challenges/powerbi/README.md) · [Guia de conexão](powerbi.md)
+
+No Windows, `Test-NetConnection localhost -Port 5502` retornou `True` com o `sql-lab-study` no ar, e o Power BI Desktop aparece instalado. O servidor de estudo responde com SSL desligado. A conferência `validation/powerbi.sql` passou nos 27 pontos de controle, entre eles 260.634 pedidos concluídos, 8.735.509 observações do GHCN Brasil, 61 autoridades com 8.784 horas na EIA-930 e 41.169.720 corridas, 56 delas com embarque fora de 2024. Não foi feita conexão real pelo Power BI nesta rodada, e os resultados das perguntas não têm valores de referência.
+
+Próxima ação: conectar o Power BI Desktop pelo guia, carregar o PB01 e conferir os 120 meses. Depois, registrar os valores de referência das perguntas de comércio (PB05 e PB06), que podem reaproveitar a solução do C05.
+
 ## Matemática aplicada · reestruturação de 12/12/2026
 
 Os 36 enunciados da trilha, AM01 a AM36 em sete temas, passaram a seguir três etapas. Em Dados, a consulta extrai os valores de entrada e um ponto de controle indica quantos valores esperar. Em Matemática, as contas são feitas no caderno ou com funções próprias, sem rotinas prontas de ajuste, interpolação, busca de raízes ou resolução de sistemas. Em Conferência, o resultado é confrontado com um valor reservado ou recalculado por consulta. Cada enunciado declara o modo: 28 são de Caderno e 8 são de Caderno e função própria. As contagens por nível continuam em 14 de Fundamentos, 14 Intermediários e 8 Avançados. [Catálogo de matemática aplicada](../challenges/applied_math/README.md)

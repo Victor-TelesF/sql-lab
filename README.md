@@ -1,6 +1,6 @@
 # SQL Lab
 
-Laboratório privado de investigação com SQL, bancos de dados e computação científica. O ambiente combina **PostgreSQL 17**, **DuckDB**, **Parquet** e formatos científicos nativos (**NetCDF**, **FITS**, **VOTable**, **MRT**, **XLSX**, **JSON**, **XML** e **CSV**) em **234 desafios** distribuídos entre oito domínios sintéticos e 21 recortes de dados reais. Há mais 36 exercícios na [trilha de matemática aplicada](challenges/applied_math/README.md).
+Laboratório privado de investigação com SQL, bancos de dados e computação científica. O ambiente combina **PostgreSQL 17**, **DuckDB**, **Parquet** e formatos científicos nativos (**NetCDF**, **FITS**, **VOTable**, **MRT**, **XLSX**, **JSON**, **XML** e **CSV**) em **234 desafios** distribuídos entre oito domínios sintéticos e 21 recortes de dados reais. Há mais 36 exercícios na [trilha de matemática aplicada](challenges/applied_math/README.md). Há também 12 desafios de painéis na [trilha de Power BI](challenges/powerbi/README.md).
 
 [Desafios sintéticos](challenges/README.md) · [Desafios com dados reais](challenges/real/README.md) · [Dicionário sintético](docs/data-dictionary.md) · [Catálogo de fontes reais](docs/datasets/README.md) · [Operação das fontes reais](docs/datasets/operations.md) · [Ponto de retomada](docs/proximas-etapas.md)
 
