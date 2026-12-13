@@ -121,3 +121,75 @@ def prepare(snapshot_id):
 
 def validate():
     return _validate(snapshots.current_snapshot(SOURCE, verify=True))
+
+
+# PostgreSQL copy: same columns and types as the materialisation of 06/12/2026.
+PG_COLUMNS = (
+    ("vendorid", "VendorID", "integer"), ("tpep_pickup_datetime", "tpep_pickup_datetime", "timestamp"),
+    ("tpep_dropoff_datetime", "tpep_dropoff_datetime", "timestamp"), ("passenger_count", "passenger_count", "bigint"),
+    ("trip_distance", "trip_distance", "double precision"), ("ratecodeid", "RatecodeID", "bigint"),
+    ("store_and_fwd_flag", "store_and_fwd_flag", "text"), ("pulocationid", "PULocationID", "integer"),
+    ("dolocationid", "DOLocationID", "integer"), ("payment_type", "payment_type", "bigint"),
+    ("fare_amount", "fare_amount", "double precision"), ("extra", "extra", "double precision"),
+    ("mta_tax", "mta_tax", "double precision"), ("tip_amount", "tip_amount", "double precision"),
+    ("tolls_amount", "tolls_amount", "double precision"),
+    ("improvement_surcharge", "improvement_surcharge", "double precision"),
+    ("total_amount", "total_amount", "double precision"),
+    ("congestion_surcharge", "congestion_surcharge", "double precision"),
+    ("airport_fee", "Airport_fee", "double precision"),
+)
+
+
+def publish_postgres(snapshot_id):
+    """Copy a published snapshot into the PostgreSQL schema tlc in one transaction.
+
+    Connection settings come from the libpq environment (PGHOST, PGUSER, ...).
+    An existing tlc schema is left untouched.
+    """
+    import json
+    from tempfile import TemporaryDirectory
+
+    import psycopg
+
+    snapshot = snapshots.read_snapshot(SOURCE, snapshot_id)
+    year = snapshot.parameters["year"]
+    months = sorted((file for file in snapshot.files if "month" in file), key=lambda file: file["month"])
+    names = ", ".join(name for name, _, _ in PG_COLUMNS) + ", source_month"
+    source = ", ".join(origin for _, origin, _ in PG_COLUMNS)
+    expected = 0
+    with _database() as db, psycopg.connect("") as pg, TemporaryDirectory() as temporary:
+        cursor = pg.cursor()
+        if cursor.execute("SELECT to_regclass('tlc.dataset') IS NOT NULL").fetchone()[0]:
+            return dict(snapshot_id=snapshot_id, postgres="preservada")
+        cursor.execute("CREATE SCHEMA IF NOT EXISTS tlc")
+        cursor.execute("CREATE TABLE tlc.yellow_trips ("
+                       + ", ".join(f"{name} {kind}" for name, _, kind in PG_COLUMNS) + ", source_month text)")
+        cursor.execute("CREATE TABLE tlc.taxi_zones (locationid integer PRIMARY KEY, borough text, "
+                       "zone text, service_zone text)")
+        cursor.execute("CREATE TABLE tlc.dataset (snapshot_id text NOT NULL, manifest jsonb NOT NULL)")
+        csv = f"{temporary}/month.csv"
+        for file in months:
+            label = f"{year}-{file['month']:02}"
+            path = str(snapshot.directory / file["name"])
+            expected += db.execute("SELECT count(*) FROM read_parquet(?)", [path]).fetchone()[0]
+            db.execute(f"COPY (SELECT {source}, '{label}' FROM read_parquet('{path}')) "
+                       f"TO '{csv}' (FORMAT csv, HEADER false, NULL '')")
+            with cursor.copy(f"COPY tlc.yellow_trips ({names}) FROM STDIN (FORMAT csv, NULL '')") as copy, \
+                    open(csv, "rb") as stream:
+                while chunk := stream.read(1 << 20):
+                    copy.write(chunk)
+            print(f"tlc: mês {label} copiado para o PostgreSQL.", flush=True)
+        zones = str(snapshot.directory / ZONES)
+        db.execute(f"COPY (SELECT LocationID::INTEGER, Borough, Zone, service_zone FROM read_csv('{zones}', header=true)) "
+                   f"TO '{csv}' (FORMAT csv, HEADER false, NULL '')")
+        with cursor.copy("COPY tlc.taxi_zones FROM STDIN (FORMAT csv, NULL '')") as copy, open(csv, "rb") as stream:
+            copy.write(stream.read())
+        loaded = cursor.execute("SELECT count(*) FROM tlc.yellow_trips").fetchone()[0]
+        if loaded != expected:
+            raise ValueError(f"Cópia do TLC divergente: {loaded} linhas no PostgreSQL, {expected} nos Parquet.")
+        cursor.execute("INSERT INTO tlc.dataset VALUES (%s, %s::jsonb)", [snapshot_id, json.dumps(snapshot.manifest)])
+        pg.commit()
+        pg.autocommit = True
+        cursor.execute("ANALYZE tlc.yellow_trips")
+        cursor.execute("ANALYZE tlc.taxi_zones")
+    return dict(snapshot_id=snapshot_id, postgres="carregada", trips=loaded)

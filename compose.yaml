@@ -32,10 +32,12 @@ services:
       PGOPTIONS: "-c sql_lab.preserve_published=on"
       SQL_LAB_PSQL_DIRECT: "1"
       SQL_LAB_DATA_ROOT: /data
+      SQL_LAB_REAL_DATA: ${SQL_LAB_REAL_DATA:-basic}
     volumes:
       - type: bind
         source: ${SQL_LAB_DATA_ROOT:-./data}
         target: /data
-        read_only: true
+        bind:
+          create_host_path: true
 volumes:
   lab_data:

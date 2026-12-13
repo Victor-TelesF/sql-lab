@@ -24,8 +24,10 @@ bea = [
 
 [dependency-groups]
 bootstrap = [
+    "duckdb",
     "netcdf4",
     "numpy",
+    "psycopg[binary]",
     "python-calamine>=0.10.0",
 ]
 

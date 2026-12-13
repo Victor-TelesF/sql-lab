@@ -33,10 +33,10 @@ Os visuais de mapa vêm desativados em algumas instalações. Ative-os em **Arqu
 As corridas do NYC TLC também estão em Parquet, um arquivo por mês, e numa cópia DuckDB. O Windows lê os Parquet pelo caminho de rede do WSL, com o conector **Parquet** ou **Pasta**:
 
 ```text
-\\wsl.localhost\Ubuntu\home\victor\Dev\sql-lab\data\tlc\snapshots\<snapshot>\
+\\wsl.localhost\<distribuição>\<caminho do clone>\data\tlc\snapshots\<snapshot>\
 ```
 
-O snapshot instalado está no [dicionário do TLC](datasets/tlc.md). O Power BI não tem conector nativo para DuckDB; para usá-lo é preciso instalar o driver ODBC do DuckDB no Windows.
+Troque `<distribuição>` pelo nome da distribuição WSL (por exemplo `Ubuntu`) e `<caminho do clone>` pela pasta do repositório. O identificador do snapshot está em `data/tlc/current`. O Power BI não tem conector nativo para DuckDB; para usá-lo é preciso instalar o driver ODBC do DuckDB no Windows.
 
 ## Tabelas por desafio
 

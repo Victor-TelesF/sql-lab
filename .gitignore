@@ -15,3 +15,7 @@ workspace/exploracao
 *.log
 .DS_Store
 /sql_lab_backup.sql
+
+# Notas e prompts pessoais
+workspace/prompt-notion-paginas.md
+workspace/powerbi/

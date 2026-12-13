@@ -1582,8 +1582,10 @@ sdss = [
 
 [package.dev-dependencies]
 bootstrap = [
+    { name = "duckdb" },
     { name = "netcdf4" },
     { name = "numpy" },
+    { name = "psycopg", extra = ["binary"] },
     { name = "python-calamine" },
 ]
 
@@ -1608,8 +1610,10 @@ provides-extras = ["argo", "sdss", "ris", "bea"]
 
 [package.metadata.requires-dev]
 bootstrap = [
+    { name = "duckdb" },
     { name = "netcdf4" },
     { name = "numpy" },
+    { name = "psycopg", extras = ["binary"] },
     { name = "python-calamine", specifier = ">=0.10.0" },
 ]
 

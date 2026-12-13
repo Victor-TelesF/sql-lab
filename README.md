@@ -1,163 +1,201 @@
 # SQL Lab
 
-Laboratório privado de investigação com SQL, bancos de dados e computação científica. O ambiente combina **PostgreSQL 17**, **DuckDB**, **Parquet** e formatos científicos nativos (**NetCDF**, **FITS**, **VOTable**, **MRT**, **XLSX**, **JSON**, **XML** e **CSV**) em **234 desafios** distribuídos entre oito domínios sintéticos e 21 recortes de dados reais. Há mais 36 exercícios na [trilha de matemática aplicada](challenges/applied_math/README.md). Há também 12 desafios de painéis na [trilha de Power BI](challenges/powerbi/README.md).
+Um laboratório para praticar SQL, análise de dados e painéis com dados de verdade. Ele sobe um **PostgreSQL 17** no Docker já preenchido com oito domínios sintéticos e recortes de fontes públicas, como terremotos do USGS, energia elétrica dos EUA, chuva no Brasil e 41 milhões de corridas de táxi de Nova York. Para os arquivos fora do banco, o laboratório usa **DuckDB**, **Parquet** e formatos científicos como **NetCDF** e **FITS**.
 
-[Desafios sintéticos](challenges/README.md) · [Desafios com dados reais](challenges/real/README.md) · [Dicionário sintético](docs/data-dictionary.md) · [Catálogo de fontes reais](docs/datasets/README.md) · [Operação das fontes reais](docs/datasets/operations.md) · [Ponto de retomada](docs/proximas-etapas.md)
+São **234 desafios** de SQL, mais 36 exercícios de [matemática aplicada](challenges/applied_math/README.md) e 12 de [Power BI](challenges/powerbi/README.md). Os enunciados trazem a pergunta e as regras, e as técnicas ficam por sua conta.
+
+[Desafios sintéticos](challenges/README.md) · [Desafios com dados reais](challenges/real/README.md) · [Power BI](challenges/powerbi/README.md) · [Dicionário sintético](docs/data-dictionary.md) · [Catálogo de fontes reais](docs/datasets/README.md)
 
 ## Começar
 
-Com o **Docker Compose v2** e os snapshots locais em `data/`, execute o comando na raiz do repositório.
+Você precisa de **Git** e **Docker** com Compose v2. No Windows, use o Docker Desktop ou o Docker dentro do WSL2. A carga padrão ocupa cerca de 3 GB.
 
 ```bash
+git clone https://github.com/Victor-TelesF/sql-lab.git
+cd sql-lab
+cp .env.example .env
 docker compose up -d --build
 ```
 
-O serviço `bootstrap` carrega os oito domínios sintéticos no perfil `large` com semente `2026` e publica os 12 recortes reais do PostgreSQL que estiverem faltando. Para aguardar o fim da carga, use `docker compose wait bootstrap`. [Operação e recuperação](docs/datasets/operations.md#abrir-o-laboratório-preparado)
+O `docker compose up` sobe o banco e roda o serviço `bootstrap`, que prepara os dados sozinho:
 
-Para usar a CLI sintética, basta ter Python 3.10+ no host e o Docker. O perfil padrão da CLI é `small`.
+1. cria os schemas e gera os oito domínios sintéticos no perfil `large`, com semente `2026`;
+2. baixa das origens oficiais as fontes reais escolhidas e as publica no PostgreSQL;
+3. confere a integridade e mostra um resumo do que foi carregado, preservado, pulado ou que falhou.
+
+Acompanhe a carga e espere o fim com:
 
 ```bash
-python3 lab.py up
-python3 lab.py sql
+docker compose logs -f bootstrap
+docker compose wait bootstrap
 ```
 
-Para conectar uma extensão ou cliente SQL (como no VS Code):
-- **Servidor:** `localhost`
-- **Porta:** `5502`
-- **Banco:** `sql_lab`
-- **Usuário:** `lab`
-- **Senha:** `sql_lab_local_only`
+Num teste com clone novo, a primeira carga levou cerca de 8 minutos na opção padrão, incluindo o build das imagens; o tempo varia com a máquina e a conexão. As fontes já carregadas ficam no volume do banco: subir de novo é rápido e não baixa nada outra vez.
 
-Essas credenciais são exclusivas do laboratório local. Opcionalmente copie `.env.example` para `.env` antes da primeira execução para alterar porta, projeto Compose ou credenciais.
+### Escolher os dados reais
 
-Salve suas tentativas em `workspace/desafios/<domínio>/<id>/`, por exemplo `workspace/desafios/commerce/c08/c08.sql`, e consultas soltas em `workspace/exploracao/`. Essas pastas são locais e ignoradas pelo Git (crie-as quando precisar). Soluções que você considerar boas vão para `solutions/<id>.sql`, que é versionada. Para executar um arquivo SQL no PostgreSQL:
+Defina `SQL_LAB_REAL_DATA` no `.env` antes do `docker compose up`:
+
+| Valor | O que entra no banco | Espaço aproximado |
+|---|---|---|
+| `basic` (padrão) | ComCat, EIA-930, GHCN de 6 estações, BEA, exoplanetas, Banco Mundial e MRTS | 3 GB |
+| `full` | `basic` mais GHCN Brasil (3.219 estações), Core Argo e as 41 milhões de corridas do TLC | 17 GB |
+| `none` | só os domínios sintéticos | 1 GB |
+| lista | as fontes que você escrever, separadas por vírgula, por exemplo `comcat,world_bank,tlc` | varia |
+
+Quatro fontes exigem arquivos baixados à mão e são puladas com aviso quando eles faltam: `sec` ([como obter](docs/datasets/sec.md)), `bls_cpi` ([como obter](docs/datasets/bls-cpi.md)), `nhtsa` ([como obter](docs/datasets/nhtsa.md)) e `m3` ([como obter](docs/datasets/m3.md)). O M3 aceita só a edição avaliada, que o Census já substituiu. Coloque os arquivos onde o dicionário indica e rode `docker compose up bootstrap` de novo.
+
+As origens publicam revisões. Quando o download devolve uma versão diferente da documentada, o log avisa, e algumas contagens dos dicionários e enunciados podem não bater exatamente.
+
+## Conectar
+
+| Campo | Valor |
+|---|---|
+| Servidor | `localhost` |
+| Porta | `5502` |
+| Banco | `sql_lab` |
+| Usuário | `lab` |
+| Senha | `sql_lab_local_only` |
+
+São os valores do `.env.example`, que você pode trocar antes da primeira subida. O banco só aceita conexões da própria máquina. Funciona com DBeaver, a extensão PostgreSQL do VS Code, `psql` ou qualquer cliente SQL. Para abrir um `psql` sem instalar nada:
+
+```bash
+docker compose exec postgres psql -U lab -d sql_lab
+```
+
+Para o Power BI, siga o [guia de conexão](docs/powerbi.md).
+
+## Por onde começar
+
+- **SQL desde o início:** os desafios de [comércio](challenges/README.md#comércio), na ordem C01, C02, C03…
+- **Dados reais:** o [catálogo de desafios reais](challenges/real/README.md), um bloco por fonte, cada um com o seu dicionário.
+- **Painéis:** a [trilha de Power BI](challenges/powerbi/README.md), do PB01 ao PB12.
+
+Guarde suas tentativas em `workspace/desafios/<domínio>/<id>/`, por exemplo `workspace/desafios/commerce/c08/c08.sql`, e consultas soltas em `workspace/exploracao/`. Essas pastas ficam fora do Git. Para executar um arquivo SQL:
 
 ```bash
 python3 lab.py run workspace/desafios/commerce/c08/c08.sql
 ```
 
-## Ambiente científico e dados reais
+## Comandos do dia a dia
 
-Com [uv](https://docs.astral.sh/uv/) e Python 3.13, sincronize o ambiente local para usar o JupyterLab e a CLI de dados reais.
+```bash
+python3 lab.py status      # o que está carregado
+python3 lab.py validate    # integridade dos domínios sintéticos
+python3 lab.py sql         # abre o psql
+docker compose down        # desliga e preserva os dados
+```
+
+`docker compose down -v` apaga o volume do banco; a próxima subida carrega tudo de novo. Para trabalhar com outro perfil ou domínio sintético, veja `python3 lab.py up --help` e a seção [Domínios sintéticos](#domínios-sintéticos).
+
+### Problemas comuns
+
+- **Porta 5502 ocupada:** troque `POSTGRES_PORT` no `.env`.
+- **Uma fonte real falhou:** o resumo no fim do log mostra qual. Normalmente é rede ou uma origem fora do ar; rode `docker compose up bootstrap` para tentar de novo. As fontes já carregadas são preservadas.
+- **Recomeçar do zero:** `docker compose down -v` apaga o banco. Os downloads ficam em `data/`; apague a pasta para baixar tudo de novo. No Linux, se o sistema recusar porque os arquivos foram gravados pelo contêiner, use `sudo rm -rf data`.
+
+## Ambiente Python e arquivos fora do banco
+
+Para os notebooks, a CLI das fontes reais e as fontes em Parquet, DuckDB e formatos científicos, instale o [uv](https://docs.astral.sh/uv/) e sincronize o ambiente com Python 3.13:
 
 ```bash
 uv sync --locked --extra argo --extra sdss --extra ris --extra bea
-```
-
-Para explorar os arquivos colunares, espectros, perfis oceânicos e notebooks em `workspace/`, inicie o JupyterLab:
-
-```bash
 .venv/bin/jupyter lab
 ```
 
-Para desenhar séries, distribuições, funções, campos vetoriais e superfícies em scripts ou notebooks, use `ChartBuilder` e `ChartStyle` do pacote `sql_lab_tools.visualization`. [Guia e exemplos de visualização](docs/visualization.md)
-
-Para baixar, preparar e validar localmente uma fonte real (armazenada em `data/`, ignorado pelo Git, ou no caminho definido em `SQL_LAB_DATA_ROOT`):
+Para baixar, preparar e validar uma fonte real pela linha de comando, por exemplo uma que fica fora do PostgreSQL:
 
 ```bash
-SNAPSHOT=$(uv run --no-sync python -m real_data comcat acquire)
-uv run --offline --no-sync python -m real_data comcat prepare "$SNAPSHOT"
-uv run --offline --no-sync python -m real_data comcat validate
+SNAPSHOT=$(uv run --no-sync python -m real_data gaia acquire)
+uv run --offline --no-sync python -m real_data gaia prepare "$SNAPSHOT"
+uv run --offline --no-sync python -m real_data gaia validate
 ```
 
-Consulte [Operação das fontes reais](docs/datasets/operations.md) para detalhes de manutenção e particularidades de aquisição offline (como `sec`, `mrts`, `m3`, `icoads`, `bls_cpi` e `nhtsa`).
+Os dados ficam em `data/`, fora do Git, ou no caminho de `SQL_LAB_DATA_ROOT`. Para desenhar séries, distribuições e superfícies, use `sql_lab_tools.visualization`. [Operação das fontes reais](docs/datasets/operations.md) · [Guia de visualização](docs/visualization.md)
 
-### Fontes reais disponíveis (21 recortes · 84 desafios)
+## Fontes reais
 
-#### PostgreSQL
+O repositório não traz dados: cada fonte é baixada da origem oficial na sua máquina. O dicionário de cada uma registra a procedência, a licença ou os termos de uso e a forma de citar. Ao publicar algo feito com esses dados, cite a fonte original.
 
-| Fonte (`real_data`) | Área | Recorte disponível | Dicionário |
+### No PostgreSQL
+
+| Fonte | Área | Recorte | Carga | Dicionário |
+|---|---|---|---|---|
+| `comcat` · USGS ComCat | Sismologia | Sismos de magnitude 4,5 ou mais no mundo (2020–2024) | `basic` | [comcat.md](docs/datasets/comcat.md) |
+| `eia930` · EIA-930 | Energia elétrica | Balanço, geração e intercâmbio horário das autoridades elétricas dos EUA (2024) | `basic` | [eia930.md](docs/datasets/eia930.md) |
+| `ghcn` · GHCN-Daily | Meteorologia | Chuva e temperatura diária em 6 estações brasileiras (1991–2020) | `basic` | [ghcn.md](docs/datasets/ghcn.md) |
+| `bea` · BEA NIPA | Macroeconomia | Revisões do PIB real trimestral dos EUA (2023–2024, 24 divulgações) | `basic` | [bea.md](docs/datasets/bea.md) |
+| `exoplanets` · NASA Exoplanet Archive | Astronomia | 4.061 planetas confirmados de 3.403 estrelas (2015–2024) | `basic` | [exoplanets.md](docs/datasets/exoplanets.md) |
+| `world_bank` · WDI | Economia e demografia | População, expectativa de vida e PIB por habitante em 6 países latino-americanos (2000–2024) | `basic` | [world-bank.md](docs/datasets/world-bank.md) |
+| `mrts` · Census MRTS | Varejo | Vendas mensais dos EUA por setor, com e sem ajuste sazonal (2018–2024) | `basic` | [mrts.md](docs/datasets/mrts.md) |
+| `m3` · Census M3 | Indústria | Pedidos, embarques e estoques mensais dos EUA (2018–2025) | manual | [m3.md](docs/datasets/m3.md) |
+| `sec` · SEC EDGAR/XBRL | Finanças corporativas | Fatos anuais de Apple e General Electric (2022–2024) | manual | [sec.md](docs/datasets/sec.md) |
+| `bls_cpi` · BLS CPI-U | Preços | Índice de preços ao consumidor dos EUA (2015–2024) | manual | [bls-cpi.md](docs/datasets/bls-cpi.md) |
+| `nhtsa` · NHTSA Recalls | Segurança veicular | Campanhas de recall recebidas nos EUA em 2024 | manual | [nhtsa.md](docs/datasets/nhtsa.md) |
+| `ghcn_br` · GHCN-Daily Brasil | Meteorologia | 3.219 estações brasileiras, 8,7 milhões de linhas (1991–2020) | `full` | [ghcn.md](docs/datasets/ghcn.md#painel-brasileiro-ampliado--ghcn_br-06122026) |
+| `argo` · Core Argo | Oceanografia | Perfis verticais do Atlântico Sul em 2024 | `full` | [argo.md](docs/datasets/argo.md) |
+| `tlc` · NYC TLC | Mobilidade urbana | 41 milhões de corridas de táxi amarelo em 2024 | `full` | [tlc.md](docs/datasets/tlc.md) |
+
+### Em Parquet, DuckDB e formatos científicos
+
+Estas fontes não entram no banco. Baixe e prepare cada uma pela CLI `real_data` mostrada acima.
+
+| Fonte | Área | Recorte e formato | Dicionário |
 |---|---|---|---|
-| `comcat` · USGS ComCat | Sismologia | Sismos globais em janelas fechadas | [comcat.md](docs/datasets/comcat.md) |
-| `argo` · Core Argo GDAC | Oceanografia | Metadados no PostgreSQL e perfis verticais em NetCDF | [argo.md](docs/datasets/argo.md) |
-| `eia930` · EIA-930 | Energia elétrica | Balanço e intercâmbio horário das autoridades elétricas (2024) | [eia930.md](docs/datasets/eia930.md) |
-| `sec` · SEC EDGAR/XBRL | Finanças corporativas | Fatos e relatórios anuais de Apple e General Electric (2022–2024) | [sec.md](docs/datasets/sec.md) |
-| `ghcn` · GHCN-Daily v3 | Meteorologia | Precipitação e temperatura diária em 6 estações brasileiras (1991–2020) | [ghcn.md](docs/datasets/ghcn.md) |
-| `bea` · BEA NIPA | Macroeconomia | Revisões do PIB real trimestral dos EUA (2023–2024, 24 divulgações) | [bea.md](docs/datasets/bea.md) |
-| `exoplanets` · NASA Exoplanet Archive | Astronomia | 4.061 planetas confirmados de 3.403 hospedeiros (2015–2024, estudo local) | [exoplanets.md](docs/datasets/exoplanets.md) |
-| `world_bank` · WDI | Economia e demografia | População, expectativa de vida e PIB per capita em 6 países latino-americanos (2000–2024) | [world-bank.md](docs/datasets/world-bank.md) |
-| `mrts` · U.S. Census MRTS | Vendas no varejo | Estimativas mensais dos EUA por subsetor, com e sem ajuste sazonal (2018–2024) | [mrts.md](docs/datasets/mrts.md) |
-| `bls_cpi` · BLS CPI-U | Preços ao consumidor | Índice geral mensal dos consumidores urbanos dos EUA, sem ajuste sazonal (2015–2024) | [bls-cpi.md](docs/datasets/bls-cpi.md) |
-| `m3` · U.S. Census M3 | Indústria de transformação | Pedidos, embarques e estoques mensais dos EUA em oito categorias (2018–2025) | [m3.md](docs/datasets/m3.md) |
-| `nhtsa` · NHTSA Recalls | Segurança veicular | Campanhas de recall recebidas nos EUA em 2024 | [nhtsa.md](docs/datasets/nhtsa.md) |
+| `sdss` · SDSS DR19 | Astronomia | Placa BOSS 015166: 1.000 registros em Parquet e 32 espectros FITS | [sdss.md](docs/datasets/sdss.md) |
+| `gaia` · Gaia DR3 | Astronomia | Cone de 1° nas Plêiades: 27.536 fontes em Parquet e VOTable | [gaia.md](docs/datasets/gaia.md) |
+| `ris` · RIPE RIS | Redes | 5 minutos do coletor RRC15 em São Paulo, em MRT e Parquet | [ris.md](docs/datasets/ris.md) |
+| `bts` · BTS On-Time | Aviação | Partidas de O’Hare e Midway em janeiro e julho de 2024 | [bts.md](docs/datasets/bts.md) |
+| `cms` · CMS Open Payments | Saúde | Pagamentos gerais em Vermont em 2024 | [cms.md](docs/datasets/cms.md) |
+| `faf` · Freight Analysis Framework | Cargas | Fluxos de 2022 na região de Detroit | [faf.md](docs/datasets/faf.md) |
+| `opsd` · Open Power System Data | Energia elétrica | Carga, solar, eólica e preço horários em 2019 | [opsd.md](docs/datasets/opsd.md) |
+| `icoads` · ICOADS | Oceanografia | Temperatura mensal do mar no Atlântico Sul (2005–2014, NetCDF) | [icoads.md](docs/datasets/icoads.md) |
 
-#### Parquet, DuckDB e formatos científicos
+O [catálogo de fontes](docs/datasets/README.md) lista também as fontes avaliadas e ainda não instaladas.
 
-| Fonte (`real_data`) | Área | Recorte e formato | Dicionário |
-|---|---|---|---|
-| `tlc` · NYC TLC | Mobilidade urbana | Corridas de táxi e zonas em Parquet/DuckDB | [tlc.md](docs/datasets/tlc.md) |
-| `sdss` · SDSS DR19 | Astronomia | Placa BOSS 015166 (1.000 registros em Parquet/DuckDB e 32 espectros FITS) | [sdss.md](docs/datasets/sdss.md) |
-| `gaia` · Gaia DR3 | Astronomia | Cone de 1° nas Plêiades (27.536 fontes em Parquet/DuckDB e VOTable) | [gaia.md](docs/datasets/gaia.md) |
-| `ris` · RIPE RIS | Redes | 5 min do coletor RRC15 em São Paulo (232.087 eventos em MRT e Parquet/DuckDB) | [ris.md](docs/datasets/ris.md) |
-| `bts` · BTS Airline On-Time | Aviação | Partidas de Chicago O’Hare e Midway em jan/jul 2024 (Parquet/DuckDB) | [bts.md](docs/datasets/bts.md) |
-| `cms` · CMS Open Payments | Saúde | Pagamentos gerais em Vermont em 2024 (Parquet/DuckDB) | [cms.md](docs/datasets/cms.md) |
-| `faf` · Freight Analysis Framework | Logística de cargas | FAF6.0 regional de 2022 na região de Detroit (Parquet/DuckDB) | [faf.md](docs/datasets/faf.md) |
-| `opsd` · Open Power System Data | Energia elétrica | Séries horárias de carga, solar, eólica e preço em 2019 (Parquet/DuckDB, estudo local) | [opsd.md](docs/datasets/opsd.md) |
-| `icoads` · ICOADS R3.0.0 | Oceanografia | Temperatura mensal do mar e número de observações em 121 células do Atlântico Sul (2005–2014, NetCDF) | [icoads.md](docs/datasets/icoads.md) |
+## Domínios sintéticos
 
-O [catálogo de fontes reais](docs/datasets/README.md) lista todas as 36 fontes mapeadas para o laboratório, incluindo o piloto do [ALFRED](docs/datasets/alfred-piloto.md) e as fontes ainda apenas catalogadas. Os enunciados ficam em [desafios com dados reais](challenges/real/README.md).
+Os oito domínios são gerados por código, de forma reproduzível pela semente, e contêm armadilhas planejadas para os desafios. O `bootstrap` usa o perfil `large`; a CLI permite outros perfis por domínio.
 
-## Domínios sintéticos e uso cotidiano
+| Domínio | Desafios | Cenário | Referências |
+|---|---:|---|---|
+| `commerce` | 23 | Clientes, pedidos, pagamentos, estornos, entregas e sazonalidade | [Dicionário](docs/data-dictionary.md#comércio) · [Desafios](challenges/README.md#comércio) |
+| `telemetry` | 19 | Sensores, lotes de ingestão, retransmissões, conflitos e reprocessamento | [Dicionário](docs/data-dictionary.md#telemetria) · [Desafios](challenges/README.md#telemetria) |
+| `finance` | 23 | Fluxo de caixa, juros, desconto, indexação e inflação | [Dicionário](docs/data-dictionary.md#finanças-e-economia) · [Desafios](challenges/README.md#finanças-e-economia) |
+| `weather` | 18 | Temperatura, umidade, chuva e qualidade (2023–2025) | [Dicionário](docs/data-dictionary.md#meteorologia) · [Desafios](challenges/README.md#meteorologia) |
+| `ocean` | 17 | Maré, propagação em transectos e correntes | [Dicionário](docs/data-dictionary.md#oceanografia) · [Desafios](challenges/README.md#oceanografia) |
+| `logistics` | 18 | Rotas, filas de transferência, prazos e capacidade | [Dicionário](docs/data-dictionary.md#logística-e-operações) · [Desafios](challenges/README.md#logística-e-operações) |
+| `infra` | 17 | Reservas, demanda, latência e disponibilidade | [Dicionário](docs/data-dictionary.md#infraestrutura-computacional) · [Desafios](challenges/README.md#infraestrutura-computacional) |
+| `benchmark` | 15 | Seletividade, planos de execução e custo de índices | [Dicionário](docs/data-dictionary.md#benchmark-e-otimização) · [Desafios](challenges/README.md#benchmark-e-otimização) · [Protocolo](docs/benchmark.md) |
 
-```bash
-python3 lab.py status
-python3 lab.py validate
-python3 lab.py down
-```
+| Perfil | Clientes | Pedidos | Posições de telemetria | Contratos | Estações | Eventos de benchmark |
+|---|---:|---:|---:|---:|---:|---:|
+| `small` | 300 | 1.200 | 9.600 | 240 | 4 | 20.000 |
+| `medium` | 3.000 | 30.000 | 120.000 | 4.000 | 16 | 500.000 |
+| `large` | 12.000 | 300.000 | 1.200.000 | 40.000 | 96 | 4.000.000 |
 
-`down` preserva os volumes de dados. `up` com a mesma escala e semente mantém os dados existentes; para mudar escala ou semente, use `seed --replace`. `validate` verifica a integridade e os cenários de estudo.
-
-Para trabalhar com um único domínio, passe `--domain` (`commerce`, `telemetry`, `finance`, `weather`, `ocean`, `logistics`, `infra` ou `benchmark`) em `up`, `migrate`, `seed`, `validate` e `status`:
-
-```bash
-python3 lab.py up --domain commerce
-python3 lab.py status --domain commerce
-python3 lab.py up --domain finance --scale medium
-python3 lab.py validate --domain finance
-```
-
-| Escala | Clientes | Pedidos | Posições de telemetria antes das falhas | Carteiras | Contratos financeiros | Estações meteorológicas | Transectos oceânicos | Redes logísticas | Hosts de infraestrutura | Eventos de benchmark |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `small` | 300 | 1.200 | 9.600 | 12 | 240 | 4 | 1 | 1 | 2 | 20.000 |
-| `medium` | 3.000 | 30.000 | 120.000 | 100 | 4.000 | 16 | 6 | 16 | 16 | 500.000 |
-| `large` | 12.000 | 300.000 | 1.200.000 | 1.000 | 40.000 | 96 | 40 | 128 | 128 | 4.000.000 |
-
-`small` é o perfil padrão. Escolha `medium` ou `large` por domínio quando a investigação exigir mais volume ou teste de desempenho. A referência de armazenamento para persistência de bancos, arquivos de estudo e índices é de aproximadamente 60 GB. [Medição dos perfis sintéticos](docs/verification.md#lote-10--aceitação-do-conjunto-completo) · [Inventário da seleção inicial da Fase 2](docs/datasets/phase-two-closeout.md)
-
-Para substituir explicitamente os dados de um domínio (por exemplo, ao adotar `commerce` v3 ou `telemetry` v3 sobre uma carga anterior):
+Para trocar o perfil ou a semente de um domínio, substituindo os dados numa única transação:
 
 ```bash
 python3 lab.py seed --domain commerce --scale medium --seed 2027 --replace
 python3 lab.py validate --domain commerce
 ```
 
-`--replace` trunca e repopula apenas os domínios selecionados em uma única transação, preservando os índices de estudo e revertendo a operação em caso de falha.
+## Estrutura do repositório
 
-| Domínio (`--domain`) | Desafios | Foco do cenário | Referências |
-|---|---:|---|---|
-| `commerce` (v3) | 23 | Clientes, pedidos, pagamentos, estornos, entregas e sazonalidade | [Dicionário](docs/data-dictionary.md#comércio) · [Desafios](challenges/README.md#comércio) |
-| `telemetry` (v3) | 19 | Sensores, lotes de ingestão, retransmissões, conflitos e reprocessamento | [Dicionário](docs/data-dictionary.md#telemetria) · [Desafios](challenges/README.md#telemetria) · [Operação](docs/maintenance.md#aceitação-dos-desafios-de-telemetria-v3) |
-| `finance` | 23 | Fluxo de caixa, juros, desconto, indexação e inflação | [Dicionário](docs/data-dictionary.md#finanças-e-economia) · [Desafios](challenges/README.md#finanças-e-economia) |
-| `weather` | 18 | Séries de temperatura, umidade, chuva e qualidade (2023–2025) | [Dicionário](docs/data-dictionary.md#meteorologia) · [Desafios](challenges/README.md#meteorologia) |
-| `ocean` | 17 | Campanha de 4 dias com maré, propagação em transectos e correntes | [Dicionário](docs/data-dictionary.md#oceanografia) · [Desafios](challenges/README.md#oceanografia) |
-| `logistics` | 18 | Rotas, filas de transferência, prazos e capacidade de transporte | [Dicionário](docs/data-dictionary.md#logística-e-operações) · [Desafios](challenges/README.md#logística-e-operações) |
-| `infra` | 17 | Reservas, demanda, latência e disponibilidade em janela semanal | [Dicionário](docs/data-dictionary.md#infraestrutura-computacional) · [Desafios](challenges/README.md#infraestrutura-computacional) |
-| `benchmark` | 15 | Seletividade, planos de execução e custo de índices | [Dicionário](docs/data-dictionary.md#benchmark-e-otimização) · [Desafios](challenges/README.md#benchmark-e-otimização) · [Protocolo](docs/benchmark.md) |
+- `compose.yaml`, `bootstrap.py`, `lab.py`: banco, carga automática e CLI.
+- `domains/`, `seeds/`, `migrations/`: schemas e geradores dos domínios sintéticos.
+- `real_data/`: aquisição, preparação, publicação e validação das fontes reais.
+- `challenges/`: enunciados por domínio, fonte e trilha.
+- `docs/`: dicionários, catálogo de fontes, operação e registros de aceitação.
+- `validation/` e `tests/`: conferências em SQL, testes unitários e suítes de aceitação.
+- `workspace/`: suas tentativas, fora do Git, e scripts auxiliares por fonte.
 
-## Validação e estrutura do repositório
-
-Testes unitários dos geradores sintéticos e suíte integrada offline (PostgreSQL sintético + conferência dos 21 recortes reais em ambiente sem rede externa no Linux/WSL):
+Os testes rodam com:
 
 ```bash
 python3 -m unittest tests/test_seed.py
 unshare -Urn .venv/bin/python tests/real_data_acceptance.py
 ```
 
-Organização principal:
-- `lab.py`, `compose.yaml`, `migrations/`, `domains/`, `seeds/`: CLI, banco PostgreSQL, schemas e geradores dos domínios sintéticos.
-- `real_data/`: módulos de aquisição, preparação, publicação e validação dos 21 recortes reais.
-- `challenges/`: 150 desafios sintéticos e 84 desafios com dados reais.
-- `docs/`: dicionários, catálogo, operação, manutenção e registros de aceitação.
-- `tests/` e `validation/`: checagens de integridade SQL, testes unitários e suítes de aceitação.
-- `workspace/desafios/` e `workspace/exploracao/`: suas tentativas e consultas soltas, ignoradas pelo Git. Scripts de carga e checagem por fonte ficam em `workspace/<fonte>/`.
-- `solutions/`: soluções de referência versionadas. `data/`: dados locais ignorados pelo Git.
+O histórico de lotes, validações e pendências está em [Próximas etapas](docs/proximas-etapas.md).
