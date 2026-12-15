@@ -1,5 +1,13 @@
 # Próximas etapas do SQL Lab
 
+## DuckDB para o DataGrip · 14/12/2026
+
+O DataGrip roda no Windows e não alcança os Parquet do WSL pelos caminhos com snapshot. `python -m real_data catalog` gera `data/lab.duckdb`, com uma tabela por fonte publicada só em Parquet (BTS, CMS, FAF, Gaia, OPSD, RIS e SDSS), nos nomes dos dicionários, e a tabela `lab_catalog` com snapshot, checksum do Parquet, linhas e instante. O `bootstrap` regenera o arquivo ao final de cada subida, sem barrar o PostgreSQL. O TLC ficou de fora: já está no schema `tlc`. [Guia do DataGrip](datagrip.md)
+
+A geração levou menos de 1 s e produziu 10.760.192 bytes, com 410.889 linhas em 7 tabelas, e as contagens coincidem com os dicionários. Cada tabela foi comparada ao Parquet de origem com `EXCEPT ALL` nos dois sentidos: tipos iguais e nenhuma linha divergente. O arquivo é gravado no formato de armazenamento 1.1 e foi lido pelo DuckDB 1.1.3. Em diretório descartável, uma fonte sem snapshot e outra sem Parquet preparado foram puladas com motivo, e a regeneração funcionou com um leitor aberto. Não foram verificados a conexão pelo DataGrip, a regeneração com o DataGrip conectado pelo `\\wsl.localhost` nem o passo do `bootstrap` dentro do contêiner, porque o Docker estava inacessível na sessão.
+
+Próxima ação: criar a conexão DuckDB no DataGrip pelo guia, conferir `SELECT * FROM lab_catalog` e rodar uma subida do `bootstrap` para ver a linha `lab.duckdb` no resumo.
+
 ## Repositório público e carga automática · 13/12/2026
 
 A auditoria cobriu os 484 arquivos versionados e os 44 commits de todas as branches, inclusive os arquivos já apagados. Não há senha, token ou chave: a senha do `.env` local nunca foi commitada, e o `.env.example` traz só a senha de exemplo, com a porta presa a `127.0.0.1`. Os CSVs e scripts apagados do histórico (`tabelas/`, `nexus_cloud/`, `.devcontainer/`) são fictícios. Saíram do Git o roteiro pessoal `workspace/prompt-notion-paginas.md`, com IDs de páginas do Notion, e dois caminhos `/home/victor` na documentação. O arquivo continua no disco e no histórico. Pendente de decisão: o e-mail pessoal aparece como autor nos 44 commits. Mudá-lo exige reescrever o histórico e forçar o push.

@@ -16,6 +16,9 @@ SOURCES = (
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sources = parser.add_subparsers(dest="source", required=True)
+    catalog = sources.add_parser("catalog", help="gera data/lab.duckdb com as fontes em Parquet")
+    catalog.add_argument("--path", help="destino do arquivo DuckDB")
+    catalog.set_defaults(action=lambda args: import_module("real_data.catalog").build(args.path))
     for name in SOURCES:
         source = import_module(f"real_data.{name}")
         commands = sources.add_parser(name).add_subparsers(dest="command", required=True)

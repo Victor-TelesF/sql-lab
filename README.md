@@ -63,7 +63,7 @@ São os valores do `.env.example`, que você pode trocar antes da primeira subid
 docker compose exec postgres psql -U lab -d sql_lab
 ```
 
-Para o Power BI, siga o [guia de conexão](docs/powerbi.md).
+Para o Power BI, siga o [guia de conexão](docs/powerbi.md). Para consultar no DataGrip as fontes que existem só em Parquet, use o arquivo DuckDB descrito no [guia do DataGrip](docs/datagrip.md).
 
 ## Por onde começar
 

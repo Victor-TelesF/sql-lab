@@ -17,7 +17,7 @@ import sys
 import time
 
 import lab
-from real_data import postgres, snapshots
+from real_data import catalog, postgres, snapshots
 
 
 # Snapshot accepted for each source in this repository. A local copy is used
@@ -139,6 +139,13 @@ def main():
             details = getattr(exc, "stderr", None)
             results[source] = f"falhou: {(details.strip() if details else str(exc))[:300]}"
         print(f"{source}: {results[source]} ({time.monotonic() - started:.0f} s)", flush=True)
+
+    try:
+        study = catalog.build()
+        results["lab.duckdb"] = (f"{len(study['tables'])} tabelas Parquet"
+                                 + (f", {len(study['skipped'])} sem snapshot" if study["skipped"] else ""))
+    except Exception as exc:  # the study file must not hide the PostgreSQL summary
+        results["lab.duckdb"] = f"falhou: {str(exc)[:300]}"
 
     print("\nResumo das fontes reais:")
     for source, result in results.items():
