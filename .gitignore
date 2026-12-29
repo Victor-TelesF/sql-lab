@@ -10,6 +10,7 @@ workspace/desafios/*
 !workspace/desafios/README.md
 workspace/exploracao
 /data/
+/site/
 .ipynb_checkpoints/
 *.dump
 *.log
