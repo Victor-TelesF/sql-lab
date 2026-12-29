@@ -22,6 +22,8 @@ As três fontes que ainda tinham só um recorte pequeno passaram a ter tudo o qu
 
 **Bootstrap em contêiner.** Testado em projeto Compose descartável, com a opção `basic` e os arquivos já em `data/`. Do zero, levou 346 s, com o build das imagens e o `lab.duckdb` de 6,9 GB, e as 33 tabelas das dez fontes tiveram as mesmas contagens do banco de estudo. A segunda subida levou 20 s e preservou tudo. Os downloads automáticos não foram exercitados.
 
+Com a opção `full`, no mesmo formato e sem o BTS em `data/`, a subida do zero levou 620 s e a segunda, 18 s. As 43 tabelas das 13 fontes tiveram as mesmas contagens do banco de estudo, e o conteúdo de GHCN Brasil, Argo e TLC foi idêntico por hash das linhas. O banco ficou com 12 GB. Duas coisas do banco de estudo não vêm do repositório e faltam em uma instalação nova: a extensão PostGIS, que a imagem traz mas ninguém ativa, e o índice `idx_obs_prcp_ok` de `ghcn_br.observations`.
+
 **Instalações antigas.** O `bootstrap` preserva cargas já publicadas, então quem tem o M3 e a SEC pequenos continua com eles até rodar a [troca manual](datasets/operations.md#trocar-uma-carga-antiga-pela-completa). O comando foi testado sobre o backup restaurado.
 
 Próxima ação: abrir o `lab.duckdb` no DataGrip e escrever desafios que usem as séries longas do M3 e do BTS.
