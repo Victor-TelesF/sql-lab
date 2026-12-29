@@ -13,12 +13,25 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-5502}:5432"
     volumes:
       - lab_data:/var/lib/postgresql/data
+    # Consultas paralelas usam /dev/shm; o padrão de 64 MB não basta para as tabelas maiores.
+    shm_size: 1gb
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 2s
       timeout: 5s
       retries: 30
-    command: ["postgres", "-c", "timezone=UTC"]
+    command:
+      - postgres
+      - -c
+      - timezone=UTC
+      - -c
+      - shared_buffers=2GB
+      - -c
+      - effective_cache_size=12GB
+      - -c
+      - work_mem=64MB
+      - -c
+      - maintenance_work_mem=1GB
   bootstrap:
     build: .
     depends_on:
