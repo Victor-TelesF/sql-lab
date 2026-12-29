@@ -12,13 +12,17 @@ As três fontes que ainda tinham só um recorte pequeno passaram a ter tudo o qu
 
 **Escolhas.** A SEC ficou com as duas empresas, porque o servidor exige um e-mail de contato para baixar as demais. O BTS não distribui 1990 a 1999 nos arquivos mensais (404). [M3](datasets/m3.md) · [SEC](datasets/sec.md) · [BTS](datasets/bts.md)
 
-**Conferência com a origem.** O M3 coincide com 247.200 valores das planilhas do Census Bureau. Os pedidos em carteira vêm só do ZIP, sem segunda referência. Os fatos da SEC foram comparados campo a campo com os JSON. Os voos foram relidos dos 349 CSVs com Polars e coincidem em todas as colunas. `m3` e `sec` têm backup em `data/backups/m3_sec_20261229.dump`, que não foi restaurado em teste. O Parquet e os ZIPs antigos do BTS continuam em `data/bts/`.
+**Conferência com a origem.** O M3 coincide com 247.200 valores das planilhas do Census Bureau. Os pedidos em carteira vêm só do ZIP, sem segunda referência. Os fatos da SEC foram comparados campo a campo com os JSON. Os voos foram relidos dos 349 CSVs com Polars e coincidem em todas as colunas. `m3` e `sec` têm backup em `data/backups/m3_sec_20261229.dump`, restaurado em banco descartável com 4.608 e 39 linhas. O Parquet e os ZIPs antigos do BTS continuam em `data/bts/`.
 
 **Desafios.** MF, SE e BT agora dizem as categorias, os anos e os relatórios que usam, para que as respostas continuem as mesmas.
 
 **Espaço.** `data/` tem 25 GB, com 12,1 GB do BTS e 6,9 GB de `data/lab.duckdb`, que copia os voos para o DataGrip. O banco tem 12 GB. O `bootstrap` agora só refaz o `lab.duckdb` quando alguma fonte muda.
 
-**Testes.** Passaram os testes de todas as fontes reais e dos domínios sintéticos, em grupos paralelos, e os testes unitários. Não testado: a subida do `bootstrap` em contêiner com esta versão, a abertura do `lab.duckdb` de 6,9 GB no DataGrip e o site do dicionário no navegador. O dicionário tem agora 77 tabelas, 545 colunas e 13 listas com 301 códigos.
+**Testes.** Passaram os testes de todas as fontes reais e dos domínios sintéticos, em grupos paralelos, e os testes unitários. Não testado: a abertura do `lab.duckdb` de 6,9 GB no DataGrip e o site do dicionário no navegador. O dicionário tem agora 77 tabelas, 545 colunas e 13 listas com 301 códigos.
+
+**Bootstrap em contêiner.** Testado em projeto Compose descartável, com a opção `basic` e os arquivos já em `data/`. Do zero, levou 346 s, com o build das imagens e o `lab.duckdb` de 6,9 GB, e as 33 tabelas das dez fontes tiveram as mesmas contagens do banco de estudo. A segunda subida levou 20 s e preservou tudo. Os downloads automáticos não foram exercitados.
+
+**Instalações antigas.** O `bootstrap` preserva cargas já publicadas, então quem tem o M3 e a SEC pequenos continua com eles até rodar a [troca manual](datasets/operations.md#trocar-uma-carga-antiga-pela-completa). O comando foi testado sobre o backup restaurado.
 
 Próxima ação: abrir o `lab.duckdb` no DataGrip e escrever desafios que usem as séries longas do M3 e do BTS.
 

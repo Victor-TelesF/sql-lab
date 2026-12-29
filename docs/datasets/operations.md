@@ -42,6 +42,20 @@ Para a NHTSA, `acquire --from-directory PASTA` importa a exportação do DOT, se
 
 As cargas PostgreSQL são verificadas e publicadas em transação. NYC TLC, SDSS, Gaia, RIPE RIS, BTS, CMS, FAF e OPSD publicam um ponteiro local após validar os arquivos usados pelas views DuckDB. Dados anteriores ficam disponíveis para recuperação com seu identificador. `SQL_LAB_DATA_ROOT` muda o diretório de snapshots para um local com espaço suficiente. Por padrão os arquivos ficam em `data/`, ignorado pelo Git. Conserve os arquivos referenciados pelas cargas ativas.
 
+## Trocar uma carga antiga pela completa
+
+O `bootstrap` não substitui uma carga já publicada, mesmo quando o repositório passa a fixar um snapshot maior. Para trocar o M3 e a SEC pequenos pelos completos, crie o snapshot com `acquire`, como nos dicionários, e publique-o. Os identificadores estão em [bootstrap.py](../../bootstrap.py).
+
+```bash
+docker compose run --rm -e PGOPTIONS= bootstrap /lab/.venv/bin/python -m real_data m3 prepare 1c602890e217fcac4af06c8862f9f92e62600c43b67e3ccd00431c0ec83e3abd
+```
+
+```bash
+docker compose run --rm -e PGOPTIONS= bootstrap /lab/.venv/bin/python -m real_data sec prepare 2166fec372945777ceddea3b4892e89e834b4cc7b8bef019e8db6e40d8e1147a
+```
+
+O `PGOPTIONS` vazio desliga a preservação só nesse comando. Sem ele, o `prepare` dentro do contêiner termina sem trocar nada.
+
 ## Atualizar o modelo relacional de uma carga existente
 
 Para Logística, rode `python3 lab.py migrate --domain logistics` e então `python3 lab.py validate --domain logistics`. A transação compara os eventos reconstruídos com os dados existentes e mantém o perfil e a semente.
