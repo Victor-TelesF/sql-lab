@@ -1,5 +1,7 @@
 # Aceitação do recorte MRTS
 
+> Registro histórico. O schema `mrts` descrito aqui foi removido em 29/12/2026, e os dados estão em `mrts_full`. [Dicionário atual](mrts.md)
+
 Em 28/11/2026, o recorte do Monthly Retail Trade and Food Services Survey foi instalado no PostgreSQL de estudo em `mrts.sales`. São **1.344 estimativas mensais** de janeiro de 2018 a dezembro de 2024, com 84 meses por combinação de categoria e condição de ajuste sazonal. As oito categorias incluem o total do varejo e sete subsetores. Os valores variam de 2.532 a 671.589 milhões de dólares correntes, sem lacunas, duplicatas ou estimativas suprimidas no recorte. [Dicionário e acesso](mrts.md) · [Avaliação inicial](mrts-avaliacao.md)
 
 ## Procedência

@@ -1,5 +1,7 @@
 # Aceitação da primeira rodada de dados reais
 
+> Registro histórico. O schema `comcat` descrito aqui foi removido em 29/12/2026, e os dados estão em `comcat_full`. [Dicionário atual](comcat.md)
+
 O checkout local foi preparado em 27 de novembro de 2026. O PostgreSQL 17.12 atende os oito domínios sintéticos em `small`, o ComCat e o catálogo do Argo. O NYC TLC usa consultas DuckDB sobre os Parquet originais. Os perfis oceânicos continuam nos NetCDF fornecidos pelo GDAC. [Operação e acesso](operations.md)
 
 | Fonte e recorte | Registros e estruturas | PostgreSQL com índices (bytes) | Arquivos de estudo (bytes) | Insumos guardados para procedência (bytes) |

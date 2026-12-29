@@ -44,10 +44,10 @@ Troque `<distribuição>` pelo nome da distribuição WSL (por exemplo `Ubuntu`)
 |---|---|---|
 | PB01 | `bls_cpi.observations` | 120 |
 | PB02 | `world_bank.observations` | 450 |
-| PB03 | `mrts.sales` | 1.344 |
-| PB04 | `nhtsa.campaigns` | 1.073 |
+| PB03 | `mrts_full.sales`, `mrts_full.categories` | 1.344 nas oito séries de 2018 a 2024 |
+| PB04 | `nhtsa.campaigns` | 1.073 recebidas em 2024 |
 | PB05, PB06, PB08 | `commerce.customers`, `products`, `orders`, `order_items`, `refunds` | 12.000 clientes, 300.000 pedidos, 750.265 linhas, 35.541 estornos |
-| PB07 | `comcat.events` | 37.274 |
+| PB07 | `comcat_full.events` | 37.273 no período e na magnitude do enunciado |
 | PB09 | `ghcn_br.stations`, `ghcn_br.observations` | 3.219 estações, 8.735.509 observações |
 | PB10 | `eia930.generation`, `eia930.balance`, `eia930.authorities` | 6.709.603 geração, 535.824 horas de balanço, 69 autoridades |
 | PB11, PB12 | `tlc.yellow_trips`, `tlc.taxi_zones` | 41.169.720 corridas, 265 zonas |

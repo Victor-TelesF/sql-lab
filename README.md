@@ -4,7 +4,7 @@ Um laboratório para praticar SQL, análise de dados e painéis com dados de ver
 
 São **234 desafios** de SQL, mais 36 exercícios de [matemática aplicada](challenges/applied_math/README.md) e 12 de [Power BI](challenges/powerbi/README.md). Os enunciados trazem a pergunta e as regras, e as técnicas ficam por sua conta.
 
-[Desafios sintéticos](challenges/README.md) · [Desafios com dados reais](challenges/real/README.md) · [Power BI](challenges/powerbi/README.md) · [Dicionário sintético](docs/data-dictionary.md) · [Catálogo de fontes reais](docs/datasets/README.md)
+[Desafios sintéticos](challenges/README.md) · [Desafios com dados reais](challenges/real/README.md) · [Power BI](challenges/powerbi/README.md) · [Dicionário de dados](docs/dicionario-consolidado.md) · [Dicionário sintético](docs/data-dictionary.md) · [Catálogo de fontes reais](docs/datasets/README.md)
 
 ## Começar
 
@@ -38,10 +38,10 @@ Defina `SQL_LAB_REAL_DATA` no `.env` antes do `docker compose up`:
 
 | Valor | O que entra no banco | Espaço aproximado |
 |---|---|---|
-| `basic` (padrão) | ComCat, EIA-930, GHCN de 6 estações, BEA, exoplanetas, Banco Mundial e MRTS | 3 GB |
-| `full` | `basic` mais GHCN Brasil (3.219 estações), Core Argo e as 41 milhões de corridas do TLC | 17 GB |
+| `basic` (padrão) | ComCat, EIA-930, BEA, exoplanetas, Banco Mundial e MRTS | 4 GB |
+| `full` | `basic` mais GHCN Brasil (3.219 estações), Core Argo e as 41 milhões de corridas do TLC | 18 GB |
 | `none` | só os domínios sintéticos | 1 GB |
-| lista | as fontes que você escrever, separadas por vírgula, por exemplo `comcat,world_bank,tlc` | varia |
+| lista | as fontes que você escrever, separadas por vírgula, por exemplo `comcat_full,world_bank,tlc` | varia |
 
 Quatro fontes exigem arquivos baixados à mão e são puladas com aviso quando eles faltam: `sec` ([como obter](docs/datasets/sec.md)), `bls_cpi` ([como obter](docs/datasets/bls-cpi.md)), `nhtsa` ([como obter](docs/datasets/nhtsa.md)) e `m3` ([como obter](docs/datasets/m3.md)). O M3 aceita só a edição avaliada, que o Census já substituiu. Coloque os arquivos onde o dicionário indica e rode `docker compose up bootstrap` de novo.
 
@@ -121,18 +121,17 @@ O repositório não traz dados: cada fonte é baixada da origem oficial na sua m
 
 | Fonte | Área | Recorte | Carga | Dicionário |
 |---|---|---|---|---|
-| `comcat` · USGS ComCat | Sismologia | Sismos de magnitude 4,5 ou mais no mundo (2020–2024) | `basic` | [comcat.md](docs/datasets/comcat.md) |
+| `comcat_full` · USGS ComCat | Sismologia | 2,1 milhões de sismos de todas as magnitudes no mundo (2010–2024) | `basic` | [comcat.md](docs/datasets/comcat.md) |
 | `eia930` · EIA-930 | Energia elétrica | Balanço, geração e intercâmbio horário das autoridades elétricas dos EUA (2024) | `basic` | [eia930.md](docs/datasets/eia930.md) |
-| `ghcn` · GHCN-Daily | Meteorologia | Chuva e temperatura diária em 6 estações brasileiras (1991–2020) | `basic` | [ghcn.md](docs/datasets/ghcn.md) |
 | `bea` · BEA NIPA | Macroeconomia | Revisões do PIB real trimestral dos EUA (2023–2024, 24 divulgações) | `basic` | [bea.md](docs/datasets/bea.md) |
 | `exoplanets` · NASA Exoplanet Archive | Astronomia | 4.061 planetas confirmados de 3.403 estrelas (2015–2024) | `basic` | [exoplanets.md](docs/datasets/exoplanets.md) |
 | `world_bank` · WDI | Economia e demografia | População, expectativa de vida e PIB por habitante em 6 países latino-americanos (2000–2024) | `basic` | [world-bank.md](docs/datasets/world-bank.md) |
-| `mrts` · Census MRTS | Varejo | Vendas mensais dos EUA por setor, com e sem ajuste sazonal (2018–2024) | `basic` | [mrts.md](docs/datasets/mrts.md) |
+| `mrts_full` · Census MRTS | Varejo | Vendas mensais dos EUA em 64 categorias, com e sem ajuste sazonal (1992 a agosto de 2026) | `basic` | [mrts.md](docs/datasets/mrts.md) |
 | `m3` · Census M3 | Indústria | Pedidos, embarques e estoques mensais dos EUA (2018–2025) | manual | [m3.md](docs/datasets/m3.md) |
 | `sec` · SEC EDGAR/XBRL | Finanças corporativas | Fatos anuais de Apple e General Electric (2022–2024) | manual | [sec.md](docs/datasets/sec.md) |
 | `bls_cpi` · BLS CPI-U | Preços | Índice de preços ao consumidor dos EUA (2015–2024) | manual | [bls-cpi.md](docs/datasets/bls-cpi.md) |
-| `nhtsa` · NHTSA Recalls | Segurança veicular | Campanhas de recall recebidas nos EUA em 2024 | manual | [nhtsa.md](docs/datasets/nhtsa.md) |
-| `ghcn_br` · GHCN-Daily Brasil | Meteorologia | 3.219 estações brasileiras, 8,7 milhões de linhas (1991–2020) | `full` | [ghcn.md](docs/datasets/ghcn.md#painel-brasileiro-ampliado--ghcn_br-06122026) |
+| `nhtsa` · NHTSA Recalls | Segurança veicular | 15.435 campanhas de recall nos EUA desde 2010, com os textos do defeito e os produtos afetados | manual | [nhtsa.md](docs/datasets/nhtsa.md) |
+| `ghcn_br` · GHCN-Daily Brasil | Meteorologia | Chuva e temperatura diária em 3.219 estações brasileiras, 8,7 milhões de linhas (1991–2020) | `full` | [ghcn.md](docs/datasets/ghcn.md) |
 | `argo` · Core Argo | Oceanografia | Perfis verticais do Atlântico Sul em 2024 | `full` | [argo.md](docs/datasets/argo.md) |
 | `tlc` · NYC TLC | Mobilidade urbana | 41 milhões de corridas de táxi amarelo em 2024 | `full` | [tlc.md](docs/datasets/tlc.md) |
 

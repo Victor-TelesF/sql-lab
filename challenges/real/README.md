@@ -112,11 +112,11 @@
 | GB01 | Fundamentos | Só SQL | [Quando a rede brasileira existiu de fato?](ghcn_br/gb01.md) |
 | GB02 | Fundamentos | Só SQL | [Quanto choveu por ano nas estações completas?](ghcn_br/gb02.md) |
 | GB03 | Investigação | Só SQL | [Onde choveu mais no dia mais chuvoso da rede?](ghcn_br/gb03.md) |
-| GB04 | Investigação | Só SQL | [Quem são as vizinhas mais próximas de cada estação original?](ghcn_br/gb04.md) |
+| GB04 | Investigação | Só SQL | [Quem são as vizinhas mais próximas de cada estação de referência?](ghcn_br/gb04.md) |
 | GB05 | Avançado | Só SQL | [Qual foi a maior sequência de dias secos de cada estação?](ghcn_br/gb05.md) |
 | GB06 | Avançado | Só SQL | [Quais estações destoam de suas vizinhas?](ghcn_br/gb06.md) |
 
-[Painel brasileiro ampliado](../../docs/datasets/ghcn.md#painel-brasileiro-ampliado--ghcn_br-06122026)
+[Dicionário GHCN-Daily](../../docs/datasets/ghcn.md)
 
 ## Aviação · BTS Airline On-Time Performance
 
@@ -195,7 +195,7 @@
 
 ## Vendas no varejo — MRTS
 
-As estimativas mensais cobrem os Estados Unidos de 2018 a 2024, com e sem ajuste sazonal. Use o PostgreSQL para comparar o total do varejo e sete subsetores. [Dicionário e acesso](../../docs/datasets/mrts.md)
+As estimativas mensais cobrem os Estados Unidos desde 1992, com e sem ajuste sazonal. Os desafios usam o total do varejo e sete subsetores, de 2018 a 2024. [Dicionário e acesso](../../docs/datasets/mrts.md)
 
 | ID | Dificuldade | Ambiente | Pergunta |
 |---|---|---|---|
@@ -241,7 +241,7 @@ Temperatura mensal da superfície do mar e amostragem em células de 2° do Atl�
 
 ## Segurança veicular — Recalls da NHTSA
 
-Campanhas de recall recebidas em 2024 nos Estados Unidos, na edição de 29/11/2026 do DOT. [Dicionário e acesso](../../docs/datasets/nhtsa.md)
+Campanhas de recall nos Estados Unidos desde 2010, na edição de 29/11/2026 da NHTSA. Os desafios usam as recebidas em 2024. [Dicionário e acesso](../../docs/datasets/nhtsa.md)
 
 | ID | Dificuldade | Modalidade | Pergunta |
 |---|---|---|---|

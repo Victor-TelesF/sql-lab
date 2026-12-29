@@ -23,32 +23,31 @@ from real_data import catalog, postgres, snapshots
 # Snapshot accepted for each source in this repository. A local copy is used
 # when present; otherwise the source is acquired again (see ACQUIRABLE).
 PINNED = {
-    "comcat": "191117a0922f17a785cb7e97448f7554a5a181b49bf27964cd933e49fadad6ca",
+    "comcat_full": "331f054e685bdff0b8b705a9ee268711f73ac2d18663a25b2d81fdc1f2a30062",
     "argo": "9733d83cbc691d8d73d80746f0b79cfe80dffefdd0b00645c3a914bb712be575",
     "eia930": "5555fe3e0e18821f4843c206bb8cb89a419b222f6b2ff2ec6e137380c7ff8d1f",
     "sec": "9285be6aea5405132c6ca542eafb80c8f32c968822d3e0607918b4e6e54d4c76",
-    "ghcn": "9ea97bd6ba8ef319715a1be4496235f6e98337eac476e019ae76ff00ba5e17e4",
     "ghcn_br": "7a4dfdd36251e8539c46b24247823213741bfb30c679670841a60f5478984aba",
     "bea": "82c954b0f80d8e4f31130a215aa549889813df15800a987b9d3cd1be536e4ca2",
     "exoplanets": "08d1d4407b6c3cc4d78bd2c177666deedd2ef0e0304b96201ec7a442ac8a125b",
     "world_bank": "d256702cdca8596f35caf05dbb1321016e192f23763f2f2b623592400ffab021",
-    "mrts": "1ee7489b498041a765183685682c2e0693b9c6d11309b6e77b922dc186630fd8",
+    "mrts_full": "e1abb611344d82172de3546e8811ae12a4127fd1076519f8fd989caab70e4fda",
     "m3": "2d6cf8a057da29285769ad8cdbecc3e3b16a1398d32bacb509844ad311011d3c",
     "bls_cpi": "2d78ec86e4f2f6bb036e176a32fc71d3c2af9676b5be80d8fd67124bf0eec23e",
-    "nhtsa": "8aa8bf150c46773ce9507776679b0981e5dcd1cfd40d2addc1cd5a6387e88c22",
+    "nhtsa": "fe4dc71f6d6954cbb0e6bed7007df251e72bd5b58d0be21ab1b598f55c10f33c",
     "tlc": "e924933153733ea3a69b644eeb01dc5c03fccdeff2e113a114653a971b0512a8",
 }
 
 # Sources whose default acquisition downloads the documented slice without
 # manual steps. The others need files placed by hand (see the dictionaries).
 # M3 accepts only the evaluated edition, which the Census site no longer serves.
-ACQUIRABLE = {"comcat", "argo", "eia930", "ghcn", "ghcn_br", "bea", "exoplanets",
-              "world_bank", "mrts", "tlc"}
+ACQUIRABLE = {"comcat_full", "argo", "eia930", "ghcn_br", "bea", "exoplanets",
+              "world_bank", "mrts_full", "tlc"}
 
 TIERS = {
     "none": (),
-    "basic": ("comcat", "eia930", "sec", "ghcn", "bea", "exoplanets", "world_bank",
-              "mrts", "m3", "bls_cpi", "nhtsa"),
+    "basic": ("comcat_full", "eia930", "sec", "bea", "exoplanets", "world_bank",
+              "mrts_full", "m3", "bls_cpi", "nhtsa"),
 }
 TIERS["full"] = TIERS["basic"] + ("ghcn_br", "argo", "tlc")
 

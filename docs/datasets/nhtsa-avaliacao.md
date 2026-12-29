@@ -1,5 +1,7 @@
 # Recalls da NHTSA — avaliação de aquisição
 
+> Registro histórico do recorte de 2024. Em 29/12/2026, `nhtsa.campaigns` passou a ter todas as campanhas desde 2010, lidas do arquivo da NHTSA. [Dicionário atual](nhtsa.md)
+
 Em 29/11/2026, o portal do Department of Transportation (DOT) e o arquivo de registros da National Highway Traffic Safety Administration (NHTSA) forneceram, sem credenciais, as mesmas **1.073 campanhas** com data de recebimento em 2024 nos Estados Unidos. O recorte reúne 950 campanhas de veículos, 109 de equipamentos, 12 de pneus e duas de cadeirinhas infantis. O portal publica uma linha por campanha. No arquivo da NHTSA, 35.882 registros de produtos pertencem a essas campanhas. [Portal do DOT](https://data.transportation.gov/d/6axg-epim) · [Arquivos e API da NHTSA](https://www.nhtsa.gov/nhtsa-datasets-and-apis#recalls)
 
 ## Cobertura e comparação

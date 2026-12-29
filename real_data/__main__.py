@@ -8,8 +8,8 @@ import sys
 
 
 SOURCES = (
-    "comcat", "tlc", "argo", "eia930", "sdss", "gaia", "sec", "ris",
-    "ghcn", "ghcn_br", "bts", "cms", "faf", "opsd", "bea", "exoplanets", "world_bank", "mrts", "m3", "icoads", "bls_cpi", "nhtsa",
+    "comcat_full", "tlc", "argo", "eia930", "sdss", "gaia", "sec", "ris",
+    "ghcn_br", "bts", "cms", "faf", "opsd", "bea", "exoplanets", "world_bank", "mrts_full", "m3", "icoads", "bls_cpi", "nhtsa",
 )
 
 

@@ -1,19 +1,23 @@
 """Install every Brazilian GHCN-Daily station with PRCP, TMAX or TMIN in a period, in schema ghcn_br."""
 
+from calendar import monthrange
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+from decimal import Decimal
 
-from . import ghcn, postgres, snapshots
+from . import postgres, snapshots
 
 
 SOURCE = "ghcn_br"
-BASE = ghcn.BASE
+BASE = "https://www.ncei.noaa.gov/pub/data/ghcn/daily/"
 COUNTRY = "BR"
-ELEMENTS = ghcn.ELEMENTS
+ELEMENTS = ("PRCP", "TMAX", "TMIN")
 METADATA = ("ghcnd-stations.txt", "ghcnd-inventory.txt", "ghcnd-countries.txt", "ghcnd-version.txt",
             "readme.txt", "readme-by_station.txt")
-COLUMNS = ghcn.COLUMNS
-STATION_COLUMNS = ghcn.STATION_COLUMNS
+COLUMNS = ("station_id", "observed_on", "element", "value_tenths",
+           "measurement_flag", "quality_flag", "source_flag")
+STATION_COLUMNS = ("station_id", "name", "latitude", "longitude", "elevation_m", "wmo_id")
 STRUCTURE = """
 CREATE TABLE IF NOT EXISTS ghcn_br.stations (
     station_id text PRIMARY KEY CHECK (station_id <> ''),
@@ -103,6 +107,51 @@ def _expected_series(directory, stations, start, end):
     return series
 
 
+def _station_metadata(directory, stations):
+    metadata = {}
+    with (directory / "ghcnd-stations.txt").open(encoding="utf-8") as stream:
+        for line in stream:
+            station = line[:11]
+            if station not in stations:
+                continue
+            if station in metadata or len(line.rstrip("\r\n")) != 85:
+                raise ValueError(f"Metadado inválido ou duplicado: {station}.")
+            latitude, longitude, elevation = map(Decimal, (line[12:20], line[21:30], line[31:37]))
+            name = line[41:71].strip()
+            if not name or not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+                raise ValueError(f"Nome ou coordenada inválida: {station}.")
+            metadata[station] = dict(
+                station_id=station, name=name, latitude=str(latitude), longitude=str(longitude),
+                elevation_m=None if elevation == Decimal("-999.9") else str(elevation),
+                wmo_id=line[80:85].strip() or None,
+            )
+    if metadata.keys() != set(stations):
+        raise ValueError("Há estações do recorte ausentes no cadastro da NOAA.")
+    return [metadata[station] for station in stations]
+
+
+def _station_rows(directory, station, start, end):
+    months = set()
+    with (directory / "all" / f"{station}.dly").open(encoding="ascii") as stream:
+        for record in stream:
+            line = record.rstrip("\r\n")
+            if len(line) != 269 or line[:11] != station:
+                raise ValueError(f"Registro diário inválido: {station}.")
+            year, month, element = int(line[11:15]), int(line[15:17]), line[17:21]
+            if not start <= year <= end or element not in ELEMENTS:
+                continue
+            key = (year, month, element)
+            if key in months:
+                raise ValueError(f"Mês repetido: {station} {key}.")
+            months.add(key)
+            days = monthrange(year, month)[1]
+            for day in range(1, days + 1):
+                offset = 21 + 8 * (day - 1)
+                raw = int(line[offset:offset + 5])
+                flags = [flag.strip() or None for flag in line[offset + 5:offset + 8]]
+                yield (station, date(year, month, day), element, None if raw == -9999 else raw, *flags)
+
+
 def _candidate(snapshot):
     parameters = snapshot.parameters
     start, end = _years(parameters)
@@ -112,11 +161,11 @@ def _candidate(snapshot):
     files = {file["name"]: file["url"] for file in snapshot.files}
     if files != {name: BASE + name for name in _names(stations)}:
         raise ValueError("Os arquivos do manifesto divergem das estações elegíveis no inventário.")
-    metadata = ghcn._station_metadata(snapshot.directory, stations)
+    metadata = _station_metadata(snapshot.directory, stations)
     expected = _expected_series(snapshot.directory, stations, start, end)
     rows = []
     for station in stations:
-        rows.extend(ghcn._station_rows(snapshot.directory, station, start, end))
+        rows.extend(_station_rows(snapshot.directory, station, start, end))
     measured = Counter((s, e) for s, _, e, v, _, _, _ in rows if v is not None)
     # The inventory only gives the first and last year of a series, so a series can have no value inside the period.
     empty = expected - set(measured)

@@ -1,5 +1,7 @@
 # Aceitação dos recalls da NHTSA · 29 de novembro de 2026
 
+> Registro histórico do recorte de 2024. Em 29/12/2026, `nhtsa.campaigns` passou a ter todas as campanhas desde 2010, lidas do arquivo da NHTSA. [Dicionário atual](nhtsa.md)
+
 O PostgreSQL de estudo contém **1.073 campanhas** de recall recebidas em 2024 nos Estados Unidos. A consulta local confirmou 257 nomes publicados de fabricantes e 37 categorias de componente. Os quatro enunciados de segurança veicular usam a data e os nomes da edição do Department of Transportation (DOT). Os totais de unidades têm granularidade de campanha. [Dicionário e acesso](nhtsa.md) · [Desafios NR01–NR04](../../challenges/real/README.md#segurança-veicular--recalls-da-nhtsa)
 
 ## Validação offline

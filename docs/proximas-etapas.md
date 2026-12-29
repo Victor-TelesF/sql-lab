@@ -1,5 +1,61 @@
 # Próximas etapas do SQL Lab
 
+## Dicionário como site no Vercel · 29/12/2026
+
+O dicionário consolidado passa a ter um site de pesquisa no Vercel. A fonte continua sendo `docs/dicionario-consolidado.md`; `sql_lab_tools/dictionary.py` gera `site/index.html`, que fica fora do Git, e `vercel.json` diz ao Vercel como montá-lo, sem instalar dependências. O arquivo HTML em `docs/` saiu.
+
+O site tem índice lateral das tabelas, pesquisa que ignora acentos e fica guardada no endereço (`?q=salinidade`), link direto para cada tabela, botão para copiar o nome e versão para celular. Os links entre documentos abrem no GitHub.
+
+**Conferência local.** No Edge, passaram a pesquisa com e sem acento, o link direto, o menu, a tecla `/` e a tela estreita. As 716 linhas do Markdown aparecem na página.
+
+Pendência: a integração do Vercel no GitHub precisa de acesso ao repositório `sql-lab` para publicar e atualizar o site a cada envio.
+
+## NHTSA completa, com textos · 29/12/2026
+
+`nhtsa.campaigns` passou de 1.073 campanhas de 2024 para **15.435 campanhas desde 2010**, com os textos de defeito, consequência e conserto. A tabela nova `nhtsa.products` traz os 248.698 registros de marca, modelo, ano e componente. Tudo veio do ZIP da NHTSA que já estava no disco, sem download. [Dicionário e cuidados](datasets/nhtsa.md)
+
+**Conferência.** O DuckDB releu o arquivo original, e as duas tabelas coincidiram em todas as colunas. As 1.073 campanhas de 2024 coincidiram com a exportação do DOT em identificador, tipo, unidades e categoria de componente. Restam as diferenças já conhecidas entre as duas origens: 12 datas com um dia a mais no DOT e 41 nomes de fabricante. A tabela segue a NHTSA em todos os anos.
+
+**Troca.** A tabela antiga foi substituída na mesma transação da carga. O backup `data/backups/nhtsa_20261229.dump` foi restaurado em banco descartável com conteúdo idêntico. No resto do banco, as contagens não mudaram. O teste em banco descartável cobriu repetição, reversão de falha, detecção de alteração e a substituição da estrutura antiga.
+
+**Desafios.** NR01 a NR04 e PB04 continuam em 2024 e agora dizem qual data, nome e categoria usar. Os 27 pontos de `validation/powerbi.sql` passaram. O PB04 passou de 257 para 262 fabricantes, e no NR01 uma campanha muda de outubro para setembro.
+
+Não testado: a suíte completa das fontes reais e a subida do `bootstrap` em um clone novo. Passaram o teste da NHTSA, os testes unitários e o catálogo de desafios.
+
+Próxima ação: escrever desafios de análise de texto sobre os recalls.
+
+## Um schema por fonte: GHCN, MRTS e ComCat · 29/12/2026
+
+GHCN, MRTS e ComCat passaram a ter só a versão ampliada: `ghcn_br`, `mrts_full` e `comcat_full`. Os schemas menores `ghcn`, `mrts` e `comcat` foram removidos do banco, porque os dados deles estão nos maiores.
+
+| Schema atual | Conteúdo | Removido | Conferência antes de remover |
+|---|---|---|---|
+| `ghcn_br` | 3.219 estações, 8.735.509 linhas, 1991–2020 | `ghcn`, 6 estações | 177.382 linhas idênticas |
+| `mrts_full` | 64 categorias, 42.432 linhas, 1992 a agosto de 2026 | `mrts`, 8 categorias | 1.344 linhas idênticas |
+| `comcat_full` | 2.146.064 sismos de todas as magnitudes, 2010–2024 | `comcat`, 37.274 sismos | 37.273 idênticos em instante, posição, magnitude e local; o outro era cópia de um sismo que continua na base |
+
+**Cargas novas.** O MRTS veio da planilha que já estava no disco e coincidiu com o ZIP oficial, exceto em meses que o Census Bureau revisou depois. O ComCat veio da API do USGS em 187 CSVs, e as contagens por ano coincidiram com as da API. As duas cargas passaram em banco descartável, com repetição, reversão de falha e detecção de alteração. Para o ComCat, esse teste foi feito com o período de 2010 a 2020. [MRTS](datasets/mrts.md) · [ComCat](datasets/comcat.md) · [GHCN](datasets/ghcn.md)
+
+**Volta atrás.** `data/backups/ghcn_mrts_comcat_20261229.dump` guarda os três schemas removidos. Ele foi restaurado em banco descartável com conteúdo idêntico. A pasta `data/ghcn` foi apagada: os seis arquivos de medições existem iguais em `data/ghcn_br`, e os CSVs de conferência podem ser baixados de novo da NOAA. `data/mrts` fica, porque guarda o ZIP usado no teste. `data/comcat` também ficou, mas nada mais a usa.
+
+**Desafios.** SC, MR, GH, GB04, AM34, PB03 e PB07 agora dizem o período, a magnitude, as categorias ou a estação, para que as respostas continuem as mesmas. O PB07 passou de 37.274 para 37.273 eventos, por causa da cópia retirada. Os 27 pontos de `validation/powerbi.sql` passaram.
+
+**Bootstrap.** A opção `basic` traz `mrts_full` e `comcat_full`. O GHCN só entra na opção `full`. A subida em um clone novo não foi testada depois da mudança.
+
+**Validação final.** Depois da remoção, `tests/real_data_acceptance.py` passou em 9 min com todas as fontes reais e os oito domínios sintéticos. O teste do catálogo esperava 84 desafios e foi corrigido para os 96 que existem desde 06/12. As colunas do dicionário consolidado coincidem com o banco.
+
+Pendências: escrever desafios que usem os dados acrescentados, como a série longa do MRTS e os sismos fracos do ComCat.
+
+**Memória compartilhada.** Com o padrão de 64 MB do Docker, consultas paralelas grandes falhavam com `could not resize shared memory segment`. O `compose.yaml` agora define `shm_size: 1gb` para o PostgreSQL. Só o contêiner foi recriado, no mesmo volume. Três consultas que falhavam, sobre `comcat_full` e `ghcn_br`, passaram a terminar em 4 s somadas, e as contagens das 74 tabelas ficaram iguais.
+
+## Dicionário de dados consolidado · 29/12/2026
+
+O [dicionário consolidado](dicionario-consolidado.md) reúne as tabelas do PostgreSQL, do `lab.duckdb` e dos NetCDF do ICOADS, com tipo, nulo, chave e descrição de cada coluna, além das tabelas de códigos. A página de pesquisa virou um site, descrito acima. Os dicionários por fonte continuam valendo para procedência, licença e limites.
+
+São 75 tabelas e views e 500 colunas, sem falta nem sobra em relação ao esquema do dump de 06/12/2026, às estruturas de `argo.levels` e `ghcn_br` em `real_data/` e ao `lab.duckdb`. O manifesto `dataset`, repetido em cada fonte real, é descrito uma vez. Os links internos foram conferidos, e a pesquisa foi testada no Edge sem janela. A comparação com o PostgreSQL em execução não foi feita, porque o Docker estava inacessível. O GitHub mostra o código do HTML, não a página: abra o arquivo local.
+
+Atualização no mesmo dia: com o banco no ar, as colunas e a aceitação de nulos do dicionário coincidiram com `information_schema.columns`, já com os schemas do lote acima. O total passou a 74 tabelas e views e 507 colunas, já com a NHTSA completa. Ficam fora as três relações do PostGIS e a view `lab.vw_medicoes`. A conferência do DataGrip, abaixo, continua pendente.
+
 ## DuckDB para o DataGrip · 14/12/2026
 
 O DataGrip roda no Windows e não alcança os Parquet do WSL pelos caminhos com snapshot. `python -m real_data catalog` gera `data/lab.duckdb`, com uma tabela por fonte publicada só em Parquet (BTS, CMS, FAF, Gaia, OPSD, RIS e SDSS), nos nomes dos dicionários, e a tabela `lab_catalog` com snapshot, checksum do Parquet, linhas e instante. O `bootstrap` regenera o arquivo ao final de cada subida, sem barrar o PostgreSQL. O TLC ficou de fora: já está no schema `tlc`. [Guia do DataGrip](datagrip.md)
@@ -56,7 +112,7 @@ Para iniciar o estudo, abra o AM01 e guarde a tentativa em `workspace/applied_ma
 
 - **Desafios do GHCN Brasil e de cálculo e estatística em 06/12/2026.** GB01 a GB06 propõem consultas sobre o painel ampliado, entre elas vizinhança espacial, sequências secas e comparação com estações próximas. AM31 a AM36 formam o tema de cálculo, estatística e ajuste de modelos, com acumulados, mínimos quadrados, taxa sazonal, sequências secas, período de retorno e correlação por distância. A viabilidade foi conferida em consultas: a rede brasileira só é densa em 1991–1997, Belém tem 24 anos com 250 dias ou mais, e 2.302 estações formam 2,6 milhões de pares com correlação de 0,69 abaixo de 50 km, quase nula a 800 km. Os enunciados não foram resolvidos de ponta a ponta, e não há soluções de referência nem validação independente. [Catálogo de matemática](../challenges/applied_math/README.md) · [GHCN Brasil](../challenges/real/README.md#meteorologia--ghcn-daily-brasil)
 
-- **GHCN-Daily Brasil publicado em 06/12/2026.** O novo schema `ghcn_br` tem 3.219 estações e 8.735.509 linhas de 1991 a 2020, adquiridas por `real_data ghcn_br acquire` em 11 min 33 s. A validação do módulo passou e 47 estações conferiram com os CSVs da NOAA, sem divergências. O `ghcn` de seis estações não foi alterado. Pendências: desafios para o painel ampliado, teste de aceitação e o histórico completo, que exige carga em fluxo contínuo para 72 milhões de linhas. [Detalhes](datasets/ghcn.md#painel-brasileiro-ampliado--ghcn_br-06122026)
+- **GHCN-Daily Brasil publicado em 06/12/2026.** O novo schema `ghcn_br` tem 3.219 estações e 8.735.509 linhas de 1991 a 2020, adquiridas por `real_data ghcn_br acquire` em 11 min 33 s. A validação do módulo passou e 47 estações conferiram com os CSVs da NOAA, sem divergências. O `ghcn` de seis estações não foi alterado. Pendências: desafios para o painel ampliado, teste de aceitação e o histórico completo, que exige carga em fluxo contínuo para 72 milhões de linhas. [Detalhes](datasets/ghcn.md)
 
 - **Inventário de schemas em 06/12/2026.** O levantamento de [schemas e fontes](inventario-schemas.md) separa o que fica no PostgreSQL, em Parquet e DuckDB ou em formato nativo, e lista três candidatos a aposentadoria: `weather`, `ocean` e `benchmark`. Nada foi alterado nos bancos. O backup de 06/12/2026 (`data/backups/sql_lab_20261206.dump`, 1,10 GB) foi restaurado em banco descartável e as 72 tabelas coincidiram em contagem. Ficam sem conferência o conteúdo coluna a coluna e os índices. Os níveis do Argo foram carregados em banco descartável: 5.628.567 linhas, conferidas em 84,4 milhões de células com os NetCDF, sem divergências, e a validação evitou a perda de 171.530 salinidades fora da faixa válida. Em seguida `argo.levels` foi publicada no `sql_lab` (1,08 GB) e repetiu a validação completa sem divergências. A carga e a validação foram incorporadas ao `real_data/argo.py`: `prepare` de um snapshot novo foi testado em banco descartável (130 s) e `validate` e `prepare` repetido passaram no `sql_lab`. Pendências: estender e executar `tests/real_data_acceptance.py` para `argo.levels` e decidir a regra de contagem de `profiles.pressure_levels`, que difere em 487 níveis. [Avaliação](datasets/argo.md#níveis-medidos--avaliação-em-banco-descartável-06122026)
 

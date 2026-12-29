@@ -1,6 +1,6 @@
 # Inventário de schemas e fontes
 
-Levantamento de 06/12/2026 do PostgreSQL `sql_lab` (projeto `sql-lab-study`, porta 5502), dos snapshots em `data/` e dos desafios. Os tamanhos incluem índices e as linhas vêm de estatísticas aproximadas. **Nenhum banco foi alterado.** A coluna "Proposta" é sugestão para decisão, não ação executada.
+Levantamento de 06/12/2026 do PostgreSQL `sql_lab` (projeto `sql-lab-study`, porta 5502), dos snapshots em `data/` e dos desafios. Os tamanhos incluem índices e as linhas vêm de estatísticas aproximadas. **Nenhum banco foi alterado.** A coluna "Proposta" é sugestão para decisão, não ação executada. **Atualização de 29/12/2026:** `ghcn`, `mrts` e `comcat` foram removidos, e as linhas de `ghcn_br`, `mrts_full`, `comcat_full` e `nhtsa` refletem o estado atual.
 
 ## Domínios sintéticos
 
@@ -24,12 +24,13 @@ Todas têm snapshot em `data/` com checksums e podem ser recriadas por `real_dat
 | Schema | Linhas | Tamanho | Desafios | Natureza | Proposta |
 |---|---|---|---|---|---|
 | `eia930` | 9,84 M | 1,32 GB | 4 | Série horária grande | Manter. Alternativa: Parquet e DuckDB, decisão sua |
-| `ghcn` | 0,18 M | 16 MB | 4 | Relacional, estações e medições diárias | Manter e ampliar |
-| `ghcn_br` | 8,74 M | 836 MB | 0 | Todas as estações brasileiras do GHCN, 1991–2020, mesma estrutura do `ghcn` | Manter. Próximo passo: histórico completo |
-| `comcat` | 0,04 M | 11 MB | 4 | Eventos com chave | Manter |
+| `ghcn_br` | 8,74 M | 1,08 GB | 10 | Todas as estações brasileiras do GHCN, 1991–2020 | Manter. Próximo passo: histórico completo |
+| `comcat_full` | 2,15 M | 630 MB | 4 | Sismos de todas as magnitudes, 2010–2024 | Manter |
 | `exoplanets` | 7 mil | 2,5 MB | 4 | Relacional | Manter |
 | `argo` | 5,64 M | 1,08 GB | 4 | Catálogo de perfis e, desde 06/12/2026, `argo.levels` com 5.628.567 níveis validados contra os NetCDF | Manter. Os NetCDF seguem como fonte de verdade |
-| `m3`, `mrts`, `nhtsa`, `sec`, `world_bank`, `bea`, `bls_cpi` | menos de 5 mil cada | menos de 1 MB cada | 4 cada | Pequenos e relacionais | Manter |
+| `mrts_full` | 0,04 M | 4 MB | 4 | Todas as 64 categorias do MRTS, 1992 a agosto de 2026 | Manter |
+| `nhtsa` | 0,26 M | 68 MB | 4 | Campanhas de recall desde 2010, com textos, e os produtos de cada uma | Manter |
+| `m3`, `sec`, `world_bank`, `bea`, `bls_cpi` | menos de 5 mil cada | menos de 1 MB cada | 4 cada | Pequenos e relacionais | Manter |
 
 ## Fontes reais fora do PostgreSQL
 

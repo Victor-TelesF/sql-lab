@@ -1,5 +1,7 @@
 # Aceitação do GHCN-Daily — 28 de novembro de 2026
 
+> Registro histórico. O schema `ghcn` descrito aqui foi removido em 29/12/2026, e os dados estão em `ghcn_br`. [Dicionário atual](ghcn.md)
+
 O recorte instalado no PostgreSQL 17.12 contém **177.382 linhas diárias** de seis estações brasileiras entre 1991 e 2020. São 91.704 medições, das quais 36 têm sinalizador de qualidade. As outras 85.678 linhas representam dias com sentinela de ausência em meses presentes nos arquivos. O calendário completo de seis estações e três variáveis teria 197.244 posições. As 19.862 posições restantes pertencem a meses ausentes. [Dicionário e termos](ghcn.md)
 
 ## Origem e seleção

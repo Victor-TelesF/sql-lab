@@ -1,10 +1,10 @@
 # ComCat · Catálogo sísmico global
 
-O USGS reúne parâmetros de redes contribuintes no ANSS ComCat. O laboratório usa o evento preferencial de cada identificador, com instante de origem entre 2020-01-01 inclusive e 2025-01-01 exclusivo, em UTC, tipo sismo e magnitude de pelo menos 4,5 conforme a origem. O recorte local tem **37.274 eventos** em cinco arquivos CSV. A API é pública. Credite o USGS e as redes contribuintes conforme indicado na procedência. [Documentação do catálogo](https://www.usgs.gov/programs/earthquake-hazards/anss-comprehensive-earthquake-catalog-comcat-documentation) · [API FDSN](https://earthquake.usgs.gov/fdsnws/event/1/) · [Política do USGS](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)
+O USGS reúne parâmetros de redes contribuintes no ANSS ComCat. O schema `comcat_full` guarda o evento preferencial de cada identificador, do tipo sismo e de todas as magnitudes, com instante de origem entre 2010-01-01 inclusive e 2025-01-01 exclusivo, em UTC. São **2.146.064 eventos**. A API é pública. Credite o USGS e as redes contribuintes conforme indicado na procedência. [Documentação do catálogo](https://www.usgs.gov/programs/earthquake-hazards/anss-comprehensive-earthquake-catalog-comcat-documentation) · [API FDSN](https://earthquake.usgs.gov/fdsnws/event/1/) · [Política do USGS](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)
 
 ## Estrutura
 
-O schema `comcat` está no PostgreSQL do laboratório. `events` tem uma linha por evento preferencial. `dataset` guarda o manifesto da carga publicada, a data de publicação e o identificador do snapshot. Os CSVs e seus checksums estão em `data/comcat/snapshots/`.
+`comcat_full.events` tem uma linha por evento preferencial. `comcat_full.dataset` guarda o manifesto da carga, a data de publicação e o identificador do snapshot. Os CSVs e seus checksums estão em `data/comcat_full/snapshots/`.
 
 | Campos em `events` | Interpretação |
 |---|---|
@@ -18,12 +18,39 @@ O schema `comcat` está no PostgreSQL do laboratório. `events` tem uma linha po
 
 Campos que chegam vazios ficam nulos. O snapshot registra o estado encontrado na extração e conserva os tempos de revisão disponíveis. A latência até a última atualização inclui revisões posteriores e efeitos da manutenção das redes.
 
+| Medida | Resultado |
+|---|---|
+| Eventos | 2.146.064, sem identificador repetido |
+| Sem magnitude | 7.669 |
+| Magnitude 4,5 ou mais | 112.483 |
+| Magnitude abaixo de 2,5 | 1.740.403 |
+| Estado | 1.908.992 `reviewed`, 237.060 `automatic` e 12 `manual` |
+| Aquisição | 187 CSVs, 397 MB |
+| PostgreSQL | 630 MB com índices, carga em 40 s |
+
+## Cuidados
+
+Os dados ficam como o USGS os publica, inclusive os estranhos.
+
+- Há 80.174 magnitudes negativas. Valores pouco abaixo de zero são normais em microssismos, mas 368 eventos têm magnitude de -5 ou menos, concentrados em -9,99, -9 e -5. Esses valores repetidos parecem marcar ausência; a origem não confirma isso no arquivo.
+- A quantidade de sismos pequenos depende da rede de cada região e de quando ela melhorou. O catálogo registra muito mais eventos fracos nos Estados Unidos do que no resto do mundo, então contagens sem limite de magnitude não comparam sismicidade entre regiões ou anos.
+- Doze eventos têm a última atualização anterior à origem.
+- `station_count` falta em 701.205 eventos e `azimuth_gap_deg` em 533.768.
+
+## Recorte dos desafios
+
+SC01 a SC04 e PB07 usam os sismos de magnitude 4,5 ou mais de 2020 a 2024. São 37.273 eventos, com magnitudes de 4,5 a 8,2. AM11 e AM15 usam eventos de 2024.
+
+Esse recorte ficava em um schema próprio, `comcat`, com 37.274 eventos, removido em 29/12/2026. Os 37.273 em comum tinham os mesmos instante, posição, magnitude e local. O outro, `ak020dgx8guc`, é o mesmo sismo do Alasca de 19/10/2020 que continua como `us6000c9lf`; o USGS retirou a cópia.
+
 ## Operação
 
-`python3 lab.py sql` abre o banco preparado. A validação local compara os registros tipados com os CSVs.
+`python3 lab.py sql` abre o banco preparado. As contagens dos 15 anos coincidem com as que a API informou em consultas separadas. `tests/comcat_full_acceptance.py` compara 13 medidas mensais do banco com uma leitura independente dos CSVs pelo DuckDB.
 
 ```bash
-python3 -m real_data comcat validate
+SNAPSHOT=$(.venv/bin/python -m real_data comcat_full acquire | tail -1)
+.venv/bin/python -m real_data comcat_full prepare "$SNAPSHOT"
+.venv/bin/python -m real_data comcat_full validate
 ```
 
-A manutenção pode adquirir e publicar um novo recorte com `acquire` e `prepare ID_DO_SNAPSHOT`. `acquire --help` mostra as opções de intervalo UTC, magnitude mínima e limites geográficos. O catálogo remoto é mutável. Para reconstruir a fotografia instalada, use seu snapshot local.
+`acquire --help` mostra as opções de período. O catálogo remoto muda, e uma nova aquisição pode devolver outro snapshot. Para reconstruir este, use seus arquivos locais.

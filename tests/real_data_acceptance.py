@@ -5,7 +5,6 @@ import csv
 from collections import Counter
 from datetime import date, timedelta
 from decimal import Decimal
-import gzip
 import json
 from pathlib import Path
 import re
@@ -20,20 +19,21 @@ import bea_acceptance
 import bls_cpi_acceptance
 import nhtsa_acceptance
 import cms_acceptance
+import comcat_full_acceptance
 import exoplanets_acceptance
 import faf_acceptance
 import icoads_acceptance
 import m3_acceptance
-import mrts_acceptance
+import mrts_full_acceptance
 import opsd_acceptance
 import world_bank_acceptance
-from real_data import argo, bts, comcat, eia930, gaia, ghcn, postgres, ris, sdss, sec, snapshots, tlc
+from real_data import argo, bts, eia930, gaia, ghcn_br, postgres, ris, sdss, sec, snapshots, tlc
 
 
 def catalog():
     root = ROOT / "challenges" / "real"
     rows = re.findall(r"^\| ([A-Z]+\d+) .*\]\(([^)]+)\) \|$", (root / "README.md").read_text(), re.M)
-    assert len(rows) == len({challenge for challenge, _ in rows}) == 84
+    assert len(rows) == len({challenge for challenge, _ in rows}) == 96
     assert {path for _, path in rows} == {p.relative_to(root).as_posix() for p in root.glob("*/*.md")}
     for challenge, path in rows:
         assert (root / path).read_text().startswith(f"# {challenge} ")
@@ -46,7 +46,8 @@ def comcat_population():
            AND count(DISTINCT latitude < 0) FILTER (WHERE depth_km > 300) = 2
            AND count(DISTINCT date_trunc('month', origin_at)) FILTER (WHERE magnitude >= 5) = 60
            AND min(updated_at - origin_at) < max(updated_at - origin_at)
-        FROM comcat.events;
+        FROM comcat_full.events
+        WHERE origin_at >= '2020-01-01' AND origin_at < '2025-01-01' AND magnitude >= 4.5;
     """) == "t"
 
 
@@ -652,123 +653,49 @@ def ris_reproduction(result):
             raise AssertionError("RIS aceitou eventos Parquet divergentes.")
 
 
-def ghcn_population(result):
-    source = snapshots.read_snapshot("ghcn", result["snapshot_id"])
-    stations = {path.name.removesuffix(".csv.gz") for path in (source.directory / "by_station").glob("*.csv.gz")}
-    station_rows = []
-    for raw in (source.directory / "ghcnd-stations.txt").read_text(encoding="utf-8").splitlines():
-        code = raw[:11]
-        if code in stations:
-            altitude = Decimal(raw[31:37])
-            station_rows.append((code, raw[41:71].strip(), Decimal(raw[12:20]), Decimal(raw[21:30]),
-                                 altitude if altitude != Decimal("-999.9") else None, raw[80:85].strip() or None))
-    published_stations = postgres.query("""
-        SELECT json_build_array(station_id, name, latitude, longitude, elevation_m, wmo_id)
-        FROM ghcn.stations;
-    """)
-    assert {tuple(json.loads(row, parse_float=Decimal)) for row in published_stations.splitlines()} == set(station_rows)
-    expected = Counter()
-    for file in sorted((source.directory / "by_station").glob("*.csv.gz")):
-        with gzip.open(file, "rt", encoding="ascii", newline="") as stream:
-            for station, day, element, value, mflag, qflag, source_flag, _ in csv.reader(stream):
-                if "19910101" <= day <= "20201231" and element in {"PRCP", "TMAX", "TMIN"}:
-                    expected[station, date.fromisoformat(day).isoformat(), element,
-                             value if value != "-9999" else "", mflag, qflag, source_flag] += 1
-    observed = postgres.query("""
-        COPY (SELECT station_id, observed_on, element, value_tenths,
-                     measurement_flag, quality_flag, source_flag
-              FROM ghcn.daily
-              WHERE coalesce(value_tenths::text, measurement_flag, quality_flag, source_flag) IS NOT NULL)
-        TO STDOUT WITH (FORMAT csv);
-    """)
-    assert Counter(map(tuple, csv.reader(observed.splitlines()))) == expected
-    assert sum(expected.values()) == result["measured"] == 91704
-    assert result["flagged"] == 36 and result["usable"] == 91668
+def ghcn_br_population(result):
+    """Check the six reference stations of the GH challenges inside the Brazilian panel."""
+    assert (result["stations"], result["rows"], result["flagged"]) == (3_219, 8_735_509, 3_728)
     assert postgres.query("""
+        CREATE TEMP VIEW reference AS SELECT * FROM ghcn_br.daily WHERE station_id IN
+            ('BR00E3-0520', 'BR037041370', 'BR038983570', 'BRM00082193', 'BRM00083208', 'BRM00083827');
         WITH months AS (
             SELECT station_id, element, date_trunc('month', observed_on) AS month,
                    count(*) AS days, max(extract(day FROM observed_on)) AS last_day
-            FROM ghcn.daily GROUP BY 1, 2, 3
+            FROM reference GROUP BY 1, 2, 3
         )
-        SELECT (SELECT count(*) FROM ghcn.stations) = 6
-           AND (SELECT count(*) FROM ghcn.daily) = 177382
-           AND (SELECT min(observed_on) = date '1991-01-01'
-                       AND max(observed_on) = date '2020-12-31'
-                       AND count(*) FILTER (WHERE observed_on = date '2000-02-29') > 0
-                       AND bool_and(s.station_id IS NOT NULL)
+        SELECT (SELECT count(*) = 177382 AND count(DISTINCT station_id) = 6 AND count(value) = 91704
+                       AND count(quality_flag) = 36
+                       AND min(observed_on) = date '1991-01-01' AND max(observed_on) = date '2020-12-31'
                        AND count(*) FILTER (WHERE value IS DISTINCT FROM value_tenths * 0.1
                           OR unit <> CASE WHEN element = 'PRCP' THEN 'mm' ELSE '°C' END) = 0
-                FROM ghcn.daily LEFT JOIN ghcn.stations s USING (station_id))
+                FROM reference)
            AND (SELECT bool_and(days = last_day AND
                         last_day = extract(day FROM month + interval '1 month - 1 day')) FROM months);
     """) == "t"
     assert postgres.query("""
         WITH rain_months AS (
             SELECT station_id, date_trunc('month', observed_on) AS month
-            FROM ghcn.daily
+            FROM ghcn_br.daily
             WHERE element = 'PRCP' AND value IS NOT NULL AND quality_flag IS NULL
               AND station_id IN ('BR00E3-0520', 'BRM00082193')
             GROUP BY 1, 2 HAVING count(*) >= 0.9 * extract(day FROM
                 date_trunc('month', observed_on) + interval '1 month - 1 day')
         ), temperature_days AS (
-            SELECT observed_on FROM ghcn.daily
+            SELECT observed_on FROM ghcn_br.daily
             WHERE station_id IN ('BR037041370', 'BR038983570') AND element IN ('TMAX', 'TMIN')
               AND value IS NOT NULL AND quality_flag IS NULL
             GROUP BY observed_on HAVING count(*) = 4
         ), annual_extremes AS (
             SELECT extract(year FROM observed_on) AS year, min(value) AS raw,
                    min(value) FILTER (WHERE quality_flag IS NULL) AS screened
-            FROM ghcn.daily WHERE station_id = 'BRM00083208' AND element = 'TMIN' GROUP BY 1
+            FROM ghcn_br.daily WHERE station_id = 'BRM00083208' AND element = 'TMIN' GROUP BY 1
         )
         SELECT (SELECT count(DISTINCT extract(month FROM a.month)) = 12
                 FROM rain_months a JOIN rain_months b USING (month) WHERE a.station_id < b.station_id)
            AND (SELECT count(*) = 599 FROM temperature_days)
            AND (SELECT count(*) FILTER (WHERE raw <> screened) = 2 FROM annual_extremes);
     """) == "t"
-
-
-def ghcn_reproduction(result):
-    source = snapshots.read_snapshot("ghcn", result["snapshot_id"], verify=True)
-    with database(), TemporaryDirectory() as directory, patch.dict("os.environ", SQL_LAB_DATA_ROOT=directory):
-        lab.start_postgres()
-        root = snapshots.dataset_root("ghcn") / "snapshots"
-        copytree(source.directory, root / source.id)
-        assert ghcn.prepare(source.id) == result
-        assert unchanged_postgres(ghcn) == result
-        ghcn_population(result)
-        published_at = postgres.query("SELECT published_at FROM ghcn.dataset;")
-
-        def changed_file(staging):
-            name = "all/BR00E3-0520.dly"
-            for entry in source.files:
-                path = staging / entry["name"]
-                path.parent.mkdir(parents=True, exist_ok=True)
-                copyfile(source.directory / entry["name"], path)
-                if entry["name"] != name:
-                    yield entry
-                    continue
-                lines = path.read_text(encoding="ascii").splitlines(keepends=True)
-                index = next(i for i, line in enumerate(lines) if line.startswith("BR00E3-0520199101PRCP"))
-                lines[index] = lines[index][:21] + "99999" + lines[index][26:]
-                path.write_text("".join(lines), encoding="ascii")
-                yield dict(entry, sha256=snapshots.sha256(path), bytes=path.stat().st_size)
-
-        candidate = snapshots.acquire("ghcn", source.parameters, changed_file)
-        postgres.query("""
-            CREATE FUNCTION ghcn.reject_candidate() RETURNS trigger LANGUAGE plpgsql AS $$
-            BEGIN RAISE EXCEPTION 'GHCN rollback test'; END $$;
-            CREATE TRIGGER reject_candidate BEFORE INSERT ON ghcn.observations FOR EACH ROW
-            WHEN (NEW.value_tenths = 99999) EXECUTE FUNCTION ghcn.reject_candidate();
-        """)
-        try:
-            ghcn.prepare(candidate)
-        except subprocess.CalledProcessError as exc:
-            assert "GHCN rollback test" in exc.stderr
-        else:
-            raise AssertionError("O PostgreSQL aceitou o snapshot candidato.")
-        assert postgres.query("SELECT published_at FROM ghcn.dataset;") == published_at
-        assert ghcn.validate() == result
-        ghcn_population(result)
 
 
 def bts_reference():
@@ -889,7 +816,7 @@ def bts_reproduction(result):
 def main():
     catalog()
     lab.validate()
-    comcat_result = unchanged_postgres(comcat)
+    comcat_result = comcat_full_acceptance.run()
     comcat_population()
     tlc_result = tlc.validate()
     pointer = snapshots.dataset_root("tlc") / "current"
@@ -914,9 +841,8 @@ def main():
     ris_result = ris.validate()
     ris_population()
     ris_reproduction(ris_result)
-    ghcn_result = unchanged_postgres(ghcn)
-    ghcn_population(ghcn_result)
-    ghcn_reproduction(ghcn_result)
+    ghcn_result = ghcn_br.validate()
+    ghcn_br_population(ghcn_result)
     bts_result = bts.validate()
     bts_reference()
     bts_population()
@@ -927,7 +853,7 @@ def main():
     bea_result = bea_acceptance.run()
     exoplanets_result = exoplanets_acceptance.run()
     world_bank_result = world_bank_acceptance.run()
-    mrts_result = mrts_acceptance.run()
+    mrts_result = mrts_full_acceptance.run()
     m3_result = m3_acceptance.run()
     icoads_result = icoads_acceptance.run()
     bls_cpi_result = bls_cpi_acceptance.run()

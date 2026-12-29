@@ -27,19 +27,30 @@ WITH checks(challenge, item, found, expected) AS (
 
     -- PB03 · MRTS
     UNION ALL
-    SELECT 'PB03', 'séries', (SELECT count(DISTINCT category_code) FROM mrts.sales), 8
+    SELECT 'PB03', 'séries',
+           (SELECT count(DISTINCT category_code) FROM mrts_full.sales
+             WHERE month BETWEEN date '2018-01-01' AND date '2024-12-01'
+               AND category_code IN ('44000', '441', '444', '445', '447', '448', '452', '454')), 8
     UNION ALL
-    SELECT 'PB03', 'valores', (SELECT count(*) FROM mrts.sales), 1344
+    SELECT 'PB03', 'valores',
+           (SELECT count(sales_million_usd) FROM mrts_full.sales
+             WHERE month BETWEEN date '2018-01-01' AND date '2024-12-01'
+               AND category_code IN ('44000', '441', '444', '445', '447', '448', '452', '454')), 1344
 
     -- PB04 · NHTSA
     UNION ALL
-    SELECT 'PB04', 'campanhas', (SELECT count(*) FROM nhtsa.campaigns), 1073
+    SELECT 'PB04', 'campanhas',
+           (SELECT count(*) FROM nhtsa.campaigns
+             WHERE received_on >= date '2024-01-01' AND received_on < date '2025-01-01'), 1073
     UNION ALL
-    SELECT 'PB04', 'fabricantes', (SELECT count(DISTINCT manufacturer) FROM nhtsa.campaigns), 257
+    SELECT 'PB04', 'fabricantes',
+           (SELECT count(DISTINCT manufacturer) FROM nhtsa.campaigns
+             WHERE received_on >= date '2024-01-01' AND received_on < date '2025-01-01'), 262
     UNION ALL
     SELECT 'PB04', 'campanhas fora de 03/01–30/12/2024',
            (SELECT count(*) FROM nhtsa.campaigns
-             WHERE received_on NOT BETWEEN date '2024-01-03' AND date '2024-12-30'), 0
+             WHERE received_on >= date '2024-01-01' AND received_on < date '2025-01-01'
+               AND received_on NOT BETWEEN date '2024-01-03' AND date '2024-12-30'), 0
 
     -- PB05, PB06, PB08 · Comércio
     UNION ALL
@@ -60,10 +71,15 @@ WITH checks(challenge, item, found, expected) AS (
 
     -- PB07 · ComCat
     UNION ALL
-    SELECT 'PB07', 'eventos', (SELECT count(*) FROM comcat.events), 37274
+    SELECT 'PB07', 'eventos',
+           (SELECT count(*) FROM comcat_full.events
+             WHERE origin_at >= timestamptz '2020-01-01 00:00Z' AND origin_at < timestamptz '2025-01-01 00:00Z'
+               AND magnitude >= 4.5), 37273
     UNION ALL
-    SELECT 'PB07', 'eventos fora de M4,5–8,2',
-           (SELECT count(*) FROM comcat.events WHERE magnitude NOT BETWEEN 4.5 AND 8.2), 0
+    SELECT 'PB07', 'eventos acima de M8,2',
+           (SELECT count(*) FROM comcat_full.events
+             WHERE origin_at >= timestamptz '2020-01-01 00:00Z' AND origin_at < timestamptz '2025-01-01 00:00Z'
+               AND magnitude > 8.2), 0
 
     -- PB09 · GHCN-Daily Brasil
     UNION ALL

@@ -19,16 +19,16 @@ Para abrir o ambiente científico, execute `.venv/bin/jupyter lab` na raiz e sal
 A manutenção de uma instalação nova usa Python 3.13 e `uv sync --locked --extra argo --extra sdss --extra ris --extra bea`. O ambiente comum declara NumPy, SciPy, pandas, Polars, DuckDB, Statsmodels, Matplotlib, JupyterLab e psycopg. O extra Argo instala netCDF4 e Xarray. O extra SDSS instala Astropy para os FITS. O extra RIS instala o leitor de arquivos MRT. O extra BEA instala o leitor das planilhas XLSX do BEA e do MRTS, usado também na conferência do M3.
 
 ```bash
-SNAPSHOT=$(uv run --no-sync python -m real_data comcat acquire)
-uv run --offline --no-sync python -m real_data comcat prepare "$SNAPSHOT"
-uv run --offline --no-sync python -m real_data comcat validate
+SNAPSHOT=$(uv run --no-sync python -m real_data comcat_full acquire | tail -1)
+uv run --offline --no-sync python -m real_data comcat_full prepare "$SNAPSHOT"
+uv run --offline --no-sync python -m real_data comcat_full validate
 ```
 
-Use a mesma sequência com `tlc`, `argo`, `eia930`, `sdss`, `gaia`, `ris`, `ghcn`, `bts`, `cms`, `faf`, `opsd`, `bea`, `exoplanets` ou `world_bank` para mantê-los independentemente. `acquire --help` apresenta o recorte e os seletores disponíveis. `acquire` consulta a fonte e escreve um snapshot de entrada com URLs, data, parâmetros, tamanhos e SHA-256. A preparação e validação usam a cópia local. Para repetir uma carga existente, passe o mesmo identificador de snapshot.
+Use a mesma sequência com `tlc`, `argo`, `eia930`, `sdss`, `gaia`, `ris`, `ghcn_br`, `bts`, `cms`, `faf`, `opsd`, `bea`, `exoplanets` ou `world_bank` para mantê-los independentemente. `acquire --help` apresenta o recorte e os seletores disponíveis. `acquire` consulta a fonte e escreve um snapshot de entrada com URLs, data, parâmetros, tamanhos e SHA-256. A preparação e validação usam a cópia local. Para repetir uma carga existente, passe o mesmo identificador de snapshot.
 
 Para a SEC, `acquire` importa os quatro JSON já baixados para a inbox local. Os comandos e a organização das pastas estão no [dicionário SEC](sec.md#acesso-e-reprodução).
 
-Para o MRTS, `acquire` verifica os checksums do XLSX da revisão de 2026 e do ZIP de 17/11/2026. Como o endereço do ZIP acompanha as publicações mensais, use `acquire --from-directory PASTA` para importar a edição preservada localmente. [Comandos e dicionário do MRTS](mrts.md#acesso-e-reprodução)
+Para o MRTS, use `mrts_full`. O `acquire` baixa o XLSX da revisão de 2026 e verifica o checksum. Conserve `data/mrts/`: o ZIP de 17/11/2026 guardado ali é a referência do teste. [Comandos e dicionário do MRTS](mrts.md#acesso-e-reprodução)
 
 Para o M3, `acquire --from-directory PASTA` importa o ZIP de 03/11/2026 e os três XLSX históricos com os hashes da edição avaliada. A carga lê o ZIP e a conferência independente lê os XLSX. [Comandos e dicionário do M3](m3.md#acesso-e-reprodução)
 
@@ -36,7 +36,7 @@ Para o ICOADS, importe os seis arquivos do piloto com `acquire --from-directory 
 
 Para o CPI-U, `acquire --from-directory PASTA` importa o JSON da API e o CSV extraído do suplemento de dezembro de 2024. [Dicionário do CPI-U](bls-cpi.md)
 
-Para a NHTSA, `acquire --from-directory PASTA` importa a exportação do DOT, seus metadados e o ZIP com leiaute da NHTSA. A carga lê a exportação do DOT. A aceitação confere as campanhas com o ZIP. [Dicionário da NHTSA](nhtsa.md#acesso-e-reprodução)
+Para a NHTSA, `acquire --from-directory PASTA` importa a exportação do DOT, seus metadados e o ZIP com leiaute da NHTSA. A carga lê o ZIP. A aceitação confere as campanhas de 2024 com a exportação do DOT. [Dicionário da NHTSA](nhtsa.md#acesso-e-reprodução)
 
 As cargas PostgreSQL são verificadas e publicadas em transação. NYC TLC, SDSS, Gaia, RIPE RIS, BTS, CMS, FAF e OPSD publicam um ponteiro local após validar os arquivos usados pelas views DuckDB. Dados anteriores ficam disponíveis para recuperação com seu identificador. `SQL_LAB_DATA_ROOT` muda o diretório de snapshots para um local com espaço suficiente. Por padrão os arquivos ficam em `data/`, ignorado pelo Git. Conserve os arquivos referenciados pelas cargas ativas.
 
@@ -44,7 +44,7 @@ As cargas PostgreSQL são verificadas e publicadas em transação. NYC TLC, SDSS
 
 Para Logística, rode `python3 lab.py migrate --domain logistics` e então `python3 lab.py validate --domain logistics`. A transação compara os eventos reconstruídos com os dados existentes e mantém o perfil e a semente.
 
-Para EIA-930, Exoplanetas, BEA, SEC, Argo e GHCN-Daily, consulte o `snapshot_id` na relação `dataset` da fonte e passe esse identificador a `prepare`. A conversão usa os arquivos locais e preserva o instante de publicação. Os dicionários indicam os novos vínculos usados nas consultas. Views de estudo que dependam das colunas removidas podem bloquear a mudança. Nesse caso, adapte a definição ao novo modelo antes de repetir `prepare`.
+Para EIA-930, Exoplanetas, BEA, SEC e Argo, consulte o `snapshot_id` na relação `dataset` da fonte e passe esse identificador a `prepare`. A conversão usa os arquivos locais e preserva o instante de publicação. Os dicionários indicam os novos vínculos usados nas consultas. Views de estudo que dependam das colunas removidas podem bloquear a mudança. Nesse caso, adapte a definição ao novo modelo antes de repetir `prepare`.
 
 ## Verificar as fontes instaladas
 

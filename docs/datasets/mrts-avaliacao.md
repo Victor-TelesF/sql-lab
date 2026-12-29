@@ -1,5 +1,7 @@
 # MRTS — avaliação de vendas mensais no varejo
 
+> Registro histórico. O schema `mrts` descrito aqui foi removido em 29/12/2026, e os dados estão em `mrts_full`. [Dicionário atual](mrts.md)
+
 Piloto de 28/11/2026. A revisão anual de 2026 do U.S. Census Bureau e o ZIP de séries de novembro de 2026 publicaram os mesmos valores para as 1.344 observações de janeiro de 2018 a dezembro de 2024. O recorte está apto para aquisição em PostgreSQL em um lote posterior. [Revisão anual do MRTS](https://www.census.gov/retail/mrts/historic_releases.html) · [Catálogo oficial de séries](https://www.census.gov/econ_datasets/)
 
 ## Recorte proposto
