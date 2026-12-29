@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dicionário SQL Lab</title>
+<meta name="description" content="Encontre tabelas, colunas e códigos do SQL Lab com filtros por tema, origem, tipo de dado e chave.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root { color-scheme: light dark;
+  --ground: light-dark(#e7e4df, #171513); --panel: light-dark(#fff, #221f1c); --ink: light-dark(#191715, #f1ede7);
+  --soft: light-dark(#5f5a53, #b3aca2); --line: light-dark(#d9d4cc, #3a3530); --hover: light-dark(#f4f1ec, #2c2824);
+  --accent: light-dark(#b52f18, #ff8a6d); --onaccent: light-dark(#fff, #221f1c); --mark: light-dark(#ffe08a, #6d5510);
+  --band: light-dark(#191715, #0d0c0b); }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.55 "Schibsted Grotesk", system-ui, sans-serif; overflow-x: clip; }
+.band { padding-inline: max(4vw, 16px); }
+.in { max-width: 1240px; margin: auto; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+a { color: var(--accent); }
+code, .name { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .92em; overflow-wrap: anywhere; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+mark { background: var(--mark); color: inherit; border-radius: 2px; }
+
+header { background: var(--band); color: #fff; padding-block: 18px; }
+header .in { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; }
+header a { color: #fff; text-decoration: none; font-weight: 700; font-size: 19px; }
+header label { flex: 1 1 320px; position: relative; }
+#q { width: 100%; height: 50px; border: 0; border-radius: 8px; padding: 0 16px; font-size: 17px; background: #fff; color: #191715; color-scheme: light; }
+#q::placeholder { color: #6b655d; }
+
+#list { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; padding-block: 28px 64px; align-items: start; }
+#filters > summary { display: none; }
+#filters fieldset { border: 0; margin: 0 0 22px; padding: 0; }
+#filters legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
+#filters label { display: flex; gap: 10px; align-items: center; padding: 5px 8px; margin-inline: -8px; border-radius: 6px; cursor: pointer; }
+#filters label:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+#filters input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: none; }
+#filters small { margin-left: auto; font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
+#filters label.none { opacity: .5; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs button { min-height: 44px; padding: 0 16px; border-radius: 8px; font-weight: 500; }
+.tabs button:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.tabs [aria-pressed=true] { background: var(--ink); color: var(--panel); }
+.tabs span { font-variant-numeric: tabular-nums; opacity: .75; margin-left: 5px; }
+.active { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.active button { min-height: 34px; padding: 0 12px; border-radius: 17px; background: var(--panel); border: 1px solid var(--line); font-size: 15px; }
+.active button:hover { border-color: var(--ink); }
+.active .clear { background: none; border: 0; text-decoration: underline; color: var(--accent); }
+.hint { color: var(--soft); margin: 14px 0; }
+
+.panel { background: var(--panel); border-radius: 10px; overflow: hidden; }
+#results { margin-top: 14px; }
+.source + .source { border-top: 1px solid var(--line); }
+.source > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; padding: 14px 20px; }
+.source > summary::-webkit-details-marker { display: none; }
+.source > summary:hover { background: var(--hover); }
+.source h2 { font-size: 17px; line-height: 1.35; }
+.source summary p { color: var(--soft); font-size: 15px; grid-column: 1; }
+.source summary > span { color: var(--soft); font-size: 15px; white-space: nowrap; }
+.source summary > span::after { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 3px 3px 12px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.source[open] summary > span::after { transform: rotate(-135deg); margin-bottom: -1px; }
+.source ul { list-style: none; padding: 0 8px 10px; }
+.item { display: grid; grid-template-columns: minmax(200px, 5fr) 8fr auto; gap: 2px 20px; padding: 9px 12px; border-radius: 6px; text-decoration: none; color: inherit; align-items: baseline; }
+.item:hover { background: var(--hover); }
+.item .name { font-weight: 600; color: var(--accent); }
+.item > span:nth-child(2), .item > span:nth-child(3) { color: var(--soft); font-size: 15px; }
+.item > span:nth-child(3) { white-space: nowrap; }
+.item .hits { grid-column: 1 / -1; font-size: 14px; color: var(--soft); }
+.hits code { color: var(--ink); margin-right: 8px; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: 11px 16px; }
+th { font-size: 14px; color: var(--soft); font-weight: 500; border-bottom: 1px solid var(--line); }
+tbody tr + tr td { border-top: 1px solid var(--line); }
+tbody tr:hover { background: var(--hover); }
+td:first-child { font-weight: 600; }
+td.t { white-space: nowrap; color: var(--soft); }
+.key { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 7px; border-radius: 4px; background: var(--ink); color: var(--panel); margin-right: 6px; }
+.key.fk { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--soft); }
+.more { display: block; width: 100%; min-height: 50px; border-top: 1px solid var(--line); color: var(--accent); font-weight: 500; }
+.more:hover { background: var(--hover); }
+.empty { padding: 36px 20px; text-align: center; }
+.empty button { color: var(--accent); text-decoration: underline; min-height: 44px; }
+
+#detail { padding-block: 20px 64px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+#detail h1 { font-size: clamp(24px, 4vw, 36px); line-height: 1.15; font-weight: 700; margin-top: 4px; overflow-wrap: anywhere; outline: none; }
+.titlebar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.plain { min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--soft); font-size: 15px; font-weight: 500; }
+.plain:hover { background: var(--panel); }
+.lead { font-size: 19px; margin-top: 8px; }
+.about { color: var(--soft); max-width: 75ch; margin-top: 6px; }
+.links { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 8px 16px; margin-top: 20px; align-items: baseline; }
+.links dt { color: var(--soft); }
+.links dd { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.links [aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 28px 0 12px; }
+#within { height: 44px; border: 1px solid var(--soft); border-radius: 8px; background: var(--panel); padding: 0 14px; flex: 0 1 300px; }
+.tools .tabs button { padding: 0 13px; }
+.tools > span { color: var(--soft); margin-left: auto; }
+footer { color: var(--soft); padding-bottom: 40px; }
+footer .in { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+
+@media (min-width: 1201px) { td:first-child code, td a code { white-space: nowrap; } }
+@media (max-width: 1200px) {
+  thead { display: none; }
+  tr { display: flex; flex-wrap: wrap; gap: 0 14px; padding: 12px 16px; }
+  tbody tr + tr { border-top: 1px solid var(--line); }
+  tbody tr + tr td { border: 0; }
+  td { padding: 0; }
+  td:empty { display: none; }
+  td:first-child, td.d { flex-basis: 100%; }
+}
+@media (max-width: 860px) {
+  #list { display: block; padding-top: 16px; }
+  #filters { background: var(--panel); border-radius: 10px; margin-bottom: 16px; }
+  #filters > summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; font-weight: 700; cursor: pointer; }
+  #filters > summary::after { content: "Abrir"; font-weight: 500; color: var(--accent); }
+  #filters[open] > summary::after { content: "Fechar"; }
+  #filters form { padding: 6px 16px 4px; }
+  #filters label { min-height: 44px; }
+}
+@media (max-width: 640px) {
+  .item { grid-template-columns: minmax(0, 1fr) auto; }
+  .item > span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .source > summary { padding: 14px 16px; }
+  .source ul { padding-inline: 4px; }
+  .links { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .links dd { margin-bottom: 10px; }
+  .links dd a { min-height: 32px; }
+  #within { flex-basis: 100%; }
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<a href="?" id="home">Dicionário SQL Lab</a>
+<label><input id="q" type="search" placeholder="Busque por tabela, coluna ou assunto" aria-label="Buscar no dicionário" autocomplete="off" spellcheck="false"></label>
+</div></header>
+<main class="band"><div class="in">
+<noscript><p class="hint">Esta página precisa de JavaScript. O mesmo conteúdo está em <a href="<!--REPOSITORY-->/blob/main/docs/dicionario-consolidado.md">texto no GitHub</a>.</p></noscript>
+<div id="list" hidden>
+<details id="filters"><summary>Filtros</summary><form></form></details>
+<div>
+<div class="tabs" id="tabs" role="group" aria-label="O que mostrar"></div>
+<div class="active" id="active"></div>
+<div id="results" class="panel" aria-live="polite"></div>
+</div>
+</div>
+<div id="detail" hidden></div>
+</div></main>
+<footer class="band"><div class="in">
+<a href="<!--REPOSITORY-->/edit/main/docs/dicionario-consolidado.md">Editar o dicionário</a>
+<a href="<!--REPOSITORY-->">Projeto no GitHub</a>
+</div></footer>
+<script id="data" type="application/json"><!--DATA--></script>
+<script>
+{
+const { sources, entries } = JSON.parse(document.getElementById("data").textContent);
+const $ = id => document.getElementById(id);
+const esc = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const fold = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const PAGE = 40;
+
+// Índices
+const byId = new Map(entries.map(entry => [entry.id, entry]));
+const columns = [];
+for (const entry of entries) {
+  entry.src = sources[entry.source];
+  entry.origin = entry.src.synthetic ? "Fictícios" : "Reais";
+  entry.theme = entry.src.theme;
+  entry.text = fold([entry.label, entry.summary, entry.src.title, entry.src.summary, entry.theme].join(" "));
+  entry.usedBy = [];
+  if (entry.kind !== "table") { entry.codeText = entry.rows.map(row => fold(row.text)); continue; }
+  for (const column of entry.columns) {
+    column.entry = entry;
+    column.own = fold(`${column.name} ${column.text}`);
+    column.all = `${fold(entry.label)} ${column.own}`;
+    column.keys = [column.pk && "Chave primária", column.fk && "Liga a outra tabela", !column.pk && !column.fk && "Sem chave"].filter(Boolean);
+    columns.push(column);
+  }
+}
+for (const column of columns) if (column.fk) byId.get(column.fk).usedBy.push(column);
+const tables = entries.filter(entry => entry.kind === "table"), codes = entries.filter(entry => entry.kind === "code");
+
+// Filtros: cada um lê um valor do item. Os de coluna só aparecem na aba Colunas.
+const FACETS = [
+  { key: "tema", title: "Tema", of: item => (item.entry ?? item).theme },
+  { key: "origem", title: "Origem dos dados", of: item => (item.entry ?? item).origin },
+  { key: "onde", title: "Onde consultar", of: item => (item.entry ?? item).where, skip: "codigos" },
+  { key: "tipo", title: "Tipo de dado", of: item => item.group, only: "colunas" },
+  { key: "chave", title: "Chave", of: item => item.keys, only: "colunas" },
+];
+const TABS = { tabelas: ["Tabelas", tables], colunas: ["Colunas", columns], codigos: ["Listas de códigos", codes] };
+const state = { q: "", tab: "tabelas", shown: PAGE };
+let listScroll = 0, opened = new Set();
+
+const applies = (facet, tab) => (!facet.only || facet.only === tab) && facet.skip !== tab;
+const has = (facet, item, value) => [facet.of(item)].flat().includes(value);
+const passes = (item, tab, except) => FACETS.every(facet => facet === except || !applies(facet, tab)
+  || !state[facet.key].length || state[facet.key].some(value => has(facet, item, value)));
+const terms = () => fold(state.q).split(/\s+/).filter(Boolean);
+const hits = (entry, words) => words.length ? entry.columns.filter(column => words.every(word => column.all.includes(word))
+  && words.some(word => column.own.includes(word))) : [];
+function matches(item, tab, words) {
+  if (!words.length) return true;
+  if (tab === "colunas") return words.every(word => item.all.includes(word)) && words.some(word => item.own.includes(word));
+  if (words.every(word => item.text.includes(word))) return true;
+  return tab === "tabelas" ? hits(item, words).length > 0 : item.codeText.some(text => words.every(word => text.includes(word)));
+}
+const found = (tab, words, except) => TABS[tab][1].filter(item => matches(item, tab, words) && passes(item, tab, except));
+
+// Endereço
+function read() {
+  const params = new URLSearchParams(location.search);
+  state.q = params.get("q") ?? "";
+  state.tab = params.get("ver") in TABS ? params.get("ver") : "tabelas";
+  for (const facet of FACETS) state[facet.key] = params.get(facet.key)?.split("|").filter(Boolean) ?? [];
+  dropHidden();
+}
+// Um filtro que a aba não mostra não pode continuar valendo
+function dropHidden() {
+  for (const facet of FACETS) if (!applies(facet, state.tab)) state[facet.key] = [];
+}
+function query() {
+  const params = new URLSearchParams();
+  if (state.q.trim()) params.set("q", state.q.trim());
+  if (state.tab !== "tabelas") params.set("ver", state.tab);
+  for (const facet of FACETS) if (state[facet.key].length) params.set(facet.key, state[facet.key].join("|"));
+  return `?${params}`;
+}
+
+// Destaque dos termos, só em nós de texto
+function highlight(root, words) {
+  if (!words.length) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const text = fold(node.data);
+    if (text.length !== node.data.length) continue;
+    const spans = [];
+    for (const word of words) for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + word.length)) spans.push([at, at + word.length]);
+    if (!spans.length) continue;
+    spans.sort((a, b) => a[0] - b[0]);
+    const parts = [];
+    let end = 0;
+    for (const [from, to] of spans) {
+      if (from < end) continue;
+      const mark = document.createElement("mark");
+      mark.textContent = node.data.slice(from, to);
+      parts.push(node.data.slice(end, from), mark);
+      end = to;
+    }
+    node.replaceWith(...parts, node.data.slice(end));
+  }
+}
+
+const badges = column => (column.pk ? '<span class="key" title="Chave primária: identifica a linha">PK</span>' : "")
+  + (column.fk ? '<span class="key fk" title="Chave estrangeira: aponta para outra tabela">FK</span>' : "");
+const target = column => column.fk ? `<a href="#${column.fk}"><code>${esc(byId.get(column.fk).name)}</code></a>` : esc(column.note);
+const itemRow = (entry, words) => {
+  const matched = entry.kind === "table" ? hits(entry, words) : [];
+  return `<li><a class="item" href="#${entry.id}"><span class="${entry.kind === "table" ? "name" : ""}">${esc(entry.name)}</span>
+<span>${esc(entry.summary)}</span><span>${entry.kind === "table" ? plural(entry.columns.length, "coluna", "colunas") : plural(entry.rows.length, "código", "códigos")}</span>${
+  matched.length ? `<span class="hits">Colunas: ${matched.slice(0, 6).map(column => `<code>${esc(column.name)}</code>`).join("")}${
+    matched.length > 6 ? `e mais ${matched.length - 6}` : ""}</span>` : ""}</a></li>`;
+};
+
+function renderFilters(words) {
+  $("filters").querySelector("form").innerHTML = FACETS.filter(facet => applies(facet, state.tab)).map(facet => {
+    const pool = found(state.tab, words, facet), all = [...new Set(TABS[state.tab][1].flatMap(facet.of))];
+    if (facet.key === "tema") all.sort((a, b) => a.localeCompare(b, "pt"));
+    return `<fieldset><legend>${facet.title}</legend>${all.map((value, index) => {
+      const count = pool.filter(item => has(facet, item, value)).length, on = state[facet.key].includes(value);
+      return `<label class="${count || on ? "" : "none"}"><input type="checkbox" id="${facet.key}${index}" data-facet="${facet.key}" value="${esc(value)}"${on ? " checked" : ""}>${esc(value)}<small>${count}</small></label>`;
+    }).join("")}</fieldset>`;
+  }).join("");
+  const count = FACETS.filter(facet => applies(facet, state.tab)).reduce((sum, facet) => sum + state[facet.key].length, 0);
+  $("filters").querySelector("summary").textContent = count ? `Filtros (${count})` : "Filtros";
+}
+
+function renderList() {
+  const words = terms(), current = found(state.tab, words), results = $("results");
+  const focus = document.activeElement?.id;
+  renderFilters(words);
+  $("tabs").innerHTML = Object.entries(TABS).map(([key, [label]]) =>
+    `<button type="button" id="tab-${key}" data-tab="${key}" aria-pressed="${key === state.tab}">${label}<span>${found(key, words).length}</span></button>`).join("");
+  const chosen = FACETS.filter(facet => applies(facet, state.tab)).flatMap(facet => state[facet.key].map(value => [facet.key, value]));
+  $("active").hidden = !chosen.length;
+  $("active").innerHTML = chosen.map(([key, value]) =>
+    `<button type="button" data-remove="${key}" value="${esc(value)}" aria-label="Remover filtro ${esc(value)}">${esc(value)} ×</button>`).join("")
+    + '<button type="button" class="clear" data-clear>Limpar filtros</button>';
+  if (!current.length) {
+    const other = Object.keys(TABS).find(key => key !== state.tab && found(key, words).length);
+    results.innerHTML = `<div class="empty"><p>Nada encontrado com essa busca e esses filtros.</p>${
+      other ? `<button type="button" data-tab="${other}">Ver ${found(other, words).length} em ${TABS[other][0]}</button> ` : ""}${
+      chosen.length ? '<button type="button" data-clear>Limpar filtros</button>' : ""}</div>`;
+  } else if (state.tab === "colunas") {
+    if (words.length) current.sort((a, b) => words.some(word => fold(b.name).includes(word)) - words.some(word => fold(a.name).includes(word)));
+    results.innerHTML = `<table><thead><tr><th>Coluna</th><th>Tabela</th><th>Tipo</th><th>Descrição</th></tr></thead><tbody>${
+      current.slice(0, state.shown).map(column => `<tr><td><code>${esc(column.name)}</code></td>
+<td><a href="#${column.entry.id}"><code>${esc(column.entry.name)}</code></a></td><td class="t">${esc(column.type)}</td><td class="d">${badges(column)}${column.html}</td></tr>`).join("")
+    }</tbody></table>${current.length > state.shown ? `<button type="button" class="more" data-more>Mostrar mais ${Math.min(PAGE, current.length - state.shown)} de ${current.length - state.shown}</button>` : ""}`;
+  } else {
+    const groups = Map.groupBy ? Map.groupBy(current, item => item.src) : current.reduce((map, item) => map.set(item.src, [...map.get(item.src) ?? [], item]), new Map());
+    const expand = words.length > 0 || chosen.length > 0 || state.tab === "codigos";
+    results.innerHTML = [...groups].map(([source, items]) => `<details class="source" data-source="${source.id}"${expand || opened.has(source.id) ? " open" : ""}>
+<summary><h2>${esc(source.title)}</h2><span>${state.tab === "codigos" ? plural(items.length, "lista", "listas") : plural(items.length, "tabela", "tabelas")}</span><p>${source.synthetic ? "Dados fictícios. " : ""}${esc(source.summary.split(/(?<=\.) /)[0])}</p></summary>
+<ul>${items.map(item => itemRow(item, words)).join("")}</ul></details>`).join("");
+  }
+  highlight(results, words);
+  if (focus && focus !== "q") $(focus)?.focus();
+}
+
+function copyButton(text) {
+  return `<button type="button" class="plain" data-copy="${esc(text)}">Copiar nome</button>`;
+}
+function renderDetail(entry) {
+  const isTable = entry.kind === "table", siblings = (isTable ? tables : codes).filter(item => item.src === entry.src);
+  const out = isTable ? entry.columns.filter(column => column.fk) : [];
+  const link = item => item === entry ? `<a aria-current="page">${esc(item.name)}</a>` : `<a href="#${item.id}">${esc(item.name)}</a>`;
+  const relation = (column, other) => `<span><a href="#${other.id}">${esc(other.name)}</a> por <code>${esc(column.name)}</code></span>`;
+  const row = (label, content) => content ? `<dt>${label}</dt><dd>${content}</dd>` : "";
+  $("detail").innerHTML = `<a class="back" href="${esc(location.pathname + query())}" data-back>← Voltar à lista</a>
+<div class="titlebar"><h1 tabindex="-1">${esc(entry.name)}</h1>${isTable ? copyButton(entry.name) : ""}</div>
+<p class="lead">${entry.intro}</p>
+${isTable ? `<p class="about">${entry.src.intro}</p>` : ""}
+<dl class="links">${isTable ? row("Onde consultar", entry.where === "DuckDB" ? "DuckDB, no arquivo <code>data/lab.duckdb</code>" : esc(entry.where)) : ""}
+${row("Fonte", esc(entry.src.title))}
+${siblings.length > 1 ? row(isTable ? "Tabelas da fonte" : "Listas da fonte", siblings.map(link).join("")) : ""}
+${row("Liga-se a", out.map(column => relation(column, byId.get(column.fk))).join(""))}
+${row("Usada por", entry.usedBy.map(column => relation(column, column.entry)).join(""))}</dl>
+<div class="tools"><input id="within" type="search" placeholder="${isTable ? "Filtrar colunas" : "Filtrar códigos"}" aria-label="${isTable ? "Filtrar colunas" : "Filtrar códigos"}" autocomplete="off">
+<div class="tabs" role="group" aria-label="Tipo de dado"></div><span role="status"></span></div>
+<div class="panel" id="rows"></div>
+${isTable && entry.columns.some(column => column.pk || column.fk) ? '<p class="hint"><span class="key">PK</span>identifica a linha; em várias colunas, é a combinação delas. <span class="key fk">FK</span>aponta para outra tabela.</p>' : ""}`;
+  let group = "";
+  const groups = isTable ? [...new Set(entry.columns.map(column => column.group))] : [];
+  const draw = () => {
+    const words = fold($("within").value).split(/\s+/).filter(Boolean), ok = text => words.every(word => text.includes(word));
+    const buttons = groups.length > 1 || out.length ? ["", ...groups, ...(entry.columns.some(column => column.pk || column.fk) ? ["Chaves"] : [])] : [];
+    $("detail").querySelector(".tools .tabs").innerHTML = buttons.map((value, index) =>
+      `<button type="button" id="g${index}" data-group="${value}" aria-pressed="${value === group}">${value || "Todas"}</button>`).join("");
+    const rows = isTable ? entry.columns.filter(column => ok(column.own + " " + fold(column.type))
+      && (!group || (group === "Chaves" ? column.pk || column.fk : column.group === group))) : entry.rows.filter((_, index) => ok(entry.codeText[index]));
+    $("detail").querySelector(".tools > span").textContent = isTable ? plural(rows.length, "coluna", "colunas") : plural(rows.length, "código", "códigos");
+    $("rows").innerHTML = !rows.length ? '<p class="empty">Nada encontrado nesta tabela.</p>' : isTable
+      ? `<table><thead><tr><th>Coluna</th><th>Tipo</th><th>Nulo</th><th>Chave</th><th>Descrição</th></tr></thead><tbody>${rows.map(column =>
+        `<tr><td><code>${esc(column.name)}</code></td><td class="t">${esc(column.type)}</td><td class="t">${column.nullable ? (entry.where === "PostgreSQL" ? "Pode ser nulo" : "Tem nulos") : ""}</td><td>${badges(column)}${target(column)}</td><td class="d">${column.html}</td></tr>`).join("")}</tbody></table>`
+      : `<table><thead><tr>${entry.head.map(label => `<th>${esc(label)}</th>`).join("")}</tr></thead><tbody>${rows.map(row =>
+        `<tr>${row.cells.map((cell, index) => `<td${index === 1 ? ' class="d"' : ""}>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    highlight($("rows"), words);
+  };
+  $("within").addEventListener("input", draw);
+  $("detail").querySelector(".tools .tabs").addEventListener("click", event => {
+    const button = event.target.closest("[data-group]");
+    if (!button) return;
+    group = button.dataset.group;
+    draw();
+    $(button.id)?.focus();
+  });
+  draw();
+}
+
+let current = null;
+function render() {
+  const id = decodeURIComponent(location.hash.slice(1)), entry = byId.get(id);
+  if ($("list").hidden === false) listScroll = scrollY;
+  read();
+  if ($("q").value.trim() !== state.q) $("q").value = state.q;
+  $("list").hidden = !!entry;
+  $("detail").hidden = !entry;
+  if (entry) {
+    renderDetail(entry);
+    document.title = `${entry.name} · Dicionário SQL Lab`;
+    scrollTo(0, 0);
+    $("detail").querySelector("h1").focus({ preventScroll: true });
+  } else {
+    if (id) opened.add(id);
+    renderList();
+    document.title = "Dicionário SQL Lab";
+    const source = id && document.querySelector(`[data-source="${CSS.escape(id)}"]`);
+    if (source) source.scrollIntoView(); else if (current) scrollTo(0, listScroll);
+  }
+  current = entry;
+}
+function change(replace) {
+  state.shown = PAGE;
+  history[replace ? "replaceState" : "pushState"](null, "", location.pathname + query());
+  if (current) { listScroll = 0; render(); } else renderList();
+}
+
+$("q").addEventListener("input", () => { state.q = $("q").value; change(!current); });
+$("filters").addEventListener("change", event => {
+  const box = event.target, list = state[box.dataset.facet];
+  state[box.dataset.facet] = box.checked ? [...list, box.value] : list.filter(value => value !== box.value);
+  change();
+});
+$("list").addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  if (button.dataset.tab) { state.tab = button.dataset.tab; dropHidden(); change(); }
+  else if (button.dataset.remove) { state[button.dataset.remove] = state[button.dataset.remove].filter(value => value !== button.value); change(); }
+  else if ("clear" in button.dataset) { for (const facet of FACETS) state[facet.key] = []; change(); }
+  else if ("more" in button.dataset) { state.shown += PAGE; renderList(); }
+});
+$("results").addEventListener("toggle", event => {
+  const id = event.target.dataset?.source;
+  if (id && !terms().length) opened[event.target.open ? "add" : "delete"](id);
+}, true);
+$("detail").addEventListener("click", async event => {
+  const back = event.target.closest("[data-back]"), copy = event.target.closest("[data-copy]");
+  if (back && !event.ctrlKey && !event.metaKey) { event.preventDefault(); history.pushState(null, "", back.href); render(); }
+  if (copy) {
+    try { await navigator.clipboard.writeText(copy.dataset.copy); copy.textContent = "Copiado"; } catch { copy.textContent = "Não foi possível copiar"; }
+    setTimeout(() => { copy.textContent = "Copiar nome"; }, 1500);
+  }
+});
+$("home").addEventListener("click", event => {
+  if (event.ctrlKey || event.metaKey) return;
+  event.preventDefault(); opened = new Set(); listScroll = 0; history.pushState(null, "", location.pathname); render(); scrollTo(0, 0);
+});
+addEventListener("popstate", render);
+document.addEventListener("keydown", event => {
+  if (event.key === "/" && !/INPUT/.test(document.activeElement.tagName) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    event.preventDefault(); $("q").focus(); $("q").select();
+  }
+});
+const wide = matchMedia("(min-width: 861px)"), fit = () => { $("filters").open = wide.matches; };
+wide.addEventListener("change", fit);
+fit();
+render();
+}
+</script>
+</body>
+</html>

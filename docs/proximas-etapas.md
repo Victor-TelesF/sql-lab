@@ -4,11 +4,13 @@
 
 O dicionário consolidado tem um site de pesquisa no Vercel: [sql-lab-dicionario.vercel.app](https://sql-lab-dicionario.vercel.app). A fonte continua sendo `docs/dicionario-consolidado.md`; `sql_lab_tools/dictionary.py` gera `site/index.html`, que fica fora do Git, e `vercel.json` diz ao Vercel como montá-lo, sem instalar dependências. O arquivo HTML em `docs/` saiu.
 
-O site tem índice lateral das tabelas, pesquisa que ignora acentos e fica guardada no endereço (`?q=salinidade`), link direto para cada tabela, botão para copiar o nome e versão para celular. Os links entre documentos abrem no GitHub.
+**Uso.** O site abre na lista de fontes, sem as colunas. As abas são Tabelas, Colunas e Listas de códigos. Os filtros são tema, origem e onde consultar, mais tipo de dado e chave na aba Colunas. Cada tabela abre em página própria, com as ligações por chave e um filtro das suas colunas. Pesquisa, aba e filtros ficam no endereço, como em `?q=salinidade` e `?ver=colunas&tema=Clima`, e os links antigos para tabelas continuam valendo.
 
-**Conferência local.** No Edge, passaram a pesquisa com e sem acento, o link direto, o menu, a tecla `/` e a tela estreita. As 716 linhas do Markdown aparecem na página.
+**Manutenção.** `sql_lab_tools/dictionary.html` é o modelo da página. O tema de cada fonte vem do índice do Markdown. O gerador para com erro quando falta um tema, quando um tipo de coluna não tem grupo de filtro ou quando uma chave aponta para tabela inexistente.
 
-**Publicação.** O projeto `sql-lab-dicionario` no Vercel está ligado ao ramo `main`: cada envio refaz o site. A primeira publicação saiu idêntica à página conferida localmente.
+**Conferência local.** O gerador leu 74 tabelas, 507 colunas e 12 listas com 209 códigos, as mesmas 716 linhas do Markdown. No Edge, as 86 páginas abriram e passaram a pesquisa, os filtros combinados, a limpeza, o botão voltar e os links diretos. Nada passa da borda em larguras de 360 a 1300 px.
+
+**Publicação.** O projeto `sql-lab-dicionario` no Vercel está ligado ao ramo `main`: cada envio refaz o site.
 
 ## NHTSA completa, com textos · 29/12/2026
 

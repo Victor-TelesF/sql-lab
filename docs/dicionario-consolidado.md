@@ -10,41 +10,41 @@ As regras de negócio dos domínios sintéticos ficam no [dicionário sintético
 - **Chave:** `PK` é a chave primária. Quando aparece em várias colunas, a chave é a combinação delas. `FK →` aponta a tabela referenciada, e `única` marca valores que não se repetem.
 - **Onde consultar:** nomes com ponto, como `commerce.orders`, estão no PostgreSQL. As tabelas marcadas com (DuckDB) estão em `data/lab.duckdb`. As marcadas com (NetCDF) são arquivos.
 
-**Como atualizar:** edite este arquivo e envie a mudança ao ramo `main`. O Vercel refaz o site a cada envio. Para ver antes, rode `python3 -m sql_lab_tools.dictionary` e abra `site/index.html`.
+**Como atualizar:** edite este arquivo e envie a mudança ao ramo `main`. O Vercel refaz o site a cada envio. Uma seção nova precisa de uma linha no índice abaixo, com o tema usado nos filtros do site. Para ver antes, rode `python3 -m sql_lab_tools.dictionary` e abra `site/index.html`.
 
-| Seção | Tabelas |
-|---|---|
-| [Comércio (sintético)](#comércio-sintético) | `commerce.customers`, `commerce.products`, `commerce.orders`, `commerce.order_items`, `commerce.payments`, `commerce.refunds` |
-| [Telemetria (sintético)](#telemetria-sintético) | `telemetry.sensors`, `telemetry.ingestion_batches`, `telemetry.readings_raw`, `telemetry.reprocessed_receipts` |
-| [Finanças e economia (sintético)](#finanças-e-economia-sintético) | `finance.portfolios`, `finance.economic_months`, `finance.contracts`, `finance.installments` |
-| [Meteorologia (sintético)](#meteorologia-sintético) | `weather.stations`, `weather.observations` |
-| [Oceanografia (sintético)](#oceanografia-sintético) | `ocean.points`, `ocean.levels`, `ocean.currents` |
-| [Logística e operações (sintético)](#logística-e-operações-sintético) | `logistics.nodes`, `logistics.legs`, `logistics.trips`, `logistics.shipments`, `logistics.shipment_stages`, `logistics.events` |
-| [Infraestrutura computacional (sintético)](#infraestrutura-computacional-sintético) | `infra.hosts`, `infra.services`, `infra.allocations`, `infra.samples`, `infra.probes`, `infra.incidents` |
-| [Benchmark e otimização (sintético)](#benchmark-e-otimização-sintético) | `benchmark.accounts`, `benchmark.events` |
-| [Argo · oceanografia](#argo--oceanografia) | `argo.profile_files`, `argo.profiles`, `argo.levels` |
-| [BEA · macroeconomia](#bea--macroeconomia) | `bea.releases`, `bea.gdp` |
-| [BLS CPI-U · preços ao consumidor](#bls-cpi-u--preços-ao-consumidor) | `bls_cpi.observations` |
-| [ComCat · sismologia](#comcat--sismologia) | `comcat_full.events` |
-| [EIA-930 · energia elétrica dos EUA](#eia-930--energia-elétrica-dos-eua) | `eia930.authorities`, `eia930.balance`, `eia930.generation`, `eia930.interchange` |
-| [NASA Exoplanet Archive · astronomia](#nasa-exoplanet-archive--astronomia) | `exoplanets.hosts`, `exoplanets.planets` |
-| [GHCN-Daily · chuva e temperatura](#ghcn-daily--chuva-e-temperatura) | `ghcn_br.stations`, `ghcn_br.observations`, `ghcn_br.daily` |
-| [M3 · indústria dos EUA](#m3--indústria-dos-eua) | `m3.observations` |
-| [MRTS · varejo dos EUA](#mrts--varejo-dos-eua) | `mrts_full.categories`, `mrts_full.sales` |
-| [NHTSA · recalls de veículos](#nhtsa--recalls-de-veículos) | `nhtsa.campaigns`, `nhtsa.products` |
-| [SEC EDGAR · finanças corporativas](#sec-edgar--finanças-corporativas) | `sec.companies`, `sec.filings`, `sec.concepts`, `sec.facts` |
-| [TLC · táxis de Nova York](#tlc--táxis-de-nova-york) | `tlc.yellow_trips`, `tlc.taxi_zones` |
-| [WDI · Banco Mundial](#wdi--banco-mundial) | `world_bank.observations` |
-| [BTS On-Time · aviação](#bts-on-time--aviação) | `bts_flights` |
-| [CMS Open Payments · saúde](#cms-open-payments--saúde) | `cms_general_payments` |
-| [FAF · cargas nos EUA](#faf--cargas-nos-eua) | `faf_flows` |
-| [Gaia DR3 · astronomia](#gaia-dr3--astronomia) | `gaia_sources` |
-| [ICOADS · temperatura do mar](#icoads--temperatura-do-mar) | `sst.mean.nc`, `sst.nobs.nc` |
-| [OPSD · energia elétrica na Europa](#opsd--energia-elétrica-na-europa) | `opsd_hourly` |
-| [RIPE RIS · redes](#ripe-ris--redes) | `ris_updates` |
-| [SDSS DR19 · astronomia](#sdss-dr19--astronomia) | `sdss_catalog` |
-| [Controle do laboratório](#controle-do-laboratório) | `lab.dataset`, `lab.migrations`, `<fonte>.dataset`, `lab_catalog` |
-| [Códigos](#códigos) | Flags, categorias e siglas usadas nas colunas |
+| Seção | Tema | Tabelas |
+|---|---|---|
+| [Comércio (sintético)](#comércio-sintético) | Comércio e varejo | `commerce.customers`, `commerce.products`, `commerce.orders`, `commerce.order_items`, `commerce.payments`, `commerce.refunds` |
+| [Telemetria (sintético)](#telemetria-sintético) | Computação e sensores | `telemetry.sensors`, `telemetry.ingestion_batches`, `telemetry.readings_raw`, `telemetry.reprocessed_receipts` |
+| [Finanças e economia (sintético)](#finanças-e-economia-sintético) | Economia e finanças | `finance.portfolios`, `finance.economic_months`, `finance.contracts`, `finance.installments` |
+| [Meteorologia (sintético)](#meteorologia-sintético) | Clima | `weather.stations`, `weather.observations` |
+| [Oceanografia (sintético)](#oceanografia-sintético) | Oceano | `ocean.points`, `ocean.levels`, `ocean.currents` |
+| [Logística e operações (sintético)](#logística-e-operações-sintético) | Transporte | `logistics.nodes`, `logistics.legs`, `logistics.trips`, `logistics.shipments`, `logistics.shipment_stages`, `logistics.events` |
+| [Infraestrutura computacional (sintético)](#infraestrutura-computacional-sintético) | Computação e sensores | `infra.hosts`, `infra.services`, `infra.allocations`, `infra.samples`, `infra.probes`, `infra.incidents` |
+| [Benchmark e otimização (sintético)](#benchmark-e-otimização-sintético) | Computação e sensores | `benchmark.accounts`, `benchmark.events` |
+| [Argo · oceanografia](#argo--oceanografia) | Oceano | `argo.profile_files`, `argo.profiles`, `argo.levels` |
+| [BEA · macroeconomia](#bea--macroeconomia) | Economia e finanças | `bea.releases`, `bea.gdp` |
+| [BLS CPI-U · preços ao consumidor](#bls-cpi-u--preços-ao-consumidor) | Economia e finanças | `bls_cpi.observations` |
+| [ComCat · sismologia](#comcat--sismologia) | Terremotos | `comcat_full.events` |
+| [EIA-930 · energia elétrica dos EUA](#eia-930--energia-elétrica-dos-eua) | Energia | `eia930.authorities`, `eia930.balance`, `eia930.generation`, `eia930.interchange` |
+| [NASA Exoplanet Archive · astronomia](#nasa-exoplanet-archive--astronomia) | Astronomia | `exoplanets.hosts`, `exoplanets.planets` |
+| [GHCN-Daily · chuva e temperatura](#ghcn-daily--chuva-e-temperatura) | Clima | `ghcn_br.stations`, `ghcn_br.observations`, `ghcn_br.daily` |
+| [M3 · indústria dos EUA](#m3--indústria-dos-eua) | Economia e finanças | `m3.observations` |
+| [MRTS · varejo dos EUA](#mrts--varejo-dos-eua) | Comércio e varejo | `mrts_full.categories`, `mrts_full.sales` |
+| [NHTSA · recalls de veículos](#nhtsa--recalls-de-veículos) | Transporte | `nhtsa.campaigns`, `nhtsa.products` |
+| [SEC EDGAR · finanças corporativas](#sec-edgar--finanças-corporativas) | Economia e finanças | `sec.companies`, `sec.filings`, `sec.concepts`, `sec.facts` |
+| [TLC · táxis de Nova York](#tlc--táxis-de-nova-york) | Transporte | `tlc.yellow_trips`, `tlc.taxi_zones` |
+| [WDI · Banco Mundial](#wdi--banco-mundial) | Economia e finanças | `world_bank.observations` |
+| [BTS On-Time · aviação](#bts-on-time--aviação) | Transporte | `bts_flights` |
+| [CMS Open Payments · saúde](#cms-open-payments--saúde) | Saúde | `cms_general_payments` |
+| [FAF · cargas nos EUA](#faf--cargas-nos-eua) | Transporte | `faf_flows` |
+| [Gaia DR3 · astronomia](#gaia-dr3--astronomia) | Astronomia | `gaia_sources` |
+| [ICOADS · temperatura do mar](#icoads--temperatura-do-mar) | Oceano | `sst.mean.nc`, `sst.nobs.nc` |
+| [OPSD · energia elétrica na Europa](#opsd--energia-elétrica-na-europa) | Energia | `opsd_hourly` |
+| [RIPE RIS · redes](#ripe-ris--redes) | Computação e sensores | `ris_updates` |
+| [SDSS DR19 · astronomia](#sdss-dr19--astronomia) | Astronomia | `sdss_catalog` |
+| [Controle do laboratório](#controle-do-laboratório) | Controle do laboratório | `lab.dataset`, `lab.migrations`, `<fonte>.dataset`, `lab_catalog` |
+| [Códigos](#códigos) |  | Flags, categorias e siglas usadas nas colunas |
 
 ## Comércio (sintético)
 
