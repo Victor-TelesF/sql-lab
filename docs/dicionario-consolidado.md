@@ -1,6 +1,6 @@
 # Dicionário de dados consolidado
 
-Todas as tabelas do laboratório em um só lugar, com uma linha por coluna. Este arquivo é a fonte do site de pesquisa.
+Todas as tabelas do laboratório em um só lugar, com uma linha por coluna. Para pesquisar, use o [site do dicionário](https://sql-lab-dicionario.vercel.app), gerado a partir deste arquivo.
 
 As regras de negócio dos domínios sintéticos ficam no [dicionário sintético](data-dictionary.md). A procedência, a licença e os limites das fontes reais ficam no dicionário de cada uma, com link em cada seção.
 

@@ -1,6 +1,6 @@
 # Dicionário de dados
 
-Para procurar uma coluna em qualquer fonte, use o [dicionário consolidado](dicionario-consolidado.md). Para os recortes observacionais, consulte os dicionários no [catálogo de fontes reais](datasets/README.md).
+Para procurar uma coluna em qualquer fonte, use o [site do dicionário](https://sql-lab-dicionario.vercel.app) ou o [dicionário consolidado](dicionario-consolidado.md). Para os recortes observacionais, consulte os dicionários no [catálogo de fontes reais](datasets/README.md).
 
 Todos os nomes e valores são sintéticos. Instantes usam UTC. Os valores monetários usam reais (BRL), com duas casas. Cada domínio documenta suas próprias convenções.
 

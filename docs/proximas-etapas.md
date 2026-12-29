@@ -2,13 +2,13 @@
 
 ## Dicionário como site no Vercel · 29/12/2026
 
-O dicionário consolidado passa a ter um site de pesquisa no Vercel. A fonte continua sendo `docs/dicionario-consolidado.md`; `sql_lab_tools/dictionary.py` gera `site/index.html`, que fica fora do Git, e `vercel.json` diz ao Vercel como montá-lo, sem instalar dependências. O arquivo HTML em `docs/` saiu.
+O dicionário consolidado tem um site de pesquisa no Vercel: [sql-lab-dicionario.vercel.app](https://sql-lab-dicionario.vercel.app). A fonte continua sendo `docs/dicionario-consolidado.md`; `sql_lab_tools/dictionary.py` gera `site/index.html`, que fica fora do Git, e `vercel.json` diz ao Vercel como montá-lo, sem instalar dependências. O arquivo HTML em `docs/` saiu.
 
 O site tem índice lateral das tabelas, pesquisa que ignora acentos e fica guardada no endereço (`?q=salinidade`), link direto para cada tabela, botão para copiar o nome e versão para celular. Os links entre documentos abrem no GitHub.
 
 **Conferência local.** No Edge, passaram a pesquisa com e sem acento, o link direto, o menu, a tecla `/` e a tela estreita. As 716 linhas do Markdown aparecem na página.
 
-Pendência: a integração do Vercel no GitHub precisa de acesso ao repositório `sql-lab` para publicar e atualizar o site a cada envio.
+**Publicação.** O projeto `sql-lab-dicionario` no Vercel está ligado ao ramo `main`: cada envio refaz o site. A primeira publicação saiu idêntica à página conferida localmente.
 
 ## NHTSA completa, com textos · 29/12/2026
 

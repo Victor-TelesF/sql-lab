@@ -4,7 +4,7 @@ Um laboratório para praticar SQL, análise de dados e painéis com dados de ver
 
 São **234 desafios** de SQL, mais 36 exercícios de [matemática aplicada](challenges/applied_math/README.md) e 12 de [Power BI](challenges/powerbi/README.md). Os enunciados trazem a pergunta e as regras, e as técnicas ficam por sua conta.
 
-[Desafios sintéticos](challenges/README.md) · [Desafios com dados reais](challenges/real/README.md) · [Power BI](challenges/powerbi/README.md) · [Dicionário de dados](docs/dicionario-consolidado.md) · [Dicionário sintético](docs/data-dictionary.md) · [Catálogo de fontes reais](docs/datasets/README.md)
+[Desafios sintéticos](challenges/README.md) · [Desafios com dados reais](challenges/real/README.md) · [Power BI](challenges/powerbi/README.md) · [Dicionário de dados pesquisável](https://sql-lab-dicionario.vercel.app) ([fonte](docs/dicionario-consolidado.md)) · [Dicionário sintético](docs/data-dictionary.md) · [Catálogo de fontes reais](docs/datasets/README.md)
 
 ## Começar
 
