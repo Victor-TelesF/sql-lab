@@ -1,6 +1,5 @@
-"""Import locally obtained SEC Company Facts and Submissions JSON for annual comparisons."""
+"""Every XBRL fact that Apple and General Electric reported to the SEC, from locally obtained JSON files."""
 
-from datetime import date, timedelta
 from decimal import Decimal
 import json
 from pathlib import Path
@@ -11,23 +10,24 @@ from . import postgres, snapshots
 
 SOURCE = "sec"
 CIKS = ("0000040545", "0000320193")
-YEARS = (2022, 2023, 2024)
-CUTOFF = "2025-12-31"
-UNITS = {"Assets": "USD", "NetIncomeLoss": "USD", "EarningsPerShareDiluted": "USD/shares"}
-FORMS = ("10-K", "10-K/A")
-PARAMETERS = dict(ciks=list(CIKS), fiscal_years=list(YEARS), filed_through=CUTOFF,
-                  taxonomy="us-gaap", units=UNITS, forms=list(FORMS))
+PARAMETERS = dict(ciks=list(CIKS), taxonomies="all", concepts="all", units="all", forms="all")
 FILES = {f"{product}/CIK{cik}.json": f"https://data.sec.gov/{endpoint}/CIK{cik}.json"
          for cik in CIKS for product, endpoint in (("submissions", "submissions"),
                                                    ("companyfacts", "api/xbrl/companyfacts"))}
 COMPANY_COLUMNS = ("cik", "entity_name")
-CONCEPT_COLUMNS = ("concept", "unit")
-FILING_COLUMNS = ("cik", "accession", "form", "filed", "report_date", "primary_document")
-FACT_COLUMNS = ("cik", "accession", "concept", "period_start", "period_end", "value")
+CONCEPT_COLUMNS = ("taxonomy", "concept", "label", "description")
+FILING_COLUMNS = ("cik", "accession", "form", "filed", "fiscal_year", "fiscal_period", "report_date",
+                  "primary_document")
+FACT_COLUMNS = ("cik", "accession", "taxonomy", "concept", "unit", "period_start", "period_end", "value", "frame")
 STRUCTURE = """
+-- The first edition had three annual indicators, with the unit in concepts. Replace it in the same transaction.
 DO $$ BEGIN
-    IF EXISTS (SELECT FROM pg_class WHERE oid=to_regclass('sec.filings') AND relkind='v') THEN
-        DROP VIEW sec.filings;
+    IF to_regclass('sec.concepts') IS NOT NULL AND NOT EXISTS (
+        SELECT FROM information_schema.columns
+        WHERE table_schema = 'sec' AND table_name = 'concepts' AND column_name = 'taxonomy'
+    ) THEN
+        DROP TABLE sec.facts, sec.filings, sec.concepts, sec.companies;
+        DROP FUNCTION IF EXISTS sec.check_fact_period();
     END IF;
 END $$;
 CREATE TABLE IF NOT EXISTS sec.companies (
@@ -35,70 +35,40 @@ CREATE TABLE IF NOT EXISTS sec.companies (
     entity_name text NOT NULL CHECK (entity_name <> '')
 );
 CREATE TABLE IF NOT EXISTS sec.concepts (
-    concept text PRIMARY KEY CHECK (concept <> ''),
-    unit text NOT NULL CHECK (unit <> '')
+    taxonomy text NOT NULL CHECK (taxonomy <> ''),
+    concept text NOT NULL CHECK (concept <> ''),
+    label text CHECK (label <> ''),
+    description text CHECK (description <> ''),
+    PRIMARY KEY (taxonomy, concept)
 );
 CREATE TABLE IF NOT EXISTS sec.filings (
     cik text NOT NULL REFERENCES sec.companies,
     accession text NOT NULL CHECK (accession <> ''),
-    form text NOT NULL CHECK (form IN ('10-K', '10-K/A')),
+    form text NOT NULL CHECK (form <> ''),
     filed date NOT NULL,
-    report_date date NOT NULL CHECK (report_date <= filed),
-    primary_document text NOT NULL CHECK (primary_document <> ''),
+    fiscal_year smallint,
+    fiscal_period text CHECK (fiscal_period IN ('Q1', 'Q2', 'Q3', 'Q4', 'FY')),
+    report_date date CHECK (report_date <= filed),
+    primary_document text CHECK (primary_document <> ''),
     PRIMARY KEY (cik, accession)
 );
 CREATE TABLE IF NOT EXISTS sec.facts (
     cik text NOT NULL,
     accession text NOT NULL,
-    concept text NOT NULL REFERENCES sec.concepts,
+    taxonomy text NOT NULL,
+    concept text NOT NULL,
+    unit text NOT NULL CHECK (unit <> ''),
     period_start date,
     period_end date NOT NULL,
     value numeric NOT NULL,
-    PRIMARY KEY (cik, accession, concept, period_end),
+    frame text CHECK (frame <> ''),
+    UNIQUE NULLS NOT DISTINCT (cik, taxonomy, concept, unit, period_end, period_start, accession),
     FOREIGN KEY (cik, accession) REFERENCES sec.filings,
+    FOREIGN KEY (taxonomy, concept) REFERENCES sec.concepts,
     CHECK (period_start <= period_end)
 );
-DO $$ BEGIN
-    IF EXISTS (SELECT FROM pg_attribute WHERE attrelid='sec.facts'::regclass
-               AND attname='entity_name' AND NOT attisdropped) THEN
-        INSERT INTO sec.companies SELECT DISTINCT cik, entity_name FROM sec.facts;
-        INSERT INTO sec.concepts SELECT DISTINCT concept, unit FROM sec.facts;
-        INSERT INTO sec.filings
-        SELECT DISTINCT cik, accession, form, filed, report_date, primary_document FROM sec.facts;
-        ALTER TABLE sec.facts
-            ADD FOREIGN KEY (cik, accession) REFERENCES sec.filings,
-            ADD FOREIGN KEY (concept) REFERENCES sec.concepts,
-            DROP COLUMN entity_name,
-            DROP COLUMN unit,
-            DROP COLUMN form,
-            DROP COLUMN filed,
-            DROP COLUMN report_date,
-            DROP COLUMN primary_document;
-    END IF;
-END $$;
-
-CREATE OR REPLACE FUNCTION sec.check_fact_period() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE
-    filing_end date;
-BEGIN
-    IF TG_TABLE_NAME = 'facts' THEN
-        SELECT report_date INTO filing_end FROM sec.filings
-        WHERE (cik, accession)=(NEW.cik, NEW.accession) FOR SHARE;
-        IF NEW.period_end > filing_end THEN
-            RAISE EXCEPTION 'Exercício do fato posterior ao encerramento do relatório' USING ERRCODE='check_violation';
-        END IF;
-    ELSIF EXISTS (
-        SELECT FROM sec.facts WHERE (cik, accession)=(OLD.cik, OLD.accession) AND period_end>NEW.report_date
-    ) THEN
-        RAISE EXCEPTION 'Exercício do fato posterior ao encerramento do relatório' USING ERRCODE='check_violation';
-    END IF;
-    RETURN NEW;
-END;
-$$;
-CREATE OR REPLACE TRIGGER check_fact_period BEFORE INSERT OR UPDATE OF cik, accession, period_end
-ON sec.facts FOR EACH ROW EXECUTE FUNCTION sec.check_fact_period();
-CREATE OR REPLACE TRIGGER check_fact_period BEFORE UPDATE OF report_date
-ON sec.filings FOR EACH ROW EXECUTE FUNCTION sec.check_fact_period();
+CREATE INDEX IF NOT EXISTS facts_accession_idx ON sec.facts (cik, accession);
+CREATE INDEX IF NOT EXISTS facts_concept_idx ON sec.facts (concept);
 """
 
 
@@ -118,32 +88,17 @@ def acquire(args):
     return snapshots.acquire(SOURCE, PARAMETERS, collect)
 
 
-def _annual_filings(submissions):
-    recent = submissions["filings"]["recent"]
+def _submissions(document):
+    """Return the metadata of each filing in the recent history of a company."""
+    recent = document["filings"]["recent"]
     fields = ("accessionNumber", "form", "filingDate", "reportDate", "primaryDocument")
-    filings = {}
-    ends = {}
-    for accession, form, filed, end, document in zip(*(recent[k] for k in fields), strict=True):
-        if form not in FORMS or filed > CUTOFF:
-            continue
-        if accession in filings or not document:
-            raise ValueError(f"Documento anual inválido: {accession}.")
-        filings[accession] = (form, filed, end, document)
-        year = date.fromisoformat(end).year
-        if form == "10-K" and year in (*YEARS, YEARS[0] - 1):
-            if year in ends:
-                raise ValueError(f"Encerramento fiscal ambíguo em {year}.")
-            ends[year] = end
-    if set(ends) != {*YEARS, YEARS[0] - 1}:
-        raise ValueError("Histórico de relatórios anuais insuficiente para delimitar os exercícios.")
-    periods = {ends[y]: (date.fromisoformat(ends[y - 1]) + timedelta(days=1)).isoformat() for y in YEARS}
-    return filings, periods
+    return {accession: details for accession, *details in zip(*(recent[field] for field in fields), strict=True)}
 
 
 def _read(snapshot):
     if snapshot.parameters != PARAMETERS or {f["name"]: f["url"] for f in snapshot.files} != FILES:
-        raise ValueError("Parâmetros ou arquivos divergentes do recorte SEC.")
-    companies, documents, observations = [], {}, []
+        raise ValueError("Parâmetros ou arquivos divergentes da SEC.")
+    companies, concepts, documents, observations = [], {}, {}, []
     for cik in CIKS:
         name = f"CIK{cik}.json"
         submissions = json.loads((snapshot.directory / "submissions" / name).read_bytes())
@@ -151,34 +106,31 @@ def _read(snapshot):
         if submissions["cik"] != cik or facts["cik"] != int(cik):
             raise ValueError(f"Identidade da empresa divergente: {name}.")
         companies.append((cik, submissions["name"]))
-        filings, periods = _annual_filings(submissions)
-        for concept, unit in UNITS.items():
-            originals = set()
-            for fact in facts["facts"]["us-gaap"][concept]["units"][unit]:
-                end, start = fact["end"], fact.get("start")
-                if fact["form"] not in FORMS or fact["filed"] > CUTOFF or end not in periods:
-                    continue
-                if start != (None if concept == "Assets" else periods[end]):
-                    continue
-                accession = fact["accn"]
-                filing = filings.get(accession)
-                if not filing or filing[:2] != (fact["form"], fact["filed"]) or filing[2] < end:
-                    raise ValueError(f"Fato sem filing compatível: {cik} {accession}.")
-                if filing[2] == end and filing[0] == "10-K":
-                    originals.add(end)
-                documents[cik, accession] = (cik, accession, *filing)
-                observations.append((cik, accession, concept, start, end, fact["val"]))
-            if originals != periods.keys():
-                raise ValueError(f"Cobertura original incompleta: {cik} {concept}.")
+        recent = _submissions(submissions)
+        for taxonomy, taxonomy_concepts in facts["facts"].items():
+            for concept, details in taxonomy_concepts.items():
+                definition = (details["label"] or None, details["description"] or None)
+                if concepts.setdefault((taxonomy, concept), definition) != definition:
+                    raise ValueError(f"Definição divergente entre empresas: {taxonomy}:{concept}.")
+                for unit, disclosures in details["units"].items():
+                    for fact in disclosures:
+                        accession, form, filed = fact["accn"], fact["form"], fact["filed"]
+                        # Older filings are outside the recent history: only the facts file describes them.
+                        listed = recent.get(accession, (form, filed, "", ""))
+                        filing = (form, filed, fact["fy"], fact["fp"], listed[2] or None, listed[3] or None)
+                        if [form, filed] != list(listed[:2]) or documents.setdefault(
+                            (cik, accession), filing,
+                        ) != filing:
+                            raise ValueError(f"Fato sem filing compatível: {cik} {accession}.")
+                        observations.append((cik, accession, taxonomy, concept, unit, fact.get("start"), fact["end"],
+                                             fact["val"], fact.get("frame")))
     tables = {
         "companies": (COMPANY_COLUMNS, companies),
-        "concepts": (CONCEPT_COLUMNS, list(UNITS.items())),
-        "filings": (FILING_COLUMNS, list(documents.values())),
+        "concepts": (CONCEPT_COLUMNS, [(*key, *definition) for key, definition in concepts.items()]),
+        "filings": (FILING_COLUMNS, [(*key, *filing) for key, filing in documents.items()]),
         "facts": (FACT_COLUMNS, observations),
     }
-    statistics = dict(facts=len(observations), filings=len(documents),
-                      series=len({(cik, concept, start, end) for cik, _, concept, start, end, _ in observations}))
-    return tables, statistics
+    return tables, dict(facts=len(observations), filings=len(documents), concepts=len(concepts))
 
 
 def prepare(snapshot_id):

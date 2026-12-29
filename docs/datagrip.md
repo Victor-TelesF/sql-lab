@@ -20,9 +20,11 @@ BTS, CMS, FAF, Gaia, OPSD, RIS e SDSS ficam em Parquet, em pastas nomeadas pelo 
 | `ris_updates` | [RIPE RIS](datasets/ris.md) |
 | `sdss_catalog` | [SDSS DR19](datasets/sdss.md) |
 
-A tabela `lab_catalog` registra, para cada tabela, a fonte, o snapshot, o checksum do Parquet copiado, as linhas e o instante da geração. As fontes sem snapshot publicado ficam de fora. O arquivo não tem caminhos para o Linux, por isso abre igual no Windows e no WSL. Ele é gravado no formato de armazenamento do DuckDB 1.1, que drivers mais antigos também leem.
+A tabela `lab_catalog` registra, para cada tabela, a fonte, o snapshot, o checksum do Parquet copiado (no BTS, o da lista de checksums dos arquivos mensais), as linhas e o instante da geração. As fontes sem snapshot publicado ficam de fora. O arquivo não tem caminhos para o Linux, por isso abre igual no Windows e no WSL. Ele é gravado no formato de armazenamento do DuckDB 1.1, que drivers mais antigos também leem.
 
-O `bootstrap` regenera o arquivo a cada subida. Para regenerar à mão, por exemplo depois de preparar um snapshot novo:
+O arquivo tem 6,9 GB, quase tudo de `bts_flights`, com 184 milhões de voos. Pelo `\\wsl.localhost`, consultas que varrem muitos anos do BTS podem demorar: filtre por `flight_date` e escolha só as colunas necessárias, ou use o DuckDB dentro do WSL.
+
+O `bootstrap` confere o arquivo a cada subida e só o regenera quando alguma fonte mudou. Para regenerar à mão, por exemplo depois de preparar um snapshot novo:
 
 ```bash
 .venv/bin/python -m real_data catalog

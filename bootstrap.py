@@ -26,13 +26,13 @@ PINNED = {
     "comcat_full": "331f054e685bdff0b8b705a9ee268711f73ac2d18663a25b2d81fdc1f2a30062",
     "argo": "9733d83cbc691d8d73d80746f0b79cfe80dffefdd0b00645c3a914bb712be575",
     "eia930": "5555fe3e0e18821f4843c206bb8cb89a419b222f6b2ff2ec6e137380c7ff8d1f",
-    "sec": "9285be6aea5405132c6ca542eafb80c8f32c968822d3e0607918b4e6e54d4c76",
+    "sec": "2166fec372945777ceddea3b4892e89e834b4cc7b8bef019e8db6e40d8e1147a",
     "ghcn_br": "7a4dfdd36251e8539c46b24247823213741bfb30c679670841a60f5478984aba",
     "bea": "82c954b0f80d8e4f31130a215aa549889813df15800a987b9d3cd1be536e4ca2",
     "exoplanets": "08d1d4407b6c3cc4d78bd2c177666deedd2ef0e0304b96201ec7a442ac8a125b",
     "world_bank": "d256702cdca8596f35caf05dbb1321016e192f23763f2f2b623592400ffab021",
     "mrts_full": "e1abb611344d82172de3546e8811ae12a4127fd1076519f8fd989caab70e4fda",
-    "m3": "2d6cf8a057da29285769ad8cdbecc3e3b16a1398d32bacb509844ad311011d3c",
+    "m3": "1c602890e217fcac4af06c8862f9f92e62600c43b67e3ccd00431c0ec83e3abd",
     "bls_cpi": "2d78ec86e4f2f6bb036e176a32fc71d3c2af9676b5be80d8fd67124bf0eec23e",
     "nhtsa": "fe4dc71f6d6954cbb0e6bed7007df251e72bd5b58d0be21ab1b598f55c10f33c",
     "tlc": "e924933153733ea3a69b644eeb01dc5c03fccdeff2e113a114653a971b0512a8",
@@ -142,7 +142,8 @@ def main():
     try:
         study = catalog.build()
         results["lab.duckdb"] = (f"{len(study['tables'])} tabelas Parquet"
-                                 + (f", {len(study['skipped'])} sem snapshot" if study["skipped"] else ""))
+                                 + (f", {len(study['skipped'])} sem snapshot" if study["skipped"] else "")
+                                 + ("" if study["rebuilt"] else ", sem mudança"))
     except Exception as exc:  # the study file must not hide the PostgreSQL summary
         results["lab.duckdb"] = f"falhou: {str(exc)[:300]}"
 

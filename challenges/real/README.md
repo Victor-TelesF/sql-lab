@@ -208,7 +208,7 @@ As estimativas mensais cobrem os Estados Unidos desde 1992, com e sem ajuste saz
 
 ## Indústria de transformação — M3
 
-Os dados nacionais cobrem novos pedidos, embarques e estoques de janeiro de 2018 a dezembro de 2025. [Dicionário e acesso](../../docs/datasets/m3.md)
+Os dados nacionais cobrem pedidos, embarques e estoques de 1992 a setembro de 2026. Os desafios usam oito categorias, de janeiro de 2018 a dezembro de 2025. [Dicionário e acesso](../../docs/datasets/m3.md)
 
 | ID | Dificuldade | Modalidade | Pergunta |
 |---|---|---|---|

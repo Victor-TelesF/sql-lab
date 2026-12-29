@@ -1,5 +1,7 @@
 # M3 — avaliação de pedidos, embarques e estoques industriais
 
+> Registro histórico da avaliação do recorte de 2018 a 2025. Os arquivos são os mesmos da carga atual, que traz todas as séries. [Dicionário atual](m3.md)
+
 Piloto de 28/11/2026. O recorte nacional de janeiro de 2018 a dezembro de 2025 está apto para aquisição em PostgreSQL. Os três XLSX históricos e o ZIP do U.S. Census Bureau coincidiram em todas as 4.608 observações. A comparação com dois relatórios oficiais de 2025 confirmou as revisões que explicam as diferenças de março de 2025. [Séries históricas do M3](https://www.census.gov/manufacturing/m3/historical/timeseries.html) · [Catálogo de downloads](https://www.census.gov/econ_datasets/)
 
 ## Recorte proposto

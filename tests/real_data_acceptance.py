@@ -1,21 +1,19 @@
 """Exercise the installed real datasets and failure paths without external access."""
 
-from argparse import Namespace
 import csv
 from collections import Counter
 from datetime import date, timedelta
-from decimal import Decimal
 import json
 from pathlib import Path
 import re
-from shutil import copyfile, copyfileobj, copytree
+from shutil import copyfile, copytree
 import subprocess
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
-from zipfile import ZipFile
 
 from integration import ROOT, database, lab
 import bea_acceptance
+import bts_acceptance
 import bls_cpi_acceptance
 import nhtsa_acceptance
 import cms_acceptance
@@ -24,10 +22,11 @@ import exoplanets_acceptance
 import faf_acceptance
 import icoads_acceptance
 import m3_acceptance
+import sec_acceptance
 import mrts_full_acceptance
 import opsd_acceptance
 import world_bank_acceptance
-from real_data import argo, bts, eia930, gaia, ghcn_br, postgres, ris, sdss, sec, snapshots, tlc
+from real_data import argo, eia930, gaia, ghcn_br, postgres, ris, sdss, snapshots, tlc
 
 
 def catalog():
@@ -494,89 +493,6 @@ def unchanged_postgres(module):
     return result
 
 
-def sec_population(result):
-    """Reconcile individual disclosures independently with the two source products."""
-    source = snapshots.read_snapshot("sec", result["snapshot_id"])
-    ends = {"0000320193": {"2022-09-24", "2023-09-30", "2024-09-28"},
-            "0000040545": {"2022-12-31", "2023-12-31", "2024-12-31"}}
-    expected = []
-    for cik, year_ends in ends.items():
-        filename = f"CIK{cik}.json"
-        filings = json.loads((source.directory / "submissions" / filename).read_bytes())
-        recent = filings["filings"]["recent"]
-        by_accession = {v: i for i, v in enumerate(recent["accessionNumber"])}
-        raw = json.loads((source.directory / "companyfacts" / filename).read_bytes(), parse_float=Decimal)
-        for tag in ("Assets", "NetIncomeLoss", "EarningsPerShareDiluted"):
-            for unit, facts in raw["facts"]["us-gaap"][tag]["units"].items():
-                for fact in facts:
-                    if fact["end"] not in year_ends or fact["filed"] > "2025-12-31" or fact["form"] not in ("10-K", "10-K/A"):
-                        continue
-                    start = fact.get("start")
-                    if start and (date.fromisoformat(fact["end"]) - date.fromisoformat(start)).days < 350:
-                        continue
-                    i = by_accession[fact["accn"]]
-                    assert (recent["form"][i], recent["filingDate"][i]) == (fact["form"], fact["filed"])
-                    expected.append((cik, filings["name"], tag, unit, start, fact["end"], fact["val"], fact["accn"],
-                                     fact["form"], fact["filed"], recent["reportDate"][i], recent["primaryDocument"][i]))
-    rows = postgres.query("""SELECT json_build_array(cik,entity_name,concept,unit,period_start,period_end,value,
-                                   accession,form,filed,report_date,primary_document)
-        FROM sec.facts JOIN sec.filings USING (cik,accession)
-        JOIN sec.companies USING (cik) JOIN sec.concepts USING (concept);""")
-    assert Counter(tuple(json.loads(row, parse_float=Decimal)) for row in rows.splitlines()) == Counter(expected)
-    assert result["series"] == 18 and len(expected) == result["facts"] == 39
-    assert postgres.query("SELECT count(*) FROM sec.filings;") == "7"
-    assert postgres.query("""
-        WITH versions AS (
-            SELECT *, lag(value) OVER (PARTITION BY cik, concept, unit, period_start, period_end
-                                       ORDER BY filed, accession) AS previous
-            FROM sec.facts JOIN sec.filings USING (cik,accession) JOIN sec.concepts USING (concept)
-        )
-        SELECT count(DISTINCT (cik, period_end)) FILTER (WHERE period_end=report_date) = 6
-           AND count(*) FILTER (WHERE value=previous) = 15 AND count(*) FILTER (WHERE value<>previous) = 6
-           AND count(DISTINCT (cik, period_end)) FILTER (WHERE concept='NetIncomeLoss' AND filed <= '2024-12-31') = 5
-           AND count(*) FILTER (WHERE cik='0000040545' AND concept='NetIncomeLoss' AND period_end='2022-12-31') = 3
-        FROM versions;
-    """) == "t"
-
-
-def sec_reproduction(result):
-    source = snapshots.read_snapshot("sec", result["snapshot_id"], verify=True)
-    with database(), TemporaryDirectory() as directory, patch.dict("os.environ", SQL_LAB_DATA_ROOT=directory):
-        lab.start_postgres()
-        assert sec.acquire(Namespace(inbox=source.directory)) == source.id
-        assert sec.prepare(source.id) == result
-        assert unchanged_postgres(sec) == result
-        sec_population(result)
-        published_at = postgres.query("SELECT published_at FROM sec.dataset;")
-        for statement in (
-            "UPDATE sec.facts SET period_end='2025-12-31' WHERE concept='Assets'",
-            "UPDATE sec.filings SET report_date='2021-12-31'",
-        ):
-            try:
-                postgres.query(statement)
-            except subprocess.CalledProcessError as exc:
-                assert "Exercício do fato posterior" in exc.stderr
-            else:
-                raise AssertionError("A SEC aceitou fato posterior ao relatório.")
-        inbox = Path(directory) / "inbox"
-        copytree(source.directory, inbox)
-        path = inbox / "companyfacts" / "CIK0000040545.json"
-        data = json.loads(path.read_bytes())
-        facts = data["facts"]["us-gaap"]["Assets"]["units"]["USD"]
-        facts.append(next(f for f in facts if f["form"] == "10-K" and f["end"] == "2022-12-31"
-                          and f["filed"] < "2025-01-01"))
-        path.write_text(json.dumps(data))
-        duplicate = sec.acquire(Namespace(inbox=inbox))
-        try:
-            sec.prepare(duplicate)
-        except subprocess.CalledProcessError as exc:
-            assert "duplicate key" in exc.stderr
-        else:
-            raise AssertionError("SEC publicou duas observações para a mesma chave.")
-        assert sec.validate() == result
-        assert published_at == postgres.query("SELECT published_at FROM sec.dataset;")
-
-
 def ris_population():
     with ris.connect() as db:
         assert db.execute("""
@@ -698,121 +614,6 @@ def ghcn_br_population(result):
     """) == "t"
 
 
-def bts_reference():
-    import polars as pl
-
-    fields = ("FlightDate", "DOT_ID_Reporting_Airline", "Reporting_Airline", "Flight_Number_Reporting_Airline",
-              "OriginAirportID", "Origin", "DestAirportID", "Dest", "CRSDepTime", "DepTime", "DepDelay",
-              "CRSArrTime", "ArrTime", "ArrDelay", "Cancelled", "CancellationCode", "Diverted",
-              "DivReachedDest", "DivArrDelay")
-    numbers = (1, 4, 6, 10, 13, 14, 16, 17, 18)
-    expected = []
-    source = snapshots.current_snapshot("bts", verify=True)
-    with TemporaryDirectory() as temporary:
-        path = Path(temporary) / "national.csv"
-        for file, national_count in zip(source.files, (547271, 634613), strict=True):
-            with ZipFile(source.directory / file["name"]) as archive:
-                member, = (name for name in archive.namelist() if name.endswith(".csv"))
-                with archive.open(member) as stream, path.open("wb") as target:
-                    copyfileobj(stream, target)
-            national = pl.scan_csv(path, infer_schema=False, row_index_name="record", row_index_offset=1)
-            assert national.select(pl.len()).collect(engine="streaming").item() == national_count
-            chicago = (national.filter(pl.col("Origin").is_in(["MDW", "ORD"]))
-                       .select("record", *fields).collect(engine="streaming").sort("record"))
-            for record, *values in chicago.iter_rows():
-                values = [value or None for value in values]
-                values[0] = date.fromisoformat(values[0])
-                for index in numbers:
-                    if values[index] is not None:
-                        number = Decimal(values[index])
-                        assert number == number.to_integral_value()
-                        values[index] = int(number)
-                expected.append((record, *values))
-    with bts.connect() as db:
-        assert db.execute("""
-            SELECT * FROM bts_flights ORDER BY date_trunc('month', flight_date), source_row
-        """).fetchall() == expected
-
-
-def bts_population():
-    with bts.connect() as db:
-        assert db.execute("""
-            SELECT month(flight_date), origin, count(DISTINCT flight_date), count(*),
-                   countif(cancelled = 1), count(DISTINCT cancellation_code), countif(diverted = 1),
-                   countif(diversion_reached_destination = 1), countif(diversion_reached_destination = 0),
-                   countif(cancelled = 1 AND departure_delay_min IS NOT NULL)
-            FROM bts_flights GROUP BY 1, 2 ORDER BY 1, 2
-        """).fetchall() == [
-            (1, "MDW", 31, 5886, 491, 3, 10, 6, 4, 3),
-            (1, "ORD", 31, 20321, 1420, 3, 85, 64, 21, 23),
-            (7, "MDW", 31, 7884, 104, 3, 39, 37, 2, 4),
-            (7, "ORD", 31, 24531, 640, 3, 108, 102, 6, 57),
-        ]
-        assert db.execute("""
-            SELECT countif(arrival_delay_min IS NOT NULL AND (cancelled = 1 OR diverted = 1)),
-                   countif(diversion_arrival_delay_min IS NOT NULL) AS diverted_with_delay,
-                   countif((diversion_arrival_delay_min IS NOT NULL) IS DISTINCT FROM
-                           coalesce(diverted = 1 AND diversion_reached_destination = 1, false)),
-                   countif(actual_departure = '2400'), countif(actual_arrival = '2400')
-            FROM bts_flights
-        """).fetchall() == [(0, 209, 0, 4, 23)]
-        assert db.execute("""
-            SELECT origin, count(*) FROM (
-                SELECT origin, destination_id, carrier_id
-                FROM bts_flights
-                WHERE cancelled = 0 AND diverted = 0 AND arrival_delay_min IS NOT NULL
-                GROUP BY ALL
-                HAVING countif(month(flight_date) = 1) >= 50 AND countif(month(flight_date) = 7) >= 50
-                   AND countif(arrival_delay_min < 0) > 0 AND countif(arrival_delay_min >= 15) > 0
-            ) GROUP BY origin ORDER BY origin
-        """).fetchall() == [("MDW", 38), ("ORD", 115)]
-
-
-def bts_reproduction(result):
-    source = snapshots.current_snapshot("bts", verify=True)
-    with TemporaryDirectory() as temporary, patch.dict("os.environ", SQL_LAB_DATA_ROOT=temporary):
-        root = snapshots.dataset_root("bts")
-        copytree(source.directory, root / "snapshots" / source.id)
-        assert bts.prepare(source.id) == result
-        pointer = root / "current"
-        published_at = pointer.stat().st_mtime_ns
-        assert bts.prepare(source.id) == result
-
-        def changed_file(directory):
-            for file in source.files:
-                name = file["name"]
-                path = directory / name
-                copyfile(source.directory / name, path)
-                if file["month"] == 1:
-                    with path.open("ab") as stream:
-                        stream.write(b"\x00")
-                yield dict(file, bytes=path.stat().st_size, sha256=snapshots.sha256(path))
-
-        candidate = snapshots.acquire("bts", source.parameters, changed_file)
-        try:
-            bts.prepare(candidate)
-        except ValueError as exc:
-            assert "diverge do piloto" in str(exc)
-        else:
-            raise AssertionError("BTS publicou um ZIP diferente do piloto.")
-        assert pointer.stat().st_mtime_ns == published_at and bts.validate() == result
-        assert not (root / "prepared" / candidate).exists()
-
-        published = root / "prepared" / source.id / "flights.parquet"
-        replacement = published.with_name("changed.parquet")
-        with bts.connect() as db:
-            db.table("bts_flights").project("* REPLACE ((1 - cancelled)::UTINYINT AS cancelled)").write_parquet(
-                str(replacement), compression="zstd",
-            )
-        replacement.replace(published)
-        try:
-            bts.validate()
-        except ValueError as exc:
-            assert "divergem da leitura independente" in str(exc)
-        else:
-            raise AssertionError("BTS aceitou um Parquet com estados alterados.")
-
-
 def main():
     catalog()
     lab.validate()
@@ -835,18 +636,13 @@ def main():
     gaia_result = gaia.validate()
     gaia_population(gaia_result)
     gaia_reproduction(gaia_result)
-    sec_result = unchanged_postgres(sec)
-    sec_population(sec_result)
-    sec_reproduction(sec_result)
+    sec_result = sec_acceptance.run()
     ris_result = ris.validate()
     ris_population()
     ris_reproduction(ris_result)
     ghcn_result = ghcn_br.validate()
     ghcn_br_population(ghcn_result)
-    bts_result = bts.validate()
-    bts_reference()
-    bts_population()
-    bts_reproduction(bts_result)
+    bts_result = bts_acceptance.run()
     cms_result = cms_acceptance.run()
     faf_result = faf_acceptance.run()
     opsd_result = opsd_acceptance.run()

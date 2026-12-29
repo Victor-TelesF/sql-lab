@@ -8,7 +8,7 @@ docker compose up -d --build
 
 O serviço `bootstrap` aguarda o PostgreSQL, aplica as migrations e preenche os domínios sintéticos ausentes com o perfil `large` e a semente `2026`. Em seguida publica os recortes reais escolhidos em `SQL_LAB_REAL_DATA` (`basic`, `full`, `none` ou uma lista de fontes) que ainda faltam no banco. Para cada fonte, usa o snapshot fixado em [bootstrap.py](../../bootstrap.py) quando ele está em `data/`; sem ele, baixa a fonte da origem oficial com os parâmetros documentados e publica o snapshot obtido, avisando no log quando o identificador difere do fixado. `sec`, `bls_cpi`, `nhtsa` e `m3` dependem de arquivos baixados à mão e são puladas com aviso quando eles faltam. No `full`, o TLC também é copiado para o schema `tlc` do PostgreSQL. As cargas já publicadas conservam o perfil, a semente, o snapshot e os dados. O recorte automático da EIA-930 cobre os dois semestres de 2024.
 
-`docker compose wait bootstrap` aguarda a conclusão da carga. Use `docker compose logs bootstrap` para consultar o progresso. O log termina com um resumo por fonte: carregada, preservada, pulada ou com falha. Uma falha numa fonte real não interrompe as demais, mas o serviço sai com erro; depois de corrigir a causa, rode `docker compose up bootstrap`. As fontes já carregadas permanecem no volume. O serviço lê e grava os snapshots em `data/` ou no caminho de `SQL_LAB_DATA_ROOT` e o primeiro build baixa a imagem base e as dependências. DuckDB, Parquet e os formatos científicos usados fora do banco continuam acessíveis pelos arquivos locais. Ao final, o `bootstrap` regenera `data/lab.duckdb` com as fontes publicadas só em Parquet, para clientes como o DataGrip ([guia](../datagrip.md)); uma falha nesse passo aparece no resumo como `lab.duckdb`.
+`docker compose wait bootstrap` aguarda a conclusão da carga. Use `docker compose logs bootstrap` para consultar o progresso. O log termina com um resumo por fonte: carregada, preservada, pulada ou com falha. Uma falha numa fonte real não interrompe as demais, mas o serviço sai com erro; depois de corrigir a causa, rode `docker compose up bootstrap`. As fontes já carregadas permanecem no volume. O serviço lê e grava os snapshots em `data/` ou no caminho de `SQL_LAB_DATA_ROOT` e o primeiro build baixa a imagem base e as dependências. DuckDB, Parquet e os formatos científicos usados fora do banco continuam acessíveis pelos arquivos locais. Ao final, se alguma fonte mudou, o `bootstrap` regenera `data/lab.duckdb` com as fontes publicadas só em Parquet, para clientes como o DataGrip ([guia](../datagrip.md)); uma falha nesse passo aparece no resumo como `lab.duckdb`.
 
 O PostgreSQL usa `localhost:5502`, banco `sql_lab` e as credenciais locais do README. Neste checkout, o `.env` seleciona o projeto `sql-lab-study`. O volume anterior, `sql-lab-investigative_lab_data`, guarda a versão legada. Para subir somente o banco e escolher o perfil e os domínios sintéticos, use `python3 lab.py up --help`. Para abrir o `psql`, use `python3 lab.py sql`.
 
@@ -25,6 +25,8 @@ uv run --offline --no-sync python -m real_data comcat_full validate
 ```
 
 Use a mesma sequência com `tlc`, `argo`, `eia930`, `sdss`, `gaia`, `ris`, `ghcn_br`, `bts`, `cms`, `faf`, `opsd`, `bea`, `exoplanets` ou `world_bank` para mantê-los independentemente. `acquire --help` apresenta o recorte e os seletores disponíveis. `acquire` consulta a fonte e escreve um snapshot de entrada com URLs, data, parâmetros, tamanhos e SHA-256. A preparação e validação usam a cópia local. Para repetir uma carga existente, passe o mesmo identificador de snapshot.
+
+Para o BTS, `acquire` baixa 349 ZIPs, 8,4 GB, e confere cada um com `real_data/bts_archives.csv`. A preparação leva cerca de 3 minutos e usa até 2 GB temporários. [Dicionário do BTS](bts.md)
 
 Para a SEC, `acquire` importa os quatro JSON já baixados para a inbox local. Os comandos e a organização das pastas estão no [dicionário SEC](sec.md#acesso-e-reprodução).
 
@@ -44,7 +46,7 @@ As cargas PostgreSQL são verificadas e publicadas em transação. NYC TLC, SDSS
 
 Para Logística, rode `python3 lab.py migrate --domain logistics` e então `python3 lab.py validate --domain logistics`. A transação compara os eventos reconstruídos com os dados existentes e mantém o perfil e a semente.
 
-Para EIA-930, Exoplanetas, BEA, SEC e Argo, consulte o `snapshot_id` na relação `dataset` da fonte e passe esse identificador a `prepare`. A conversão usa os arquivos locais e preserva o instante de publicação. Os dicionários indicam os novos vínculos usados nas consultas. Views de estudo que dependam das colunas removidas podem bloquear a mudança. Nesse caso, adapte a definição ao novo modelo antes de repetir `prepare`.
+Para EIA-930, Exoplanetas, BEA e Argo, consulte o `snapshot_id` na relação `dataset` da fonte e passe esse identificador a `prepare`. A conversão usa os arquivos locais e preserva o instante de publicação. Os dicionários indicam os novos vínculos usados nas consultas. Views de estudo que dependam das colunas removidas podem bloquear a mudança. Nesse caso, adapte a definição ao novo modelo antes de repetir `prepare`.
 
 ## Verificar as fontes instaladas
 

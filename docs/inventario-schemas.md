@@ -30,7 +30,9 @@ Todas têm snapshot em `data/` com checksums e podem ser recriadas por `real_dat
 | `argo` | 5,64 M | 1,08 GB | 4 | Catálogo de perfis e, desde 06/12/2026, `argo.levels` com 5.628.567 níveis validados contra os NetCDF | Manter. Os NetCDF seguem como fonte de verdade |
 | `mrts_full` | 0,04 M | 4 MB | 4 | Todas as 64 categorias do MRTS, 1992 a agosto de 2026 | Manter |
 | `nhtsa` | 0,26 M | 68 MB | 4 | Campanhas de recall desde 2010, com textos, e os produtos de cada uma | Manter |
-| `m3`, `sec`, `world_bank`, `bea`, `bls_cpi` | menos de 5 mil cada | menos de 1 MB cada | 4 cada | Pequenos e relacionais | Manter |
+| `m3` | 0,60 M | 53 MB | 4 | Todas as 87 categorias e 16 medidas do M3, 1992 a setembro de 2026 | Manter |
+| `sec` | 0,07 M | 20 MB | 4 | Todos os fatos XBRL da Apple e da GE, 2009–2026 | Manter |
+| `world_bank`, `bea`, `bls_cpi` | menos de 5 mil cada | menos de 1 MB cada | 4 cada | Pequenos e relacionais | Manter |
 
 ## Fontes reais fora do PostgreSQL
 
@@ -38,7 +40,7 @@ Todas têm snapshot em `data/` com checksums e podem ser recriadas por `real_dat
 |---|---|---|---|---|---|
 | NYC TLC | 12 Parquet | 661 MB | 10 | DuckDB e, desde 06/12/2026, schema `tlc` no PostgreSQL (7,0 GB) e arquivo DuckDB (1,1 GB) | Manter as duas cópias |
 | OPSD | Parquet | 125 MB | 4 | DuckDB | Manter em Parquet |
-| BTS | Parquet e ZIP | 60 MB | 4 | DuckDB | Manter em Parquet |
+| BTS | 349 Parquet e ZIP | 12,1 GB | 4 | DuckDB, com cópia de 6,9 GB em `data/lab.duckdb` | Manter em Parquet. São 184 milhões de linhas |
 | FAF | Parquet e ZIP | 21 MB | 4 | DuckDB | Manter em Parquet |
 | CMS | Parquet e JSON | 2,8 MB | 4 | DuckDB | Manter em Parquet |
 | RIS | Parquet | 3,1 MB | 4 | DuckDB | Manter em Parquet |

@@ -127,8 +127,8 @@ O repositório não traz dados: cada fonte é baixada da origem oficial na sua m
 | `exoplanets` · NASA Exoplanet Archive | Astronomia | 4.061 planetas confirmados de 3.403 estrelas (2015–2024) | `basic` | [exoplanets.md](docs/datasets/exoplanets.md) |
 | `world_bank` · WDI | Economia e demografia | População, expectativa de vida e PIB por habitante em 6 países latino-americanos (2000–2024) | `basic` | [world-bank.md](docs/datasets/world-bank.md) |
 | `mrts_full` · Census MRTS | Varejo | Vendas mensais dos EUA em 64 categorias, com e sem ajuste sazonal (1992 a agosto de 2026) | `basic` | [mrts.md](docs/datasets/mrts.md) |
-| `m3` · Census M3 | Indústria | Pedidos, embarques e estoques mensais dos EUA (2018–2025) | manual | [m3.md](docs/datasets/m3.md) |
-| `sec` · SEC EDGAR/XBRL | Finanças corporativas | Fatos anuais de Apple e General Electric (2022–2024) | manual | [sec.md](docs/datasets/sec.md) |
+| `m3` · Census M3 | Indústria | Pedidos, embarques e estoques mensais dos EUA em 87 categorias (1992 a setembro de 2026) | manual | [m3.md](docs/datasets/m3.md) |
+| `sec` · SEC EDGAR/XBRL | Finanças corporativas | 66.503 fatos dos relatórios de Apple e General Electric (2009–2026) | manual | [sec.md](docs/datasets/sec.md) |
 | `bls_cpi` · BLS CPI-U | Preços | Índice de preços ao consumidor dos EUA (2015–2024) | manual | [bls-cpi.md](docs/datasets/bls-cpi.md) |
 | `nhtsa` · NHTSA Recalls | Segurança veicular | 15.435 campanhas de recall nos EUA desde 2010, com os textos do defeito e os produtos afetados | manual | [nhtsa.md](docs/datasets/nhtsa.md) |
 | `ghcn_br` · GHCN-Daily Brasil | Meteorologia | Chuva e temperatura diária em 3.219 estações brasileiras, 8,7 milhões de linhas (1991–2020) | `full` | [ghcn.md](docs/datasets/ghcn.md) |
@@ -144,7 +144,7 @@ Estas fontes não entram no banco. Baixe e prepare cada uma pela CLI `real_data`
 | `sdss` · SDSS DR19 | Astronomia | Placa BOSS 015166: 1.000 registros em Parquet e 32 espectros FITS | [sdss.md](docs/datasets/sdss.md) |
 | `gaia` · Gaia DR3 | Astronomia | Cone de 1° nas Plêiades: 27.536 fontes em Parquet e VOTable | [gaia.md](docs/datasets/gaia.md) |
 | `ris` · RIPE RIS | Redes | 5 minutos do coletor RRC15 em São Paulo, em MRT e Parquet | [ris.md](docs/datasets/ris.md) |
-| `bts` · BTS On-Time | Aviação | Partidas de O’Hare e Midway em janeiro e julho de 2024 | [bts.md](docs/datasets/bts.md) |
+| `bts` · BTS On-Time | Aviação | 184 milhões de voos domésticos dos EUA (1987–1989 e 2000 a outubro de 2026). Baixa 8,4 GB | [bts.md](docs/datasets/bts.md) |
 | `cms` · CMS Open Payments | Saúde | Pagamentos gerais em Vermont em 2024 | [cms.md](docs/datasets/cms.md) |
 | `faf` · Freight Analysis Framework | Cargas | Fluxos de 2022 na região de Detroit | [faf.md](docs/datasets/faf.md) |
 | `opsd` · Open Power System Data | Energia elétrica | Carga, solar, eólica e preço horários em 2019 | [opsd.md](docs/datasets/opsd.md) |

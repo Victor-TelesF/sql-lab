@@ -29,7 +29,7 @@ As regras de negócio dos domínios sintéticos ficam no [dicionário sintético
 | [EIA-930 · energia elétrica dos EUA](#eia-930--energia-elétrica-dos-eua) | Energia | `eia930.authorities`, `eia930.balance`, `eia930.generation`, `eia930.interchange` |
 | [NASA Exoplanet Archive · astronomia](#nasa-exoplanet-archive--astronomia) | Astronomia | `exoplanets.hosts`, `exoplanets.planets` |
 | [GHCN-Daily · chuva e temperatura](#ghcn-daily--chuva-e-temperatura) | Clima | `ghcn_br.stations`, `ghcn_br.observations`, `ghcn_br.daily` |
-| [M3 · indústria dos EUA](#m3--indústria-dos-eua) | Economia e finanças | `m3.observations` |
+| [M3 · indústria dos EUA](#m3--indústria-dos-eua) | Economia e finanças | `m3.categories`, `m3.measures`, `m3.observations`, `m3.indicators` |
 | [MRTS · varejo dos EUA](#mrts--varejo-dos-eua) | Comércio e varejo | `mrts_full.categories`, `mrts_full.sales` |
 | [NHTSA · recalls de veículos](#nhtsa--recalls-de-veículos) | Transporte | `nhtsa.campaigns`, `nhtsa.products` |
 | [SEC EDGAR · finanças corporativas](#sec-edgar--finanças-corporativas) | Economia e finanças | `sec.companies`, `sec.filings`, `sec.concepts`, `sec.facts` |
@@ -748,19 +748,50 @@ Cada linha é uma observação, com o valor também em mm ou °C.
 
 ## M3 · indústria dos EUA
 
-Pedidos, embarques e estoques mensais da indústria de transformação, de 2018 a 2025, do Census Bureau. [Dicionário da fonte](datasets/m3.md)
+Pedidos, embarques e estoques mensais da indústria de transformação em 87 categorias, de 1992 a setembro de 2026, do Census Bureau. Os desafios usam oito categorias, de 2018 a 2025. [Dicionário da fonte](datasets/m3.md)
+
+### `m3.categories`
+
+Cada linha é uma categoria industrial ou um agregado. As categorias se sobrepõem.
+
+| Coluna | Tipo | Nulo | Chave | Descrição |
+|---|---|---|---|---|
+| `category_code` | text | não | PK | Código da categoria no M3. Ver [categorias do M3](#categorias-do-m3). |
+| `name` | text | não |  | Nome publicado, em inglês. |
+
+### `m3.measures`
+
+Cada linha é uma medida publicada.
+
+| Coluna | Tipo | Nulo | Chave | Descrição |
+|---|---|---|---|---|
+| `measure_code` | text | não | PK | Código da medida no M3. Ver [medidas do M3](#medidas-do-m3). |
+| `name` | text | não |  | Nome publicado, em inglês. |
+| `unit` | text | não |  | Unidade: `million USD` (em `m3.observations`), `ratio` ou `percent` (em `m3.indicators`). |
 
 ### `m3.observations`
 
-Cada linha é uma estimativa por mês, categoria, medida e ajuste.
+Cada linha é uma estimativa em dólares por mês, categoria, medida e ajuste.
 
 | Coluna | Tipo | Nulo | Chave | Descrição |
 |---|---|---|---|---|
 | `month` | date | não | PK | Primeiro dia do mês de referência. |
-| `category_code` | text | não | PK | Categoria industrial. Ver [categorias do M3](#categorias-do-m3). |
-| `measure_code` | text | não | PK | Medida: `NO` (novos pedidos no mês), `VS` (embarques no mês) ou `TI` (estoque no fim do mês). |
+| `category_code` | text | não | PK, FK → `m3.categories` | Categoria industrial. |
+| `measure_code` | text | não | PK, FK → `m3.measures` | Medida em dólares: pedidos, embarques ou estoques. |
 | `seasonally_adjusted` | boolean | não | PK | `true` com ajuste sazonal e `false` sem ajuste. |
-| `value_million_usd` | integer | não |  | Valor estimado, em milhões de dólares correntes. |
+| `value_million_usd` | integer | não |  | Valor estimado, em milhões de dólares correntes. Só novos pedidos podem ser negativos, quando os cancelamentos superam os pedidos do mês. |
+
+### `m3.indicators`
+
+Cada linha é uma razão ou variação percentual publicada, por mês, categoria, medida e ajuste.
+
+| Coluna | Tipo | Nulo | Chave | Descrição |
+|---|---|---|---|---|
+| `month` | date | não | PK | Primeiro dia do mês de referência. |
+| `category_code` | text | não | PK, FK → `m3.categories` | Categoria industrial. |
+| `measure_code` | text | não | PK, FK → `m3.measures` | Razão ou variação percentual mensal. |
+| `seasonally_adjusted` | boolean | não | PK | `true` com ajuste sazonal e `false` sem ajuste. |
+| `value` | numeric | não |  | Valor publicado, arredondado pela fonte, na unidade de `m3.measures`. |
 
 ## MRTS · varejo dos EUA
 
@@ -839,7 +870,7 @@ Cada linha é um registro de produto de uma campanha: uma combinação de marca,
 
 ## SEC EDGAR · finanças corporativas
 
-Ativos, lucro líquido e lucro por ação da Apple e da General Electric nos exercícios de 2022 a 2024. [Dicionário da fonte](datasets/sec.md)
+Todos os fatos financeiros que a Apple e a General Electric entregaram à SEC em formato XBRL, de 2009 a novembro de 2026. Os desafios usam três indicadores anuais, de 2022 a 2024. [Dicionário da fonte](datasets/sec.md)
 
 ### `sec.companies`
 
@@ -852,38 +883,45 @@ Cada linha é uma empresa.
 
 ### `sec.filings`
 
-Cada linha é um relatório anual entregue à SEC.
+Cada linha é um documento entregue à SEC que publicou pelo menos um fato.
 
 | Coluna | Tipo | Nulo | Chave | Descrição |
 |---|---|---|---|---|
-| `cik` | text | não | PK, FK → `sec.companies` | Empresa que entregou o relatório. |
+| `cik` | text | não | PK, FK → `sec.companies` | Empresa que entregou o documento. |
 | `accession` | text | não | PK | Identificador da entrega na SEC. |
-| `form` | text | não |  | Tipo do documento: `10-K` (relatório anual) ou `10-K/A` (retificação). |
+| `form` | text | não |  | Tipo do documento: `10-K` (anual), `10-Q` (trimestral), `8-K` (evento), `10-K/A` e `10-Q/A` (retificações), `S-8` ou `424B2` (ofertas de valores mobiliários). |
 | `filed` | date | não |  | Data da entrega. |
-| `report_date` | date | não |  | Encerramento do exercício do relatório. |
-| `primary_document` | text | não |  | Nome do arquivo principal no EDGAR. |
+| `fiscal_year` | smallint | sim |  | Exercício fiscal do documento, segundo a SEC. Não é o exercício de cada fato. |
+| `fiscal_period` | text | sim |  | Período fiscal do documento: `Q1`, `Q2`, `Q3`, `Q4` ou `FY` (exercício inteiro). |
+| `report_date` | date | sim |  | Encerramento do período do documento. Nulo nas entregas antigas, fora do histórico recente. |
+| `primary_document` | text | sim |  | Nome do arquivo principal no EDGAR. Nulo nas entregas antigas, fora do histórico recente. |
 
 ### `sec.concepts`
 
-Cada linha é um indicador contábil.
+Cada linha é um conceito contábil ou cadastral.
 
 | Coluna | Tipo | Nulo | Chave | Descrição |
 |---|---|---|---|---|
-| `concept` | text | não | PK | Conceito da taxonomia `us-gaap`: `Assets` (ativos), `NetIncomeLoss` (lucro líquido) ou `EarningsPerShareDiluted` (lucro diluído por ação). |
-| `unit` | text | não |  | Unidade: `USD` ou `USD/shares` (dólares por ação). |
+| `taxonomy` | text | não | PK | Vocabulário do conceito: `us-gaap` (contabilidade), `dei` (dados da empresa), `invest` (investimentos) ou `ffd` (taxas de oferta). |
+| `concept` | text | não | PK | Nome do conceito, como `Assets` (ativos) ou `NetIncomeLoss` (lucro líquido). |
+| `label` | text | sim |  | Rótulo oficial, em inglês. |
+| `description` | text | sim |  | Definição oficial, em inglês. |
 
 ### `sec.facts`
 
-Cada linha é o valor de um indicador para um exercício em um relatório.
+Cada linha é o valor de um conceito para um período em um documento. A combinação das colunas de identificação, com `period_start` nulo ou não, é única.
 
 | Coluna | Tipo | Nulo | Chave | Descrição |
 |---|---|---|---|---|
-| `cik` | text | não | PK, FK → `sec.filings` | Empresa do fato. |
-| `accession` | text | não | PK, FK → `sec.filings` | Relatório que publicou o valor. |
-| `concept` | text | não | PK, FK → `sec.concepts` | Indicador contábil. |
-| `period_start` | date | sim |  | Início do período. Nulo para ativos, que são um saldo na data de encerramento. |
-| `period_end` | date | não | PK | Encerramento do exercício a que o valor se refere. Pode ser anterior ao do relatório. |
-| `value` | numeric | não |  | Valor publicado, na unidade de `sec.concepts`. |
+| `cik` | text | não | FK → `sec.filings` | Empresa do fato. |
+| `accession` | text | não | FK → `sec.filings` | Documento que publicou o valor. |
+| `taxonomy` | text | não | FK → `sec.concepts` | Vocabulário do conceito. |
+| `concept` | text | não | FK → `sec.concepts` | Conceito medido. |
+| `unit` | text | não |  | Unidade publicada, como `USD`, `USD/shares` (dólares por ação), `shares` (ações) ou `pure` (número sem unidade). |
+| `period_start` | date | sim |  | Início do período. Nulo quando o valor é um saldo em uma data. |
+| `period_end` | date | não |  | Fim do período ou data do saldo. |
+| `value` | numeric | não |  | Valor publicado, na unidade de `unit`. |
+| `frame` | text | sim |  | Período de calendário que a SEC atribui ao fato, como `CY2024` ou `CY2024Q3I`. No máximo um fato por empresa, conceito, unidade e período tem esse código. |
 
 ## TLC · táxis de Nova York
 
@@ -944,7 +982,7 @@ Cada linha é um indicador por país e ano.
 
 ## BTS On-Time · aviação
 
-Voos domésticos programados com saída de Chicago (`ORD` e `MDW`) em janeiro e julho de 2024. [Dicionário da fonte](datasets/bts.md)
+Voos domésticos dos EUA de outubro de 1987 a dezembro de 1989 e de janeiro de 2000 a outubro de 2026. Os anos de 1990 a 1999 não estão na distribuição do BTS. Os desafios usam as partidas de Chicago (`ORD` e `MDW`) em janeiro e julho de 2024. [Dicionário da fonte](datasets/bts.md)
 
 ### `bts_flights` (DuckDB)
 
@@ -956,22 +994,43 @@ Cada linha é um voo programado, identificado pelo mês e por `source_row`.
 | `flight_date` | date | não |  | Data do voo. |
 | `carrier_id` | uinteger | não |  | Identificador federal da companhia operadora. |
 | `carrier` | varchar | não |  | Código da companhia operadora, como `UA`. |
-| `flight_number` | varchar | não |  | Número do voo. |
-| `origin_id` | uinteger | não |  | Identificador do aeroporto de origem: 13930 (`ORD`) ou 13232 (`MDW`). |
+| `flight_number` | varchar | sim |  | Número do voo. |
+| `origin_id` | uinteger | não |  | Identificador do aeroporto de origem, como 13930 (`ORD`). |
 | `origin` | varchar | não |  | Código do aeroporto de origem. |
 | `destination_id` | uinteger | não |  | Identificador do aeroporto de destino programado. |
 | `destination` | varchar | não |  | Código do aeroporto de destino programado, inclusive em voos desviados. |
-| `scheduled_departure` | varchar | não |  | Saída programada do portão, em horário local `HHMM`. |
+| `scheduled_departure` | varchar | sim |  | Saída programada do portão, em horário local `HHMM`. |
 | `actual_departure` | varchar | sim |  | Saída registrada do portão, em horário local `HHMM`. |
 | `departure_delay_min` | smallint | sim |  | Atraso na saída, em minutos. Negativo é antecipação. |
-| `scheduled_arrival` | varchar | não |  | Chegada programada ao portão, no horário local do destino, `HHMM`. |
+| `scheduled_arrival` | varchar | sim |  | Chegada programada ao portão, no horário local do destino, `HHMM`. |
 | `actual_arrival` | varchar | sim |  | Chegada registrada ao portão, no horário local do destino, `HHMM`. |
 | `arrival_delay_min` | smallint | sim |  | Atraso na chegada, em minutos. Negativo é antecipação. |
 | `cancelled` | utinyint | não |  | `1` se o voo foi cancelado e `0` caso contrário. |
-| `cancellation_code` | varchar | sim |  | Motivo do cancelamento: `A` companhia, `B` meteorologia, `C` sistema de aviação ou `D` segurança. |
+| `cancellation_code` | varchar | sim |  | Motivo do cancelamento, desde junho de 2003: `A` companhia, `B` meteorologia, `C` sistema de aviação ou `D` segurança. |
 | `diverted` | utinyint | não |  | `1` se o voo foi desviado e `0` caso contrário. |
-| `diversion_reached_destination` | utinyint | sim |  | Em voos desviados, `1` se chegou ao destino programado e `0` se não chegou. |
+| `diversion_reached_destination` | utinyint | sim |  | Em voos desviados desde outubro de 2008, `1` se chegou ao destino programado e `0` se não chegou. |
 | `diversion_arrival_delay_min` | smallint | sim |  | Atraso na chegada ao destino após o desvio, em minutos. |
+| `origin_city` | varchar | não |  | Cidade de origem, com a sigla do estado. |
+| `origin_state` | varchar | sim |  | Sigla do estado de origem. Nulo em voos de territórios, como Porto Rico. |
+| `destination_city` | varchar | não |  | Cidade de destino, com a sigla do estado. |
+| `destination_state` | varchar | sim |  | Sigla do estado de destino. Nulo em voos de territórios, como Porto Rico. |
+| `tail_number` | varchar | sim |  | Matrícula da aeronave, desde 2000. Parte das de 2001 e 2002 veio corrompida da fonte. |
+| `distance_miles` | smallint | não |  | Distância entre os aeroportos, em milhas. |
+| `scheduled_elapsed_min` | smallint | sim |  | Duração programada, de portão a portão, em minutos. |
+| `actual_elapsed_min` | smallint | sim |  | Duração registrada, de portão a portão, em minutos. |
+| `air_time_min` | smallint | sim |  | Tempo no ar, em minutos, desde 2000. |
+| `taxi_out_min` | smallint | sim |  | Minutos entre a saída do portão e a decolagem, desde 2000. |
+| `taxi_in_min` | smallint | sim |  | Minutos entre o pouso e a chegada ao portão, desde 2000. |
+| `wheels_off` | varchar | sim |  | Decolagem, em horário local da origem `HHMM`, desde 2000. |
+| `wheels_on` | varchar | sim |  | Pouso, em horário local do destino `HHMM`, desde 2000. |
+| `carrier_delay_min` | smallint | sim |  | Minutos de atraso atribuídos à companhia, desde junho de 2003. |
+| `weather_delay_min` | smallint | sim |  | Minutos de atraso atribuídos ao clima, desde junho de 2003. |
+| `nas_delay_min` | smallint | sim |  | Minutos de atraso atribuídos ao sistema de aviação, desde junho de 2003. |
+| `security_delay_min` | smallint | sim |  | Minutos de atraso atribuídos à segurança, desde junho de 2003. |
+| `late_aircraft_delay_min` | smallint | sim |  | Minutos de atraso atribuídos à chegada tardia da aeronave, desde junho de 2003. |
+| `diversion_landings` | utinyint | sim |  | Pousos em aeroportos de desvio, desde outubro de 2008. |
+| `diversion_elapsed_min` | smallint | sim |  | Duração do voo desviado que chegou ao destino programado, em minutos. |
+| `diversion_distance_miles` | smallint | sim |  | Milhas entre o destino programado e o último aeroporto do desvio. Zero se chegou ao destino. |
 
 ## CMS Open Payments · saúde
 
@@ -1314,18 +1373,120 @@ Valem para `eia930.generation.fuel_code`. A EIA mudou as categorias entre os doi
 
 ### Categorias do M3
 
-Valem para `m3.observations.category_code`.
+Valem para `category_code` em `m3`. A coluna Desafios marca as oito usadas nos enunciados.
 
-| Código | Significado |
-|---|---|
-| `MTM` | Total da indústria de transformação |
-| `MDM` | Bens duráveis |
-| `MNM` | Bens não duráveis |
-| `31S` | Metais primários |
-| `32S` | Produtos de metal fabricados |
-| `33S` | Máquinas |
-| `34S` | Computadores e produtos eletrônicos |
-| `36S` | Equipamentos de transporte |
+| Código | Significado | Desafios |
+|---|---|---|
+| `MTM` | Total da indústria de transformação | sim |
+| `MXT` | Indústria sem equipamentos de transporte |  |
+| `MXD` | Indústria sem defesa |  |
+| `MTU` | Indústrias com pedidos em carteira |  |
+| `MDM` | Bens duráveis | sim |
+| `21S` | Produtos de madeira |  |
+| `27S` | Produtos minerais não metálicos |  |
+| `31S` | Metais primários | sim |
+| `31A` | Siderurgia, ferroligas e produtos de aço |  |
+| `ANM` | Alumínio e outros metais não ferrosos |  |
+| `31C` | Fundições de ferro e aço |  |
+| `32S` | Produtos de metal fabricados | sim |
+| `33S` | Máquinas | sim |
+| `33A` | Máquinas e equipamentos agrícolas |  |
+| `33C` | Máquinas para construção |  |
+| `33D` | Máquinas para mineração, petróleo e gás |  |
+| `33E` | Máquinas industriais |  |
+| `33G` | Equipamentos fotográficos |  |
+| `33H` | Ventilação, aquecimento, ar-condicionado e refrigeração |  |
+| `33I` | Máquinas para trabalhar metais |  |
+| `TGP` | Turbinas, geradores e outros equipamentos de transmissão de energia |  |
+| `33M` | Equipamentos de movimentação de materiais |  |
+| `34S` | Computadores e produtos eletrônicos | sim |
+| `34A` | Computadores |  |
+| `34B` | Dispositivos de armazenamento |  |
+| `34C` | Outros periféricos de computador |  |
+| `34D` | Equipamentos de comunicação, exceto defesa |  |
+| `34E` | Equipamentos de comunicação para defesa |  |
+| `34F` | Equipamentos de áudio e vídeo |  |
+| `34G` | Semicondutores e dispositivos relacionados. Só embarques, até março de 2010 |  |
+| `34H` | Outros componentes eletrônicos |  |
+| `34I` | Equipamentos de busca e navegação, exceto defesa |  |
+| `34J` | Equipamentos de busca e navegação para defesa |  |
+| `34K` | Instrumentos eletromédicos, de medição e de controle |  |
+| `35S` | Equipamentos elétricos, eletrodomésticos e componentes |  |
+| `35A` | Equipamentos de iluminação |  |
+| `35B` | Eletrodomésticos |  |
+| `35C` | Equipamentos elétricos |  |
+| `35D` | Baterias |  |
+| `36S` | Equipamentos de transporte | sim |
+| `36A` | Automóveis |  |
+| `36B` | Caminhonetes e utilitários |  |
+| `36C` | Caminhões pesados |  |
+| `BTP` | Carrocerias, reboques e peças de veículos |  |
+| `NAP` | Aeronaves e peças, exceto defesa |  |
+| `DAP` | Aeronaves e peças para defesa |  |
+| `36Z` | Navios e barcos |  |
+| `37S` | Móveis e produtos relacionados |  |
+| `39S` | Produtos diversos |  |
+| `MNM` | Bens não duráveis | sim |
+| `11S` | Alimentos |  |
+| `11A` | Moagem de grãos e oleaginosas |  |
+| `11B` | Laticínios |  |
+| `11C` | Carnes, aves e pescados |  |
+| `12S` | Bebidas e fumo |  |
+| `12A` | Bebidas |  |
+| `12B` | Fumo |  |
+| `13S` | Fiação e tecelagem |  |
+| `14S` | Artigos têxteis |  |
+| `15S` | Vestuário |  |
+| `16S` | Couro e produtos relacionados |  |
+| `22S` | Papel e derivados |  |
+| `22A` | Celulose, papel e papelão |  |
+| `22B` | Embalagens de papelão |  |
+| `23S` | Impressão |  |
+| `24S` | Derivados de petróleo e carvão |  |
+| `24A` | Refinarias de petróleo |  |
+| `25S` | Produtos químicos |  |
+| `25A` | Pesticidas, fertilizantes e outros químicos agrícolas |  |
+| `25B` | Produtos farmacêuticos e medicamentos |  |
+| `25C` | Tintas, revestimentos e adesivos |  |
+| `26S` | Plásticos e borracha |  |
+| `CMS` | Materiais de construção |  |
+| `ITI` | Tecnologia da informação |  |
+| `CRP` | Computadores e produtos relacionados |  |
+| `MVP` | Veículos automotores e peças |  |
+| `TCG` | Bens de capital |  |
+| `NDE` | Bens de capital, exceto defesa |  |
+| `NXA` | Bens de capital, exceto defesa e aeronaves |  |
+| `DEF` | Bens de capital para defesa |  |
+| `COG` | Bens de consumo |  |
+| `CDG` | Bens de consumo duráveis |  |
+| `CNG` | Bens de consumo não duráveis |  |
+| `DXT` | Bens duráveis, exceto transporte |  |
+| `DXD` | Bens duráveis, exceto defesa |  |
+| `34X` | Equipamentos de comunicação |  |
+| `ODG` | Outros bens duráveis |  |
+
+### Medidas do M3
+
+Valem para `measure_code` em `m3`. A coluna Categorias diz quantas têm a medida.
+
+| Código | Significado | Categorias |
+|---|---|---|
+| `VS` | Valor dos embarques no mês | 87 |
+| `NO` | Novos pedidos no mês, descontados os cancelamentos | 52 |
+| `UO` | Pedidos em carteira no fim do mês | 50 |
+| `TI` | Estoque total no fim do mês | 86 |
+| `MI` | Estoque de materiais e suprimentos | 24 |
+| `WI` | Estoque de produtos em processo | 24 |
+| `FI` | Estoque de produtos acabados | 24 |
+| `IS` | Razão entre estoques e embarques | 24 |
+| `US` | Razão entre pedidos em carteira e embarques | 9 |
+| `MPCVS` | Variação percentual mensal de `VS` | 87 |
+| `MPCNO` | Variação percentual mensal de `NO` | 52 |
+| `MPCUO` | Variação percentual mensal de `UO` | 50 |
+| `MPCTI` | Variação percentual mensal de `TI` | 86 |
+| `MPCMI` | Variação percentual mensal de `MI` | 24 |
+| `MPCWI` | Variação percentual mensal de `WI` | 24 |
+| `MPCFI` | Variação percentual mensal de `FI` | 24 |
 
 ### Categorias do MRTS
 

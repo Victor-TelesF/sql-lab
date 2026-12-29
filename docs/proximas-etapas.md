@@ -1,5 +1,27 @@
 # Próximas etapas do SQL Lab
 
+## SEC, M3 e BTS completos · 29/12/2026
+
+As três fontes que ainda tinham só um recorte pequeno passaram a ter tudo o que os arquivos de origem trazem. As versões menores foram substituídas, com os mesmos nomes de tabela.
+
+| Fonte | Antes | Agora | Conferência da versão antiga |
+|---|---|---|---|
+| `m3` | 4.608 estimativas, 8 categorias | 288.900 estimativas em dólares e 315.728 razões e variações, 87 categorias, 1992 a setembro de 2026 | 4.608 linhas idênticas |
+| `sec` | 39 fatos anuais | 66.503 fatos da Apple e da GE em 153 documentos, 2009 a novembro de 2026 | 39 fatos idênticos |
+| `bts_flights` | 58.622 partidas de Chicago | 184.117.638 voos dos EUA em 349 meses, com 21 colunas novas | 58.622 linhas idênticas |
+
+**Escolhas.** A SEC ficou com as duas empresas, porque o servidor exige um e-mail de contato para baixar as demais. O BTS não distribui 1990 a 1999 nos arquivos mensais (404). [M3](datasets/m3.md) · [SEC](datasets/sec.md) · [BTS](datasets/bts.md)
+
+**Conferência com a origem.** O M3 coincide com 247.200 valores das planilhas do Census Bureau. Os pedidos em carteira vêm só do ZIP, sem segunda referência. Os fatos da SEC foram comparados campo a campo com os JSON. Os voos foram relidos dos 349 CSVs com Polars e coincidem em todas as colunas. `m3` e `sec` têm backup em `data/backups/m3_sec_20261229.dump`, que não foi restaurado em teste. O Parquet e os ZIPs antigos do BTS continuam em `data/bts/`.
+
+**Desafios.** MF, SE e BT agora dizem as categorias, os anos e os relatórios que usam, para que as respostas continuem as mesmas.
+
+**Espaço.** `data/` tem 25 GB, com 12,1 GB do BTS e 6,9 GB de `data/lab.duckdb`, que copia os voos para o DataGrip. O banco tem 12 GB. O `bootstrap` agora só refaz o `lab.duckdb` quando alguma fonte muda.
+
+**Testes.** Passaram os testes de todas as fontes reais e dos domínios sintéticos, em grupos paralelos, e os testes unitários. Não testado: a subida do `bootstrap` em contêiner com esta versão, a abertura do `lab.duckdb` de 6,9 GB no DataGrip e o site do dicionário no navegador. O dicionário tem agora 77 tabelas, 545 colunas e 13 listas com 301 códigos.
+
+Próxima ação: abrir o `lab.duckdb` no DataGrip e escrever desafios que usem as séries longas do M3 e do BTS.
+
 ## Dicionário como site no Vercel · 29/12/2026
 
 O dicionário consolidado tem um site de pesquisa no Vercel: [sql-lab-dicionario.vercel.app](https://sql-lab-dicionario.vercel.app). A fonte continua sendo `docs/dicionario-consolidado.md`; `sql_lab_tools/dictionary.py` gera `site/index.html`, que fica fora do Git, e `vercel.json` diz ao Vercel como montá-lo, sem instalar dependências. O arquivo HTML em `docs/` saiu.

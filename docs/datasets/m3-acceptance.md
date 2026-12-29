@@ -1,5 +1,7 @@
 # Aceitação do recorte M3
 
+> Registro histórico do recorte de 2018 a 2025. Em 29/12/2026, o schema `m3` passou a ter todas as séries desde 1992. [Dicionário atual](m3.md)
+
 Em 29/11/2026, as **4.608 estimativas mensais** do M3 foram instaladas em `m3.observations` no PostgreSQL de estudo. São 96 meses por combinação de categoria, medida e condição de ajuste sazonal. A cobertura é nacional, de janeiro de 2018 a dezembro de 2025. Todos os valores do recorte são positivos, inteiros em milhões de dólares correntes e coincidem com as três planilhas oficiais. [Dicionário e acesso](m3.md)
 
 ## Procedência

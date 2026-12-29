@@ -1,5 +1,7 @@
 # Aceitação SEC EDGAR/XBRL · Apple e General Electric
 
+> Registro histórico do recorte de 39 fatos anuais. Em 29/12/2026, o schema `sec` passou a ter todos os fatos dos mesmos quatro JSON. [Dicionário atual](sec.md)
+
 Em 28 de novembro de 2026, o laboratório recebeu quatro JSON baixados pelo usuário. O piloto identificou os dois CIKs em ambos os produtos e encontrou no histórico recente todos os documentos necessários. O manifesto registra as URLs canônicas e o instante da importação local. Os SHA-256 abaixo identificam os bytes recebidos. O tráfego do navegador e o horário exato do download ficaram sem medição. [Guia de aquisição, acesso e reuso](sec-piloto.md)
 
 Snapshot `9285be6aea5405132c6ca542eafb80c8f32c968822d3e0607918b4e6e54d4c76`.

@@ -1,5 +1,7 @@
 # Aceitação do BTS Airline On-Time Performance · 28 de novembro de 2026
 
+> Registro histórico do recorte de Chicago. Em 29/12/2026, `bts_flights` passou a ter os voos de todo o país. [Dicionário atual](bts.md)
+
 O recorte instalado reúne **58.622 partidas programadas** de Chicago O’Hare (`ORD`) e Midway (`MDW`), nos 31 dias de janeiro e de julho de 2024. Abrange 13 transportadoras operadoras, 165 destinos e 238 pares direcionais de aeroportos. Há 2.655 cancelamentos e 242 desvios. Dos desviados, 209 chegaram ao destino previsto e tiveram atraso de chegada registrado. [Dicionário e condições de uso](bts.md) · [Desafios de aviação](../../challenges/real/README.md#aviação--bts-airline-on-time-performance)
 
 | Mês de 2024 | Origem | Voos programados | Transportadoras | Destinos | Cancelamentos | Desvios | Desvios que chegaram ao destino previsto |

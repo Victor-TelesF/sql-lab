@@ -1,9 +1,10 @@
-"""Monthly U.S. manufacturing estimates from the Census Bureau's November 2026 release."""
+"""Every monthly U.S. manufacturing series in the Census Bureau's M3 full report of November 2026."""
 
 import csv
-from datetime import date, datetime
+from datetime import datetime
+from decimal import Decimal
 from io import TextIOWrapper
-from itertools import groupby, product
+from itertools import groupby
 from pathlib import Path
 from shutil import copyfile
 from zipfile import ZipFile
@@ -14,10 +15,12 @@ from . import postgres, snapshots
 SOURCE = "m3"
 BULK = "M3-mf.zip"
 EDITION = "Tuesday, 03-Nov-26 09:05:43 EST"
-MONTHS = tuple(date(year, month, 1) for year, month in product(range(2018, 2026), range(1, 13)))
-CATEGORIES = ("MTM", "MDM", "MNM", "31S", "32S", "33S", "34S", "36S")
-MEASURES = ("NO", "VS", "TI")
 ADJUSTMENTS = {"0": False, "1": True}
+# Dollar estimates go to observations; ratios and percent changes, to indicators.
+DOLLARS = "MLN$"
+UNITS = {DOLLARS: "million USD", "RATIO": "ratio", "PCT": "percent"}
+CATEGORY_COUNT, MEASURE_COUNT = 87, 16
+OBSERVATION_COUNT, INDICATOR_COUNT = 288_900, 315_728
 HISTORICAL = "https://www.census.gov/manufacturing/m3/prel/historical_data/histshts/naics/"
 ORIGIN = {
     BULK: (
@@ -39,35 +42,62 @@ ORIGIN = {
 }
 PARAMETERS = dict(
     geography="US",
-    first_month="2018-01",
-    last_month="2025-12",
-    categories=list(CATEGORIES),
-    measures=list(MEASURES),
+    first_month="1992-01",
+    last_month="2026-09",
+    categories="all in the full report",
+    measures="all in the full report",
     seasonally_adjusted=list(ADJUSTMENTS.values()),
-    unit="millions of current U.S. dollars",
+    unit="millions of current U.S. dollars, ratios and percent changes, by measure",
     release="2026-11-03",
     source_updated_on=EDITION,
     attribution="U.S. Census Bureau, Manufacturers’ Shipments, Inventories, and Orders (M3) Survey",
     reuse_policy="https://www.census.gov/about/policies/open-gov.html",
     citation_guidance="https://www.census.gov/about/policies/citation.html",
-    adaptation="Selected U.S. categories, measures and months; preserved the published integer values.",
+    adaptation="Replaced internal indexes with the published codes; split dollar estimates from ratios and percent changes.",
 )
+CATEGORY_COLUMNS = ("category_code", "name")
+MEASURE_COLUMNS = ("measure_code", "name", "unit")
 COLUMNS = ("month", "category_code", "measure_code", "seasonally_adjusted", "value_million_usd")
+INDICATOR_COLUMNS = (*COLUMNS[:-1], "value")
 STRUCTURE = """
+-- The first edition had eight categories and three measures from 2018 to 2025. Replace it in the same transaction.
+DO $$ BEGIN
+    IF to_regclass('m3.observations') IS NOT NULL AND to_regclass('m3.categories') IS NULL THEN
+        DROP TABLE m3.observations;
+    END IF;
+END $$;
+CREATE TABLE IF NOT EXISTS m3.categories (
+    category_code text PRIMARY KEY CHECK (category_code <> ''),
+    name text NOT NULL CHECK (name <> '')
+);
+CREATE TABLE IF NOT EXISTS m3.measures (
+    measure_code text PRIMARY KEY CHECK (measure_code <> ''),
+    name text NOT NULL CHECK (name <> ''),
+    unit text NOT NULL CHECK (unit IN ('million USD', 'ratio', 'percent'))
+);
 CREATE TABLE IF NOT EXISTS m3.observations (
-    month date NOT NULL CHECK (month >= '2018-01-01' AND month < '2026-01-01'
-                               AND extract(day FROM month) = 1),
-    category_code text NOT NULL CHECK (category_code IN ('MTM', 'MDM', 'MNM', '31S', '32S', '33S', '34S', '36S')),
-    measure_code text NOT NULL CHECK (measure_code IN ('NO', 'VS', 'TI')),
+    month date NOT NULL CHECK (extract(day FROM month) = 1),
+    category_code text NOT NULL REFERENCES m3.categories,
+    measure_code text NOT NULL REFERENCES m3.measures,
     seasonally_adjusted boolean NOT NULL,
-    value_million_usd integer NOT NULL CHECK (value_million_usd > 0),
+    value_million_usd integer NOT NULL,
+    PRIMARY KEY (category_code, measure_code, seasonally_adjusted, month),
+    -- Only orders can be negative: cancellations may exceed the new orders of the month.
+    CHECK (value_million_usd > 0 OR measure_code = 'NO')
+);
+CREATE TABLE IF NOT EXISTS m3.indicators (
+    month date NOT NULL CHECK (extract(day FROM month) = 1),
+    category_code text NOT NULL REFERENCES m3.categories,
+    measure_code text NOT NULL REFERENCES m3.measures,
+    seasonally_adjusted boolean NOT NULL,
+    value numeric NOT NULL,
     PRIMARY KEY (category_code, measure_code, seasonally_adjusted, month)
 );
 """
 
 
 def configure(parser):
-    parser.description = "Adquire a edição fixa do M3 para o painel de 2018 a 2025."
+    parser.description = "Adquire a edição fixa do M3, com todas as séries desde 1992."
     parser.add_argument("--from-directory", type=Path, help="Pasta com o ZIP e os três XLSX da edição avaliada.")
 
 
@@ -109,58 +139,56 @@ def _observations(sections, lines):
         raise ValueError("Data de publicação divergente no CSV do M3.")
     months = {index: datetime.strptime(label, "%b-%Y").date()
               for index, label in sections["TIME PERIODS"][1:]}
-    category_codes = {index: code for index, code, *_ in sections["CATEGORIES"][1:] if code in CATEGORIES}
-    measure_codes = {index: code for index, code, _, unit in sections["DATA TYPES"][1:]
-                     if code in MEASURES and unit == "MLN$"}
-    country, = (index for index, code, _ in sections["GEO LEVELS"][1:] if code == "US")
+    categories = {index: (code, name) for index, code, name, _ in sections["CATEGORIES"][1:]}
+    measures = {index: (code, name, UNITS[unit]) for index, code, name, unit in sections["DATA TYPES"][1:]}
+    if [row[1] for row in sections["GEO LEVELS"][1:]] != ["US"]:
+        raise ValueError("Geografia divergente no CSV do M3.")
     if next(lines, None) != ["per_idx", "cat_idx", "dt_idx", "geo_idx", "is_adj", "val"]:
         raise ValueError("Cabeçalho de dados divergente no CSV do M3.")
 
-    rows = []
-    selected_months = set(MONTHS)
-    remaining = set(product(MONTHS, CATEGORIES, MEASURES, ADJUSTMENTS.values()))
-    for period, category, measure, geography, adjusted, value in lines:
-        if geography != country or category not in category_codes or measure not in measure_codes:
-            continue
-        month = months[period]
-        if month not in selected_months:
-            continue
-        key = month, category_codes[category], measure_codes[measure], ADJUSTMENTS[adjusted]
-        if key not in remaining:
-            raise ValueError(f"Observação M3 inesperada ou duplicada: {key}.")
-        if not (value.isascii() and value.isdecimal() and int(value) > 0):
-            raise ValueError(f"Estimativa M3 ausente ou inválida: {key}.")
-        remaining.remove(key)
-        rows.append((*key, int(value)))
-    if remaining:
-        raise ValueError(f"Cobertura incompleta do M3: faltam {len(remaining)} observações.")
-    return rows
+    observations, indicators = [], []
+    for period, category, measure, _, adjusted, value in lines:
+        code, _, unit = measures[measure]
+        key = months[period], categories[category][0], code, ADJUSTMENTS[adjusted]
+        if unit == UNITS[DOLLARS]:
+            observations.append((*key, int(value)))
+        else:
+            indicators.append((*key, Decimal(value)))
+    return {"categories": (CATEGORY_COLUMNS, list(categories.values())),
+            "measures": (MEASURE_COLUMNS, list(measures.values())),
+            "observations": (COLUMNS, observations),
+            "indicators": (INDICATOR_COLUMNS, indicators)}
 
 
 def _read(snapshot):
     if snapshot.parameters != PARAMETERS or {entry["name"] for entry in snapshot.files} != ORIGIN.keys():
-        raise ValueError("Arquivos ou parâmetros divergentes do recorte M3.")
+        raise ValueError("Arquivos ou parâmetros divergentes do M3 completo.")
     for entry in snapshot.files:
         _check_edition(entry)
 
     with ZipFile(snapshot.directory / BULK) as archive, archive.open("M3-mf.csv") as member:
         with TextIOWrapper(member, encoding="utf-8-sig", newline="") as stream:
-            rows = _read_csv(stream)
-    return rows, dict(observation_rows=len(rows), month_count=len(MONTHS), category_count=len(CATEGORIES),
-                      measure_count=len(MEASURES), adjustment_count=len(ADJUSTMENTS))
+            tables = _read_csv(stream)
+    counts = {table: len(rows) for table, (_, rows) in tables.items()}
+    if counts != dict(categories=CATEGORY_COUNT, measures=MEASURE_COUNT,
+                      observations=OBSERVATION_COUNT, indicators=INDICATOR_COUNT):
+        raise ValueError(f"Cobertura divergente no CSV do M3: {counts}.")
+    months = {row[0] for row in tables["observations"][1]}
+    return tables, dict(observation_rows=OBSERVATION_COUNT, indicator_rows=INDICATOR_COUNT, month_count=len(months),
+                        category_count=CATEGORY_COUNT, measure_count=MEASURE_COUNT)
 
 
 def prepare(snapshot_id):
     snapshot = snapshots.read_snapshot(SOURCE, snapshot_id, verify=True)
-    rows, statistics = _read(snapshot)
-    return postgres.publish(SOURCE, "observations", STRUCTURE, COLUMNS, rows, snapshot, statistics)
+    tables, statistics = _read(snapshot)
+    return postgres.publish_tables(SOURCE, STRUCTURE, tables, snapshot, statistics)
 
 
 def validate():
     publication = postgres.published(SOURCE)
     snapshot = snapshots.read_snapshot(SOURCE, publication["snapshot_id"], verify=True)
-    rows, statistics = _read(snapshot)
+    tables, statistics = _read(snapshot)
     if publication != dict(snapshot.manifest, statistics=statistics):
         raise ValueError("O manifesto publicado diverge do snapshot local.")
-    postgres.verify_rows(SOURCE, "observations", COLUMNS, rows)
+    postgres.verify_tables(SOURCE, tables)
     return dict(snapshot_id=snapshot.id, **statistics)

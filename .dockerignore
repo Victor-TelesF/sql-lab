@@ -16,3 +16,4 @@
 !validation/integrity.sql
 !real_data/
 !real_data/*.py
+!real_data/*.csv
